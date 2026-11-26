@@ -1,0 +1,36 @@
+site_name: Quant Research Journal
+site_description: Institutional Performance, Econometric Benchmarks and Quantitative Research
+site_author: manuel-amado
+site_url: https://manuel-amado.github.io/QuantResearchJournal/
+
+theme:
+  name: material
+  palette:
+    - scheme: slate
+      primary: blue grey
+      accent: indigo
+  features:
+    - navigation.sections
+    - navigation.expand
+    - content.code.copy
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.arithmatex:
+      generic: true
+
+extra_javascript:
+  - https://polyfill.io/v3/polyfill.min.js?features=es6
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+
+nav:
+  - Overview: index.md
+  - Methodology:
+      - "Statistical Rigor & DSR": docs/methodology/01_statistical_rigor.md
+  - Market Microstructure:
+      - "Frictions & Execution Realities": docs/microstructure/01_retail_friction_realities.md
