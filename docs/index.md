@@ -10,14 +10,16 @@ Welcome to the **Quant Research Journal**, an open laboratory dedicated to econo
 ========================================================================================
 ENSEMBLE METRIC                VALUE                    BENCHMARK REQUIREMENT
 ========================================================================================
-Verified Deals (MT5 Real Ticks) 4,351 trades             N >= 1,000 (Statistical Law of Large N)
-Global Profit Factor            1.46 - 1.80              PF >= 1.25 minimum hurdle
-Deflated Sharpe Ratio (DSR)     0.88                     DSR > 0.50 (Significant at 5% alpha)
-Harvey t-Statistic              3.74                     t >= 3.00 (Harvey, Liu & Zhu 2016)
-Peak System Drawdown            11.23%                   Cap at <= 15.0%
-Cross-Asset Correlation         r = 0.082 (average)      Orthogonal target: r < 0.20
+Verified Deals (MT5 Real Ticks) 3,093+ (4,351+ hist.)    N >= 1,000 (Statistical Law of Large N)
+Global Profit Factor            1.48 - 1.63 (1.49 inst.) PF >= 1.25 minimum hurdle
+Deflated Sharpe Ratio (DSR)     0.9996 - 1.0000          DSR > 0.50 (Significant at 5% alpha)
+Annualized Sharpe Ratio         1.71 - 1.85              SR >= 1.20 institutional target
+Harvey t-Statistic              4.88 - 6.15              t >= 3.00 (Harvey, Liu & Zhu 2016)
+Peak System Drawdown            5.69% (1x) / 11.06% (3x) Cap at <= 15.0%
+Cross-Asset Correlation         r = 0.0138 (190 pairs)   Orthogonal target: r < 0.20
 ========================================================================================
 ```
+*Updated 2026-11-27 across 20 certified orthogonal alpha engines validated under real-tick commercial broker conditions.*
 
 ---
 
