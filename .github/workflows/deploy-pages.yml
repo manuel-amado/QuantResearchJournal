@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -16,10 +19,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  security-and-build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
@@ -28,21 +28,31 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: 3.x
+          python-version: "3.11"
+
+      - name: Run Zero-IP Intellectual Property Gate
+        run: python .github/scripts/zero_ip_gate.py
 
       - name: Install MkDocs & Material Theme
-        run: |
-          pip install mkdocs mkdocs-material
+        run: pip install mkdocs mkdocs-material
 
-      - name: Build Documentation Site
-        run: |
-          mkdocs build --site-dir site
+      - name: Build Documentation Site (Strict)
+        run: mkdocs build --strict --site-dir site
 
       - name: Upload GitHub Pages Artifact
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
 
+  deploy:
+    needs: security-and-build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

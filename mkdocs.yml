@@ -30,6 +30,8 @@ extra_javascript:
 
 nav:
   - Overview: index.md
+  - Portfolio & Tearsheets:
+      - "Live Portfolio Benchmarks": portfolio/tearsheet.md
   - Methodology:
       - "Statistical Rigor & DSR": docs/methodology/01_statistical_rigor.md
   - Market Microstructure:
