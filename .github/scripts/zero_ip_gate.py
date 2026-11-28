@@ -1,7 +1,7 @@
 """
 Zero-IP Security Gate for CI/CD (GitHub Actions).
 Fails the build if any proprietary parameter, credential, exact session hour,
-or internal MQL5/strategy identifier is detected in public documentation.
+or internal MQL5/strategy identifier is detected in public documentation or telemetry JSON.
 """
 import os
 import re
@@ -18,6 +18,7 @@ FORBIDDEN_PATTERNS = [
     (re.compile(r'([0-2][0-9]:[0-5][0-9])\s*(MT5|EET|UTC|GMT|EST)', re.I), "Exact session execution window"),
     (re.compile(r'Strategy_[A-Za-z0-9_]+_Lab\.(mq5|ex5)', re.I), "Internal EA filename"),
     (re.compile(r'\bM\d{1,2}[a-z]?_[A-Za-z0-9_]+\b'), "Internal engine identifier"),
+    (re.compile(r'[A-Za-z]:\\Users\\[^\s"\'<>]+', re.I), "Local filesystem path"),
 ]
 
 def main() -> int:
@@ -26,7 +27,7 @@ def main() -> int:
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in {'.git', 'site', '.github'}]
         for fname in filenames:
-            if not fname.endswith(('.md', '.html', '.yml', '.yaml', '.txt')):
+            if not fname.endswith(('.md', '.html', '.yml', '.yaml', '.txt', '.json', '.js', '.css')):
                 continue
             fpath = Path(dirpath) / fname
             try:
@@ -41,8 +42,8 @@ def main() -> int:
 
     if violations:
         print(f"[ZERO-IP GATE FAILED] {len(violations)} violation(s) detected:")
-        for p, ln, desc, snip in violations:
-            print(f"  - {p}:{ln} -> {desc} [{snip}]")
+        for p, ln, desc, snippet in violations:
+            print(f"  - {p}:{ln} -> {desc} [{snippet}]")
         return 1
 
     print("[ZERO-IP GATE PASSED] 0 intellectual property leaks detected.")

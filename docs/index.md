@@ -1,45 +1,43 @@
-# Institutional Performance Dashboard & Quantitative Overview
+# Quant Research Journal
 
-Welcome to the **Quant Research Journal**, an open laboratory dedicated to econometric research, statistical significance testing, and macro portfolio performance metrics.
-
----
-
-## 🏛️ Executive Portfolio Metrics (Multi-Asset Ensemble)
-
-```
-========================================================================================
-ENSEMBLE METRIC                VALUE                    BENCHMARK REQUIREMENT
-========================================================================================
-Verified Deals (MT5 Real Ticks) 3,093+ (4,351+ hist.)    N >= 1,000 (Statistical Law of Large N)
-Global Profit Factor            1.48 - 1.63 (1.49 inst.) PF >= 1.25 minimum hurdle
-Deflated Sharpe Ratio (DSR)     0.9996 - 1.0000          DSR > 0.50 (Significant at 5% alpha)
-Annualized Sharpe Ratio         1.71 - 1.85              SR >= 1.20 institutional target
-Harvey t-Statistic              4.88 - 6.15              t >= 3.00 (Harvey, Liu & Zhu 2016)
-Peak System Drawdown            5.69% (1x) / 11.06% (3x) Cap at <= 15.0%
-Cross-Asset Correlation         r = 0.0138 (190 pairs)   Orthogonal target: r < 0.20
-========================================================================================
-```
-*Updated 2026-11-27 across 20 certified orthogonal alpha engines validated under real-tick commercial broker conditions.*
+An independent quantitative research repository documenting institutional portfolio benchmarks, econometric validation protocols, and market microstructure studies.
 
 ---
 
-## 🔬 Core Methodological Pillars
+## Portfolio Overview (Real-Tick Ensemble)
+
+All production strategies are governed by a strict **Single Source of Truth** registry and validated using MetaTrader 5 real commercial broker ticks (`Model=4`) under linear, non-compounding accounting.
+
+| Institutional Metric | Verified Ensemble Range | Acceptance Hurdle |
+| :--- | :--- | :--- |
+| **Certified Active Engines** | `9 Active` (20 audited, 11 purged) | Independent economic rationale |
+| **Verified Real-Tick Trades** | `3,292` (Production) / `1,779` (FTMO) | $N \ge 1,000$ ensemble trades |
+| **Profit Factor** | `1.55` (FTMO) · `1.48+` (Production) | $\text{PF} \ge 1.25$ |
+| **Annualized Daily Sharpe** | `1.86` – `1.89` | $\text{SR} \ge 1.20$ |
+| **Harvey–Liu–Zhu $t$-Statistic** | `6.25` (FTMO) | $t \ge 3.00$ |
+| **Maximum Drawdown** | `5.37%` – `5.41%` | Cap $\le 15.0\%$ |
+| **Mean Pairwise Correlation** | `r = 0.0138` (near-orthogonal) | Target $r < 0.20$ |
+
+[Open Interactive Portfolio Dashboard](portfolio/tearsheet.md){ .md-button .md-button--primary }
+
+---
+
+## Core Methodological Pillars
 
 ### 1. Rejection of In-Sample Overfitting
-Every quantitative discovery must pass through rigorous multi-period splitting:
-- **In-Sample Exploration:** Hypothesis generation based on macroeconomic anomalies.
-- **Out-of-Sample Calibration:** Blind test period verifying parameter persistence.
-- **Holdout Execution:** Unseen multi-year stress under live-equivalent tick conditions.
+Every quantitative hypothesis must survive multi-period partitioning and adversarial stress testing:
+
+- **In-Sample / Out-of-Sample / Blind Holdout:** Strict temporal segregation with zero post-hoc parameter pruning.
+- **Equal-Risk 1R & Ex-Top1 Gate:** Strategies are normalized to uniform $1R$ risk and rejected if removing the single best trade turns net PnL negative or drops $\text{PF}_{\text{ex-top1}} < 1.15$.
+- **Deflated Sharpe Ratio & Stationary Block Bootstrap:** Accounting for multiple testing across all historical trials.
 
 ### 2. Multi-Asset Orthogonality
-True portfolio defense comes from structural non-collinearity:
-- Combining risk premia across equity drift, currency rate differentials, and safe-haven liquidity buffers.
-- Ensuring diversification delivers higher Sharpe and reduced system drawdown relative to any individual standalone asset.
+Portfolio resilience relies on structural non-collinearity across independent macro risk premia (Equity Index, FX G10, Digital Assets, Commodities), avoiding hidden factor concentration.
 
 ---
 
-## 📑 Research Library
+## Research Library
 
-Explore our published methodology papers:
-- [Statistical Rigor & Deflated Sharpe Ratio](docs/methodology/01_statistical_rigor.md)
-- [Market Microstructure & Commercial Frictions](docs/microstructure/01_retail_friction_realities.md)
+- [Live Portfolio Dashboard & Tearsheet](portfolio/tearsheet.md) — Interactive profile switcher, Sweet Spot Monte Carlo optimizer, Equal-Risk 1R benchmarks, and anonymized diagnostics.
+- [Statistical Rigor & Deflated Sharpe Ratio](docs/methodology/01_statistical_rigor.md) — Controlling multiple-testing bias and selection inflation.
+- [Market Microstructure & Commercial Frictions](docs/microstructure/01_retail_friction_realities.md) — Real-tick execution, spread regimes, and overnight swap asymmetries.
