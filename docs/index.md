@@ -12,11 +12,12 @@ All production strategies are governed by a strict **Single Source of Truth** re
 | :--- | :--- | :--- |
 | **Certified Active Engines** | `9 Active` (20 audited, 11 purged) | Independent economic rationale |
 | **Verified Real-Tick Trades** | `3,292` (Production) / `1,779` (FTMO) | $N \ge 1,000$ ensemble trades |
-| **Profit Factor** | `1.55` (FTMO) · `1.48+` (Production) | $\text{PF} \ge 1.25$ |
+| **Profit Factor** | `1.55` (FTMO) · `1.38` (Production) | $\text{PF} \ge 1.25$ |
 | **Annualized Daily Sharpe** | `1.86` – `1.89` | $\text{SR} \ge 1.20$ |
-| **Harvey–Liu–Zhu $t$-Statistic** | `6.25` (FTMO) | $t \ge 3.00$ |
+| **Deflated Sharpe Ratio (DSR)** | `1.00` (ex-ante) | $\text{DSR} > 0.50$ |
+| **Harvey–Liu–Zhu $t$-Statistic** | `5.93` (Production) · `6.25` (FTMO) | $t \ge 3.00$ |
 | **Maximum Drawdown** | `5.37%` – `5.41%` | Cap $\le 15.0\%$ |
-| **Mean Pairwise Correlation** | `r = 0.0138` (near-orthogonal) | Target $r < 0.20$ |
+| **Mean Pairwise Correlation** | `r = 0.0259` (near-orthogonal) | Target $r < 0.20$ |
 
 [Open Interactive Portfolio Dashboard](portfolio/tearsheet.md){ .md-button .md-button--primary }
 
