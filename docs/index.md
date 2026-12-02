@@ -11,12 +11,12 @@ All production strategies are governed by a strict **Single Source of Truth** re
 | Institutional Metric | Verified Ensemble Range | Acceptance Hurdle |
 | :--- | :--- | :--- |
 | **Certified Active Engines** | `11 Active` (10 Production · 9 FTMO) | Independent economic rationale |
-| **Verified Real-Tick Trades** | `3,493` (Production) / `1,850` (FTMO) | $N \ge 1,000$ ensemble trades |
-| **Profit Factor** | `1.56` (FTMO) · `1.40` (Production) | $\text{PF} \ge 1.25$ |
-| **Annualized Daily Sharpe** | `1.94` – `1.98` | $\text{SR} \ge 1.20$ |
+| **Verified Real-Tick Trades** | `3,493` (Production) / `1,847` (FTMO) | $N \ge 1,000$ ensemble trades |
+| **Profit Factor** | `1.58` (FTMO) · `1.40` (Production) | $\text{PF} \ge 1.25$ |
+| **Annualized Daily Sharpe** | `1.98` – `2.10` | $\text{SR} \ge 1.20$ |
 | **Deflated Sharpe Ratio (DSR)** | `1.00` (ex-ante) | $\text{DSR} > 0.50$ |
-| **Harvey–Liu–Zhu $t$-Statistic** | `6.30` (Production) · `6.42` (FTMO) | $t \ge 3.00$ |
-| **Maximum Drawdown** | `5.27%` – `6.40%` | Cap $\le 15.0\%$ |
+| **Harvey–Liu–Zhu $t$-Statistic** | `6.30` (Production) · `7.16` (FTMO) | $t \ge 3.00$ |
+| **Maximum Drawdown** | `4.81%` – `6.40%` | Cap $\le 15.0\%$ |
 | **Mean Pairwise Correlation** | `r = 0.0177` (near-orthogonal) | Target $r < 0.20$ |
 
 [Open Interactive Portfolio Dashboard](portfolio/tearsheet.md){ .md-button .md-button--primary }
