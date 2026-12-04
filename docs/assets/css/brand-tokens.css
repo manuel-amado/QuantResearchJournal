@@ -1,0 +1,24 @@
+/* Generado desde AgenticMarketing/video_engine/src/styles/tokens.ts -> toCssVariables('web') */
+@import url('https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500;600;700&family=Inter+Tight:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+:root {
+  --color-bg: #000000;
+  --color-surface: #0D0F12;
+  --color-surface-elevated: #14171C;
+  --color-border: #262B34;
+  --color-text-100: #FFFFFF;
+  --color-mass-neutral: #E5E7EB;
+  --color-accent-signal: #00E676;
+  --color-accent-muted: #6B7280;
+  --font-display: 'Space Grotesk', 'Inter Tight', sans-serif;
+  --font-body: 'Inter Tight', 'Space Grotesk', sans-serif;
+  --font-mono: 'Azeret Mono', monospace;
+  --font-editorial: 'STIX Two Text', Georgia, serif;
+  --radius: 0px;
+  --border-width: 1px;
+  --size-floor: 14px;
+  --size-body: 16px;
+  --size-metric: 28px;
+  --size-h2: 24px;
+  --size-h1: 38px;
+}

@@ -5,13 +5,15 @@ site_url: https://manuel-amado.github.io/QuantResearchJournal/
 
 theme:
   name: material
+  logo: assets/brand/isotipo.svg
+  favicon: assets/brand/isotipo.svg
   palette:
-    - scheme: default
-      primary: custom
-      accent: custom
+    - scheme: slate
+      primary: black
+      accent: green
   font:
-    text: IBM Plex Sans
-    code: IBM Plex Mono
+    text: Space Grotesk
+    code: Azeret Mono
   features:
     - navigation.tabs
     - navigation.sections
@@ -22,6 +24,7 @@ plugins:
   - search
 
 extra_css:
+  - assets/css/brand-tokens.css
   - assets/css/institutional.css
 
 markdown_extensions:
