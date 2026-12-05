@@ -2,16 +2,6 @@
   const root = document.getElementById("qrj-cockpit");
   if (!root) return;
 
-  const FIG_LABELS = {
-    "portfolio_equity_by_profile.png": "Cumulative Portfolio Equity Curve by Risk Profile",
-    "portfolio_underwater_drawdown.png": "Underwater Drawdown Profile",
-    "portfolio_scenarios_comparison.png": "Multi-Profile Scenario Comparison",
-    "portfolio_concurrency_R.png": "Live Concurrency Exposure (R-Multiples)",
-    "journal_correlation_heatmap.png": "Anonymized Cross-Engine Daily Correlation Matrix",
-    "journal_risk_contribution.png": "Variance Share vs. Return Contribution",
-    "journal_equal_risk_1r.png": "Equal-Risk 1R Normalized Benchmark",
-  };
-
   let state = {
     data: null,
     profile: null,
@@ -29,6 +19,179 @@
     return (signed && n > 0 ? "+" : "") + n.toFixed(2) + "%";
   }
 
+  function renderPlotlyCharts() {
+    if (typeof Plotly === "undefined" || !state.data) return;
+    const d = state.data;
+    const series = d.interactive_series || {};
+    const pCurves = series.profiles || {};
+    const mByProf = series.motors_by_profile || {};
+    const activeProf = state.profile;
+
+    const baseLayout = {
+      paper_bgcolor: "#000000",
+      plot_bgcolor: "#0D0F12",
+      font: { family: "Azeret Mono, monospace", size: 11, color: "#E5E7EB" },
+      margin: { t: 44, r: 22, b: 48, l: 58 },
+      xaxis: { gridcolor: "#1E232A", zerolinecolor: "#262B34" },
+      yaxis: { gridcolor: "#1E232A", zerolinecolor: "#262B34" },
+      hovermode: "x unified",
+      hoverlabel: { bgcolor: "#14171C", bordercolor: "#262B34", font: { family: "Azeret Mono, monospace", size: 11, color: "#FFFFFF" } },
+      legend: { orientation: "h", y: -0.22, font: { size: 10, color: "#E5E7EB" } },
+    };
+    const cfg = { responsive: true, displayModeBar: false };
+
+    if (state.tab === "overview") {
+      // 1. Master Multi-Profile Equity Curve
+      const palette = ["#00E676", "#FFFFFF", "#9CA3AF", "#60A5FA"];
+      const masterTraces = Object.entries(pCurves).map(([pname, sc], idx) => ({
+        x: sc.dates || [],
+        y: sc.equity_pct || [],
+        type: "scatter",
+        mode: "lines",
+        name: pname,
+        line: {
+          color: pname === activeProf ? "#00E676" : palette[(idx + 1) % palette.length],
+          width: pname === activeProf ? 2.6 : 1.5,
+          dash: pname === activeProf ? "solid" : "dot",
+        },
+      }));
+      const masterEl = document.getElementById("qrj-plot-master");
+      if (masterEl && masterTraces.length > 0) {
+        Plotly.newPlot(masterEl, masterTraces, {
+          ...baseLayout,
+          title: { text: "MULTI-PROFILE EQUITY (% LINEAR) — CLICK ANY LINE TO DRILL DOWN", font: { size: 12, color: "#FFFFFF" }, x: 0.01 },
+          yaxis: { ...baseLayout.yaxis, ticksuffix: "%" },
+        }, cfg);
+        masterEl.on("plotly_click", (ev) => {
+          const clickedProf = ev?.points?.[0]?.data?.name;
+          if (clickedProf && d.profiles?.[clickedProf]) {
+            state.profile = clickedProf;
+            render();
+          }
+        });
+      }
+
+      // 2. Profile-to-Engine Decomposition (Opaque Engine_01..NN + Asset Class)
+      const mCurves = mByProf[activeProf] || {};
+      const mPal = ["#00E676", "#FFFFFF", "#93C5FD", "#FCA5A5", "#FCD34D", "#C4B5FD", "#6EE7B7", "#FDBA74", "#A5B4FC", "#9CA3AF", "#38BDF8"];
+      const drillTraces = Object.entries(mCurves).map(([eid, mc], idx) => ({
+        x: mc.dates || [],
+        y: mc.equity_pct || [],
+        type: "scatter",
+        mode: "lines",
+        name: `${eid} (${mc.asset_class || "Macro"})`,
+        line: { color: mPal[idx % mPal.length], width: 1.6 },
+      }));
+      const drillEl = document.getElementById("qrj-plot-drilldown");
+      if (drillEl) {
+        Plotly.newPlot(drillEl, drillTraces, {
+          ...baseLayout,
+          title: { text: `ANONYMIZED ENGINE DECOMPOSITION · ${activeProf} (${drillTraces.length} ENGINES)`, font: { size: 12, color: "#FFFFFF" }, x: 0.01 },
+          yaxis: { ...baseLayout.yaxis, ticksuffix: "%" },
+        }, cfg);
+      }
+
+      // 3. Underwater Drawdown
+      const curCurve = pCurves[activeProf] || {};
+      const ddEl = document.getElementById("qrj-plot-dd");
+      if (ddEl) {
+        Plotly.newPlot(ddEl, [{
+          x: curCurve.dates || [],
+          y: curCurve.drawdown_pct || [],
+          type: "scatter",
+          mode: "lines",
+          fill: "tozeroy",
+          fillcolor: "rgba(229, 231, 235, 0.12)",
+          line: { color: "#E5E7EB", width: 1.5 },
+          name: "Drawdown %",
+        }], {
+          ...baseLayout,
+          title: { text: `UNDERWATER DRAWDOWN · ${activeProf}`, font: { size: 12, color: "#FFFFFF" }, x: 0.01 },
+          yaxis: { ...baseLayout.yaxis, ticksuffix: "%" },
+        }, cfg);
+      }
+    }
+
+    if (state.tab === "engines") {
+      const engs = d.engines_equal_risk_1r || [];
+      const eqEl = document.getElementById("qrj-plot-equalrisk");
+      if (eqEl && engs.length > 0) {
+        Plotly.newPlot(eqEl, [
+          {
+            x: engs.map(e => e.public_id),
+            y: engs.map(e => Number(e.total_r || 0)),
+            type: "bar",
+            name: "Total Return (R)",
+            marker: { color: "#00E676" },
+          },
+          {
+            x: engs.map(e => e.public_id),
+            y: engs.map(e => Number(e.calmar_r || 0)),
+            type: "bar",
+            name: "Calmar (R)",
+            yaxis: "y2",
+            marker: { color: "#E5E7EB" },
+          },
+        ], {
+          ...baseLayout,
+          barmode: "group",
+          title: { text: "EQUAL-RISK 1R NORMALIZED PERFORMANCE (TOTAL R vs CALMAR R)", font: { size: 12, color: "#FFFFFF" }, x: 0.01 },
+          yaxis: { ...baseLayout.yaxis, title: "Total R", ticksuffix: "R" },
+          yaxis2: { overlaying: "y", side: "right", title: "Calmar(R)", gridcolor: "transparent" },
+        }, cfg);
+      }
+    }
+
+    if (state.tab === "orthogonality") {
+      const cm = d.correlation_matrix || {};
+      const corrEl = document.getElementById("qrj-plot-corr");
+      if (corrEl && (cm.labels || []).length > 0) {
+        Plotly.newPlot(corrEl, [{
+          z: cm.matrix || [],
+          x: cm.labels,
+          y: cm.labels,
+          type: "heatmap",
+          colorscale: [[0, "#1E293B"], [0.5, "#0D0F12"], [1, "#00E676"]],
+          zmin: -0.35,
+          zmax: 0.35,
+          hovertemplate: "%{y} vs %{x}: r=%{z:.3f}<extra></extra>",
+        }], {
+          ...baseLayout,
+          hovermode: "closest",
+          margin: { t: 44, r: 24, b: 90, l: 105 },
+          title: { text: `CROSS-ENGINE CORRELATION MATRIX (MEAN r = ${fmtNum(d.mean_pairwise_correlation, 4)})`, font: { size: 12, color: "#FFFFFF" }, x: 0.01 },
+          xaxis: { tickangle: -35 },
+        }, cfg);
+      }
+
+      const rc = d.risk_contribution || [];
+      const rcEl = document.getElementById("qrj-plot-rc");
+      if (rcEl && rc.length > 0) {
+        Plotly.newPlot(rcEl, [
+          {
+            x: rc.map(r => r.public_id),
+            y: rc.map(r => Number(r.variance_share_pct || 0)),
+            type: "bar",
+            name: "Variance Share %",
+            marker: { color: "#6B7280" },
+          },
+          {
+            x: rc.map(r => r.public_id),
+            y: rc.map(r => Number(r.pnl_share_pct || 0)),
+            type: "bar",
+            name: "PnL Share %",
+            marker: { color: "#00E676" },
+          },
+        ], {
+          ...baseLayout,
+          barmode: "group",
+          title: { text: "VARIANCE SHARE vs. RETURN CONTRIBUTION (%)", font: { size: 12, color: "#FFFFFF" }, x: 0.01 },
+          yaxis: { ...baseLayout.yaxis, ticksuffix: "%" },
+        }, cfg);
+      }
+    }
+  }
+
   function render() {
     const d = state.data;
     if (!d) return;
@@ -41,13 +204,14 @@
     const prof = d.profiles[state.profile] || {};
     const sw = (d.sweet_spot_by_profile || {})[state.profile] || {};
     const updated = (d.generated_at_utc || "").slice(0, 16).replace("T", " ");
+    const rs = d.registry_stats || {};
 
     root.innerHTML = `
       <div class="qrj-shell">
         <div class="qrj-topbar">
           <div>
             <div class="qrj-meta-title">${prof.label || state.profile}</div>
-            <div class="qrj-meta-sub">${d.active_engines_count} Certified Engines &middot; Mean Pairwise r = ${fmtNum(d.mean_pairwise_correlation, 4)} &middot; Linear Accounting &middot; Synced ${updated} UTC</div>
+            <div class="qrj-meta-sub">${d.active_engines_count} Certified Engines (${rs.purged_engines ?? "--"} Purged of ${rs.total_audited ?? "--"} Audited) &middot; Mean r = ${fmtNum(d.mean_pairwise_correlation, 4)} &middot; Synced ${updated} UTC</div>
           </div>
           <div class="qrj-switcher">
             ${profiles.map(p => `<button class="qrj-prof-btn ${p === state.profile ? "active" : ""}" data-profile="${p}">${p.replace(/_/g, " ")}</button>`).join("")}
@@ -63,12 +227,12 @@
           <div class="qrj-kpi">
             <div class="qrj-kpi-label">Linear CAGR</div>
             <div class="qrj-kpi-val">${fmtPct(prof.cagr_linear_pct)}</div>
-            <div class="qrj-kpi-sub">${fmtNum(prof.years_span, 2)} yrs span</div>
+            <div class="qrj-kpi-sub">${fmtNum(prof.years_span, 2)} yrs · Active Engines: ${prof.active_engines_count ?? "--"}</div>
           </div>
           <div class="qrj-kpi">
             <div class="qrj-kpi-label">Daily Sharpe</div>
             <div class="qrj-kpi-val">${fmtNum(prof.sharpe_annualized_daily)}</div>
-            <div class="qrj-kpi-sub">Sortino ${fmtNum(prof.sortino_daily)}</div>
+            <div class="qrj-kpi-sub">Sortino ${fmtNum(prof.sortino_daily)} · DSR ${fmtNum(prof.dsr?.dsr_ex_ante, 4)}</div>
           </div>
           <div class="qrj-kpi">
             <div class="qrj-kpi-label">Max Drawdown</div>
@@ -76,28 +240,45 @@
             <div class="qrj-kpi-sub">Longest DD ${prof.max_dd_duration_days || "—"}d</div>
           </div>
           <div class="qrj-kpi">
-            <div class="qrj-kpi-label">Calmar Ratio</div>
+            <div class="qrj-kpi-label">Calmar / PF</div>
             <div class="qrj-kpi-val">${fmtNum(prof.calmar)}</div>
-            <div class="qrj-kpi-sub">PF ${fmtNum(prof.profit_factor)}</div>
+            <div class="qrj-kpi-sub">Profit Factor ${fmtNum(prof.profit_factor)}</div>
           </div>
           <div class="qrj-kpi">
             <div class="qrj-kpi-label">Harvey t-Stat</div>
             <div class="qrj-kpi-val">${fmtNum(prof.t_stat)}</div>
-            <div class="qrj-kpi-sub">N = ${(prof.N || 0).toLocaleString("en-US")} trades</div>
+            <div class="qrj-kpi-sub">N = ${(prof.N || 0).toLocaleString("en-US")} real-tick deals</div>
           </div>
         </div>
 
         <div class="qrj-tabs">
-          <button class="qrj-tab ${state.tab === "overview" ? "active" : ""}" data-tab="overview">Overview &amp; Annual Attribution</button>
+          <button class="qrj-tab ${state.tab === "overview" ? "active" : ""}" data-tab="overview">Interactive Curves &amp; Scenarios</button>
           <button class="qrj-tab ${state.tab === "engines" ? "active" : ""}" data-tab="engines">Sweet Spot &amp; Equal-Risk 1R</button>
-          <button class="qrj-tab ${state.tab === "charts" ? "active" : ""}" data-tab="charts">Visual Diagnostics (${(d.figures || []).length})</button>
+          <button class="qrj-tab ${state.tab === "orthogonality" ? "active" : ""}" data-tab="orthogonality">Orthogonality &amp; Risk Contribution</button>
         </div>
 
         <div class="${state.tab === "overview" ? "" : "qrj-hidden"}">
-          <div class="qrj-card" style="margin-bottom:1rem;">
+          <div class="qrj-card">
+            <div class="qrj-card-head">
+              <span class="qrj-card-title">Interactive Portfolio Equity &amp; Engine Drill-Down</span>
+              <span class="qrj-card-note">Hover for exact values · Click any profile trace to decompose its anonymized engines</span>
+            </div>
+            <div id="qrj-plot-master" class="qrj-plot qrj-plot-tall"></div>
+            <div id="qrj-plot-drilldown" class="qrj-plot qrj-plot-tall" style="margin-top:1.25rem;"></div>
+          </div>
+
+          <div class="qrj-card">
+            <div class="qrj-card-head">
+              <span class="qrj-card-title">Underwater Drawdown Profile &mdash; ${state.profile}</span>
+              <span class="qrj-card-note">Worst Day: ${fmtPct(prof.worst_day_pct)} · Worst Month: ${fmtPct(prof.worst_month_pct)}</span>
+            </div>
+            <div id="qrj-plot-dd" class="qrj-plot"></div>
+          </div>
+
+          <div class="qrj-card">
             <div class="qrj-card-head">
               <span class="qrj-card-title">Multi-Profile Scenario Comparison</span>
-              <span class="qrj-card-note">Real Broker Ticks (MT5 Model=4) &middot; Zero-IP Aggregate</span>
+              <span class="qrj-card-note">Real Broker Ticks (MT5 Model=4) · Zero-IP Aggregate</span>
             </div>
             <div class="qrj-table-wrap">
               <table class="qrj-table">
@@ -127,7 +308,7 @@
           <div class="qrj-card">
             <div class="qrj-card-head">
               <span class="qrj-card-title">Annual Breakdown &mdash; ${state.profile}</span>
-              <span class="qrj-card-note">Worst Day: ${fmtPct(prof.worst_day_pct)} &middot; Worst Month: ${fmtPct(prof.worst_month_pct)}</span>
+              <span class="qrj-card-note">Linear non-compounding annual attribution</span>
             </div>
             <div class="qrj-table-wrap">
               <table class="qrj-table">
@@ -153,7 +334,7 @@
         </div>
 
         <div class="${state.tab === "engines" ? "" : "qrj-hidden"}">
-          <div class="qrj-card" style="margin-bottom:1rem;">
+          <div class="qrj-card">
             <div class="qrj-card-head">
               <span class="qrj-card-title">Sweet Spot Sizing Optimizer (Monte Carlo 5,000 Permutations)</span>
               <span class="qrj-card-note">${sw.rule || "Max CAGR under institutional drawdown constraints"}</span>
@@ -181,8 +362,16 @@
 
           <div class="qrj-card">
             <div class="qrj-card-head">
+              <span class="qrj-card-title">Equal-Risk 1R Visual Benchmark</span>
+              <span class="qrj-card-note">Normalized 1R total return and Calmar(R) across anonymized engines</span>
+            </div>
+            <div id="qrj-plot-equalrisk" class="qrj-plot"></div>
+          </div>
+
+          <div class="qrj-card">
+            <div class="qrj-card-head">
               <span class="qrj-card-title">Anonymized Engine Benchmark (Equal-Risk 1R Normalized)</span>
-              <span class="qrj-card-note">Opaque IDs Engine_01–Engine_0${d.active_engines_count} &middot; Zero-IP Protected</span>
+              <span class="qrj-card-note">Opaque IDs Engine_01–Engine_${String(d.active_engines_count).padStart(2, "0")} · Zero-IP Protected</span>
             </div>
             <div class="qrj-table-wrap">
               <table class="qrj-table">
@@ -211,31 +400,23 @@
           </div>
         </div>
 
-        <div class="${state.tab === "charts" ? "" : "qrj-hidden"}">
-          <div class="qrj-card">
-            <div class="qrj-card-head">
-              <span class="qrj-card-title">Portfolio Visual Diagnostics</span>
-              <span class="qrj-card-note">Click any figure to enlarge</span>
+        <div class="${state.tab === "orthogonality" ? "" : "qrj-hidden"}">
+          <div class="qrj-grid-2">
+            <div class="qrj-card">
+              <div class="qrj-card-head">
+                <span class="qrj-card-title">Anonymized Daily Correlation Matrix</span>
+                <span class="qrj-card-note">Mean pairwise r = ${fmtNum(d.mean_pairwise_correlation, 4)}</span>
+              </div>
+              <div id="qrj-plot-corr" class="qrj-plot qrj-plot-tall"></div>
             </div>
-            <div class="qrj-gallery">
-              ${(d.figures || []).map(f => {
-                const fname = f.split("/").pop();
-                const src = `../../assets/portfolio/${fname}`;
-                const cap = FIG_LABELS[fname] || fname;
-                return `<div class="qrj-fig" data-src="${src}" data-cap="${cap}"><img src="${src}" alt="${cap}"><div class="qrj-fig-cap">${cap}</div></div>`;
-              }).join("")}
+            <div class="qrj-card">
+              <div class="qrj-card-head">
+                <span class="qrj-card-title">Variance Share vs. Return Contribution</span>
+                <span class="qrj-card-note">Risk budgeting balance across active engines</span>
+              </div>
+              <div id="qrj-plot-rc" class="qrj-plot qrj-plot-tall"></div>
             </div>
           </div>
-        </div>
-      </div>
-
-      <div id="qrj-lb" class="qrj-lightbox qrj-hidden">
-        <div class="qrj-lightbox-inner">
-          <div style="display:flex;justify-content:space-between;align-items:center;font-family:var(--qrj-mono);font-size:0.75rem;">
-            <span id="qrj-lb-cap"></span>
-            <button id="qrj-lb-close" class="qrj-prof-btn active">Close (ESC)</button>
-          </div>
-          <img id="qrj-lb-img" src="" alt="Enlarged figure">
         </div>
       </div>
     `;
@@ -254,23 +435,8 @@
       });
     });
 
-    const lb = document.getElementById("qrj-lb");
-    const lbImg = document.getElementById("qrj-lb-img");
-    const lbCap = document.getElementById("qrj-lb-cap");
-    root.querySelectorAll(".qrj-fig").forEach(card => {
-      card.addEventListener("click", () => {
-        lbImg.src = card.getAttribute("data-src");
-        lbCap.textContent = card.getAttribute("data-cap");
-        lb.classList.remove("qrj-hidden");
-      });
-    });
-    document.getElementById("qrj-lb-close")?.addEventListener("click", () => lb.classList.add("qrj-hidden"));
-    lb?.addEventListener("click", (e) => { if (e.target === lb) lb.classList.add("qrj-hidden"); });
+    renderPlotlyCharts();
   }
-
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") document.getElementById("qrj-lb")?.classList.add("qrj-hidden");
-  });
 
   fetch("../public_metrics.json")
     .then(r => {

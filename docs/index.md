@@ -6,12 +6,12 @@ An independent quantitative research repository documenting institutional portfo
 
 ## Portfolio Overview (Real-Tick Ensemble)
 
-All production strategies are governed by a strict **Single Source of Truth** registry and validated using MetaTrader 5 real commercial broker ticks (`Model=4`) under linear, non-compounding accounting.
+All production strategies are governed by a strict **Single Source of Truth** registry (**86 research tracks audited · 11 active engines certified · 75 purged** under fail-closed CRO rules) and validated exclusively with MetaTrader 5 commercial broker real ticks (`Model=4`) under linear, non-compounding accounting.
 
 | Institutional Metric | Verified Ensemble Range | Acceptance Hurdle |
 | :--- | :--- | :--- |
-| **Certified Active Engines** | `11 Active` (8 Production · 9 FTMO) | Independent economic rationale |
-| **Verified Real-Tick Trades** | `3,048` (Production) / `2,654` (FTMO) | $N \ge 1,000$ ensemble trades |
+| **Certified Active Engines** | `11 Active` (75 Purged of 86 Audited) | Independent economic rationale |
+| **Verified Real-Tick Trades** | `3,048` (Production) · `2,654` (FTMO) | $N \ge 1,000$ ensemble trades |
 | **Profit Factor** | `1.57` (FTMO) · `1.40` (Production) | $\text{PF} \ge 1.25$ |
 | **Annualized Daily Sharpe** | `1.96` – `2.37` | $\text{SR} \ge 1.20$ |
 | **Deflated Sharpe Ratio (DSR)** | `1.00` (ex-ante) | $\text{DSR} > 0.50$ |
@@ -25,20 +25,21 @@ All production strategies are governed by a strict **Single Source of Truth** re
 
 ## Core Methodological Pillars
 
-### 1. Rejection of In-Sample Overfitting
-Every quantitative hypothesis must survive multi-period partitioning and adversarial stress testing:
+### 1. Five-Stage Fail-Closed Governance
+Every quantitative hypothesis must survive an adversarial sequential pipeline before reaching production:
 
 - **In-Sample / Out-of-Sample / Blind Holdout:** Strict temporal segregation with zero post-hoc parameter pruning.
 - **Equal-Risk 1R & Ex-Top1 Gate:** Strategies are normalized to uniform $1R$ risk and rejected if removing the single best trade turns net PnL negative or drops $\text{PF}_{\text{ex-top1}} < 1.15$.
 - **Deflated Sharpe Ratio & Stationary Block Bootstrap:** Accounting for multiple testing across all historical trials.
+- **Native Broker Routing:** Each engine is simulated and deployed strictly on its native broker environment without cross-broker extrapolation.
 
 ### 2. Multi-Asset Orthogonality
-Portfolio resilience relies on structural non-collinearity across independent macro risk premia (Equity Index, FX G10, Digital Assets, Commodities), avoiding hidden factor concentration.
+Portfolio resilience relies on structural non-collinearity across independent macro risk premia (`Equity Index`, `FX G10`, `Digital Assets`, `Commodities`), calibrated via a 5,000-permutation Monte Carlo Sweet Spot optimizer subject to prop-firm and institutional drawdown caps.
 
 ---
 
 ## Research Library
 
-- [Live Portfolio Dashboard & Tearsheet](portfolio/tearsheet.md) — Interactive profile switcher, Sweet Spot Monte Carlo optimizer, Equal-Risk 1R benchmarks, and anonymized diagnostics.
+- [Live Portfolio Dashboard & Tearsheet](portfolio/tearsheet.md) — Interactive multi-profile equity curves with engine drill-down, Sweet Spot Monte Carlo optimizer, Equal-Risk 1R benchmarks, and cross-engine correlation diagnostics.
 - [Statistical Rigor & Deflated Sharpe Ratio](docs/methodology/01_statistical_rigor.md) — Controlling multiple-testing bias and selection inflation.
 - [Market Microstructure & Commercial Frictions](docs/microstructure/01_retail_friction_realities.md) — Real-tick execution, spread regimes, and overnight swap asymmetries.

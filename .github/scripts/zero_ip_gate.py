@@ -1,7 +1,7 @@
 """
 Zero-IP Security Gate for CI/CD (GitHub Actions).
 Fails the build if any proprietary parameter, credential, exact session hour,
-or internal MQL5/strategy identifier is detected in public documentation or telemetry JSON.
+internal strategy identifier, or portfolio-linked ticker leaks into public docs.
 """
 import os
 import re
@@ -17,9 +17,17 @@ FORBIDDEN_PATTERNS = [
     (re.compile(r'(entry_hour|exit_hour|start_hour|end_hour)\s*[:=]\s*\d+', re.I), "Numeric entry/exit hour"),
     (re.compile(r'([0-2][0-9]:[0-5][0-9])\s*(MT5|EET|UTC|GMT|EST)', re.I), "Exact session execution window"),
     (re.compile(r'Strategy_[A-Za-z0-9_]+_Lab\.(mq5|ex5)', re.I), "Internal EA filename"),
-    (re.compile(r'\bM\d{1,2}[a-z]?_[A-Za-z0-9_]+\b'), "Internal engine identifier"),
+    (re.compile(r'\bM\d{1,2}[a-z]?_[A-Za-z0-9_]+\b'), "Internal legacy engine identifier"),
+    (re.compile(r'\bd1_(roc|ib|rising|inside|rsi|cci)[a-z0-9_]*', re.I), "Internal D1 satellite identifier"),
+    (re.compile(r'\bF\d{2}_[A-Z0-9_]+'), "Internal F-series engine identifier"),
+    (re.compile(r'\bOSC_\d{2}_[A-Z0-9_]+'), "Internal OSC-series engine identifier"),
     (re.compile(r'[A-Za-z]:\\Users\\[^\s"\'<>]+', re.I), "Local filesystem path"),
 ]
+
+PORTFOLIO_ONLY_TICKERS = re.compile(
+    r'\b(XAUUSD|USDJPY|US500|USTECH|US100|BTCUSD|ETHUSD|AUDJPY|UKOIL|EURUSD|GBPUSD)\b',
+    re.I,
+)
 
 def main() -> int:
     root = Path(__file__).resolve().parents[2]
@@ -30,6 +38,8 @@ def main() -> int:
             if not fname.endswith(('.md', '.html', '.yml', '.yaml', '.txt', '.json', '.js', '.css')):
                 continue
             fpath = Path(dirpath) / fname
+            rel = str(fpath.relative_to(root)).replace('\\', '/')
+            is_portfolio_doc = rel.startswith('docs/portfolio/')
             try:
                 text = fpath.read_text(encoding='utf-8')
             except Exception:
@@ -38,7 +48,11 @@ def main() -> int:
                 for pat, desc in FORBIDDEN_PATTERNS:
                     m = pat.search(line)
                     if m:
-                        violations.append((str(fpath.relative_to(root)), idx, desc, m.group(0)))
+                        violations.append((rel, idx, desc, m.group(0)))
+                if is_portfolio_doc:
+                    m_t = PORTFOLIO_ONLY_TICKERS.search(line)
+                    if m_t:
+                        violations.append((rel, idx, "Ticker exposed inside portfolio telemetry", m_t.group(0)))
 
     if violations:
         print(f"[ZERO-IP GATE FAILED] {len(violations)} violation(s) detected:")
