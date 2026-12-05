@@ -81,7 +81,12 @@ html, body {
   opacity: 1;
 }
 
-/* Sidebar Index Typography */
+/* Sidebar Index Typography & Symmetric 4-Edge Diffused Active State */
+.md-sidebar__scrollwrap {
+  background: transparent !important;
+  overflow: visible !important;
+}
+
 .md-sidebar--primary .md-nav__title,
 .md-sidebar--secondary .md-nav__title {
   font-family: var(--font-mono);
@@ -93,14 +98,28 @@ html, body {
   box-shadow: none !important;
 }
 
+.md-nav--primary .md-nav__item {
+  overflow: visible;
+}
+
 .md-nav__link {
   font-family: var(--font-body);
   font-size: 0.9rem !important;
   line-height: 1.5;
-  padding: 0.35rem 0;
+  padding: 0.4rem 0.6rem;
+  background: transparent !important;
 }
 
-.md-nav__link--active {
+.md-nav--primary .md-nav__link--active {
+  margin: 6px 8px;
+  padding: 0.45rem 0.75rem;
+  background: rgba(20, 23, 28, 0.82) !important;
+  box-shadow: 0 0 14px 6px rgba(20, 23, 28, 0.85) !important;
+  color: var(--color-accent-signal) !important;
+  font-weight: 600;
+}
+
+.md-nav--secondary .md-nav__link--active {
   color: var(--color-accent-signal) !important;
   font-weight: 600;
 }
@@ -370,3 +389,20 @@ html, body {
 .qrj-pos { color: var(--color-accent-signal); font-weight: 600; }
 .qrj-neg { color: var(--color-accent-muted); font-weight: 600; }
 .qrj-hidden { display: none !important; }
+
+.qrj-gov-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+  padding: 0.65rem 0.9rem;
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--color-mass-neutral);
+}
+.qrj-gov-pass {
+  color: var(--color-accent-signal);
+  font-weight: 700;
+}

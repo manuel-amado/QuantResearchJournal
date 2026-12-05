@@ -1,7 +1,15 @@
 {
-  "generated_at_utc": "2026-12-05T11:37:15.239422+00:00",
+  "generated_at_utc": "2026-12-05T11:55:59.725777+00:00",
   "accounting_mode": "LINEAR_NO_COMPOUNDING",
   "ip_sanitized": true,
+  "governance_conformance": {
+    "status": "PASS",
+    "execution_model": "MT5 Model=4 Real Ticks",
+    "real_tick_coverage_pct": 100.0,
+    "dsr_hurdle": "DSR > 0.50",
+    "slippage_retention_hurdle_pct": 75.0,
+    "audit_hash": "89fec1be670c"
+  },
   "registry_stats": {
     "total_audited": 86,
     "active_engines": 11,

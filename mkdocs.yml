@@ -44,6 +44,8 @@ nav:
   - Portfolio & Tearsheets:
       - "Live Portfolio Dashboard": portfolio/tearsheet.md
   - Methodology:
-      - "Statistical Rigor & DSR": docs/methodology/01_statistical_rigor.md
+      - "Statistical Rigor, DSR & PBO": docs/methodology/01_statistical_rigor.md
+      - "Robustness, Beta Quarantine & Orthogonality": docs/methodology/02_robustness_and_beta_quarantine.md
   - Market Microstructure:
-      - "Frictions & Execution Realities": docs/microstructure/01_retail_friction_realities.md
+      - "Real-Tick Frictions & Swap Drag": docs/microstructure/01_retail_friction_realities.md
+      - "Crowding, Concurrency & Lot Granularity": docs/microstructure/02_crowding_concurrency_and_granularity.md

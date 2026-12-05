@@ -40,6 +40,8 @@ Portfolio resilience relies on structural non-collinearity across independent ma
 
 ## Research Library
 
-- [Live Portfolio Dashboard & Tearsheet](portfolio/tearsheet.md) — Interactive multi-profile equity curves with engine drill-down, Sweet Spot Monte Carlo optimizer, Equal-Risk 1R benchmarks, and cross-engine correlation diagnostics.
-- [Statistical Rigor & Deflated Sharpe Ratio](docs/methodology/01_statistical_rigor.md) — Controlling multiple-testing bias and selection inflation.
-- [Market Microstructure & Commercial Frictions](docs/microstructure/01_retail_friction_realities.md) — Real-tick execution, spread regimes, and overnight swap asymmetries.
+- [Live Portfolio Dashboard & Tearsheet](portfolio/tearsheet.md) — Interactive multi-profile equity curves with engine drill-down, Stationary Block Bootstrap dispersion bands, Sweet Spot Monte Carlo optimizer, Equal-Risk 1R benchmarks, and cross-engine correlation diagnostics.
+- [Statistical Rigor, DSR & PBO](docs/methodology/01_statistical_rigor.md) — Controlling multiple-testing bias, Harvey–Liu–Zhu $t \ge 3.00$, Deflated Sharpe Ratio, and CSCV overfitting probability.
+- [Robustness, Beta Quarantine & Orthogonality](docs/methodology/02_robustness_and_beta_quarantine.md) — Ex-Top1 stress, detrended beta-drift quarantine, Treynor–Mazuy convexity, the Vol-Targeting Double-Penalty Paradox, and Grinold & Kahn orthogonality.
+- [Real-Tick Frictions & Swap Drag](docs/microstructure/01_retail_friction_realities.md) — Bar-close illusions vs. `Model=4` real commercial ticks, multi-broker swap asymmetry, and adverse slippage retention stress.
+- [Crowding, Concurrency & Lot Granularity](docs/microstructure/02_crowding_concurrency_and_granularity.md) — Alpha decay under crowding (Chordia et al.), sweep-line live concurrency vs. close-date bias, and minimum lot feasibility.
