@@ -406,3 +406,59 @@ html, body {
   color: var(--color-accent-signal);
   font-weight: 700;
 }
+
+/* Risk Scaling Simulator & Print Fact Sheet (@media print) */
+.qrj-sim-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1rem 1.2rem;
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+}
+.qrj-sim-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  font-family: var(--font-mono);
+  font-size: var(--size-floor);
+}
+.qrj-sim-ctrl input[type="range"] {
+  accent-color: var(--color-accent-signal);
+  width: 170px;
+  cursor: pointer;
+}
+.qrj-print-btn {
+  background: transparent;
+  border: var(--border-width) solid var(--color-border);
+  color: var(--color-text-100);
+  padding: 0.45rem 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+.qrj-print-btn:hover {
+  border-color: var(--color-accent-signal);
+  color: var(--color-accent-signal);
+}
+
+@media print {
+  .md-header, .md-tabs, .md-sidebar, .md-footer, .qrj-switcher, .qrj-tabs, .qrj-print-btn, .qrj-sim-ctrl {
+    display: none !important;
+  }
+  html, body, .md-main, .md-content {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .qrj-kpi-val, .qrj-meta-title, .qrj-card-title, .qrj-table th, .qrj-table td {
+    color: #0f172a !important;
+  }
+  .qrj-gov-strip, .qrj-sim-box, .qrj-plot {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+  }
+}

@@ -41,7 +41,7 @@
     const cfg = { responsive: true, displayModeBar: false };
 
     if (state.tab === "overview") {
-      // 1. Master Multi-Profile Equity Curve
+      // 1. Master Multi-Profile Equity Curve + Synchronized Active Engines Breadth Subplot
       const palette = ["#00E676", "#FFFFFF", "#9CA3AF", "#60A5FA"];
       const masterTraces = Object.entries(pCurves).map(([pname, sc], idx) => ({
         x: sc.dates || [],
@@ -49,18 +49,50 @@
         type: "scatter",
         mode: "lines",
         name: pname,
+        yaxis: "y",
         line: {
           color: pname === activeProf ? "#00E676" : palette[(idx + 1) % palette.length],
           width: pname === activeProf ? 2.6 : 1.5,
           dash: pname === activeProf ? "solid" : "dot",
         },
       }));
+
+      const bInfo = (series.breadth_by_profile || {})[activeProf] || {};
+      if ((bInfo.dates || []).length > 0) {
+        masterTraces.push({
+          x: bInfo.dates,
+          y: bInfo.active_counts || [],
+          type: "scatter",
+          mode: "lines",
+          line: { shape: "hv", color: "#9CA3AF", width: 1.4 },
+          fill: "tozeroy",
+          fillcolor: "rgba(156, 163, 175, 0.10)",
+          name: "Active Engines (Breadth)",
+          yaxis: "y2",
+        });
+        const ms = bInfo.milestones || [];
+        if (ms.length > 0) {
+          masterTraces.push({
+            x: ms.map(m => m.date),
+            y: ms.map(m => m.active_count),
+            type: "scatter",
+            mode: "markers",
+            marker: { color: "#00E676", size: 7, symbol: "diamond" },
+            text: ms.map(m => `+${m.engine_id} (${m.asset_class}) · Active: ${m.active_count}`),
+            hovertemplate: "%{text}<br>%{x}<extra></extra>",
+            name: "Engine Milestones",
+            yaxis: "y2",
+          });
+        }
+      }
+
       const masterEl = document.getElementById("qrj-plot-master");
       if (masterEl && masterTraces.length > 0) {
         Plotly.newPlot(masterEl, masterTraces, {
           ...baseLayout,
-          title: { text: "MULTI-PROFILE EQUITY (% LINEAR) — CLICK ANY LINE TO DRILL DOWN", font: { size: 12, color: "#FFFFFF" }, x: 0.01 },
-          yaxis: { ...baseLayout.yaxis, ticksuffix: "%" },
+          title: { text: "MULTI-PROFILE EQUITY & ACTIVE BREADTH — CLICK ANY PROFILE LINE TO DRILL DOWN", font: { size: 12, color: "#FFFFFF" }, x: 0.01 },
+          yaxis: { ...baseLayout.yaxis, domain: [0.30, 1.0], ticksuffix: "%" },
+          yaxis2: { gridcolor: "#1E232A", zerolinecolor: "#262B34", domain: [0.0, 0.22], title: { text: "Engines", font: { size: 10 } }, dtick: 2 },
         }, cfg);
         masterEl.on("plotly_click", (ev) => {
           const clickedProf = ev?.points?.[0]?.data?.name;
@@ -189,6 +221,29 @@
           yaxis: { ...baseLayout.yaxis, ticksuffix: "%" },
         }, cfg);
       }
+
+      const rs = d.registry_stats || {};
+      const rb = rs.rejection_breakdown || {};
+      const funnelEl = document.getElementById("qrj-plot-funnel");
+      if (funnelEl && Object.keys(rb).length > 0) {
+        const cats = ["Certified Active Engines", ...Object.keys(rb)];
+        const vals = [rs.active_engines || 0, ...Object.values(rb)];
+        const cols = ["#00E676", ...Object.keys(rb).map(() => "#6B7280")];
+        Plotly.newPlot(funnelEl, [{
+          y: cats,
+          x: vals,
+          type: "bar",
+          orientation: "h",
+          marker: { color: cols },
+          text: vals.map(v => `${v} tracks`),
+          textposition: "auto",
+        }], {
+          ...baseLayout,
+          margin: { t: 44, r: 24, b: 40, l: 215 },
+          title: { text: `RESEARCH REJECTION FUNNEL (${rs.total_audited || 0} AUDITED -> ${rs.purged_engines || 0} PURGED -> ${rs.active_engines || 0} CERTIFIED)`, font: { size: 12, color: "#FFFFFF" }, x: 0.01 },
+          xaxis: { ...baseLayout.xaxis, title: "Research Tracks" },
+        }, cfg);
+      }
     }
   }
 
@@ -223,8 +278,11 @@
             <div class="qrj-meta-title">${prof.label || state.profile}</div>
             <div class="qrj-meta-sub">${d.active_engines_count} Certified Engines (${rs.purged_engines ?? "--"} Purged of ${rs.total_audited ?? "--"} Audited) &middot; Mean r = ${fmtNum(d.mean_pairwise_correlation, 4)} &middot; Synced ${updated} UTC</div>
           </div>
-          <div class="qrj-switcher">
-            ${profiles.map(p => `<button class="qrj-prof-btn ${p === state.profile ? "active" : ""}" data-profile="${p}">${p.replace(/_/g, " ")}</button>`).join("")}
+          <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
+            <div class="qrj-switcher">
+              ${profiles.map(p => `<button class="qrj-prof-btn ${p === state.profile ? "active" : ""}" data-profile="${p}">${p.replace(/_/g, " ")}</button>`).join("")}
+            </div>
+            <button id="qrj-btn-print" class="qrj-print-btn" title="Export clean Institutional Fact Sheet (PDF)">Export Fact Sheet (PDF)</button>
           </div>
         </div>
 
@@ -264,10 +322,23 @@
         <div class="qrj-tabs">
           <button class="qrj-tab ${state.tab === "overview" ? "active" : ""}" data-tab="overview">Interactive Curves &amp; Scenarios</button>
           <button class="qrj-tab ${state.tab === "engines" ? "active" : ""}" data-tab="engines">Sweet Spot &amp; Equal-Risk 1R</button>
-          <button class="qrj-tab ${state.tab === "orthogonality" ? "active" : ""}" data-tab="orthogonality">Orthogonality &amp; Risk Contribution</button>
+          <button class="qrj-tab ${state.tab === "orthogonality" ? "active" : ""}" data-tab="orthogonality">Orthogonality &amp; Rejection Funnel</button>
         </div>
 
         <div class="${state.tab === "overview" ? "" : "qrj-hidden"}">
+          <div class="qrj-sim-box">
+            <div class="qrj-sim-ctrl">
+              <span>RISK SCALING SIMULATOR (${state.profile}):</span>
+              <input id="qrj-sim-slider" type="range" min="0.50" max="1.50" step="0.05" value="1.00">
+              <strong id="qrj-sim-mult" class="qrj-pos">1.00x</strong>
+            </div>
+            <div class="qrj-sim-ctrl">
+              <span>SCALED CAGR: <strong id="qrj-sim-cagr" class="qrj-pos">${fmtPct(prof.cagr_linear_pct, true)}</strong></span>
+              <span>SCALED MAX DD: <strong id="qrj-sim-dd" class="qrj-neg">-${fmtPct(prof.max_dd_pct)}</strong></span>
+              <span>MC P95 DD: <strong id="qrj-sim-mcdd" class="qrj-neg">-${fmtPct(mc10.mc_dd_p95_pct)}</strong></span>
+            </div>
+          </div>
+
           <div class="qrj-card">
             <div class="qrj-card-head">
               <span class="qrj-card-title">Interactive Portfolio Equity &amp; Engine Drill-Down</span>
@@ -461,6 +532,13 @@
               <div id="qrj-plot-rc" class="qrj-plot qrj-plot-tall"></div>
             </div>
           </div>
+          <div class="qrj-card">
+            <div class="qrj-card-head">
+              <span class="qrj-card-title">Scientific Rejection Funnel (${rs.total_audited ?? "--"} Audited Tracks)</span>
+              <span class="qrj-card-note">Zero-IP governance mortality breakdown</span>
+            </div>
+            <div id="qrj-plot-funnel" class="qrj-plot"></div>
+          </div>
         </div>
       </div>
     `;
@@ -478,6 +556,19 @@
         render();
       });
     });
+
+    document.getElementById("qrj-btn-print")?.addEventListener("click", () => window.print());
+
+    const slider = document.getElementById("qrj-sim-slider");
+    if (slider) {
+      slider.addEventListener("input", () => {
+        const m = Number(slider.value);
+        document.getElementById("qrj-sim-mult").textContent = m.toFixed(2) + "x";
+        document.getElementById("qrj-sim-cagr").textContent = fmtPct(Number(prof.cagr_linear_pct || 0) * m, true);
+        document.getElementById("qrj-sim-dd").textContent = "-" + fmtPct(Number(prof.max_dd_pct || 0) * m);
+        document.getElementById("qrj-sim-mcdd").textContent = "-" + fmtPct(Number(mc10.mc_dd_p95_pct || 0) * m);
+      });
+    }
 
     renderPlotlyCharts();
   }
