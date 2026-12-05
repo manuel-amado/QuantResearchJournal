@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-05T18:17:33.743742+00:00",
+  "generated_at_utc": "2026-12-05T19:07:07.896609+00:00",
   "accounting_mode": "LINEAR_NO_COMPOUNDING",
   "ip_sanitized": true,
   "governance_conformance": {
@@ -1233,6 +1233,176 @@
       "active_engine_ids": []
     }
   },
+  "axi_capital_ladder": [
+    {
+      "capital_usd": 1000,
+      "active_count": 3,
+      "N": 1287,
+      "net_pnl": 845.1,
+      "net_pct": 84.51,
+      "cagr_linear_pct": 9.52,
+      "max_dd_pct": 5.22,
+      "sharpe_daily": 1.51,
+      "calmar": 1.82,
+      "mc_dd_p95_pct": 10.23,
+      "max_open_R": 5.0,
+      "active_engine_ids": [
+        "Engine_02 (FX G10)",
+        "Engine_04 (Equity Index)",
+        "Engine_05 (FX G10)"
+      ]
+    },
+    {
+      "capital_usd": 2500,
+      "active_count": 3,
+      "N": 1287,
+      "net_pnl": 2112.75,
+      "net_pct": 84.51,
+      "cagr_linear_pct": 9.52,
+      "max_dd_pct": 5.22,
+      "sharpe_daily": 1.51,
+      "calmar": 1.82,
+      "mc_dd_p95_pct": 10.23,
+      "max_open_R": 5.0,
+      "active_engine_ids": [
+        "Engine_02 (FX G10)",
+        "Engine_04 (Equity Index)",
+        "Engine_05 (FX G10)"
+      ]
+    },
+    {
+      "capital_usd": 5000,
+      "active_count": 5,
+      "N": 2329,
+      "net_pnl": 5227.89,
+      "net_pct": 104.56,
+      "cagr_linear_pct": 11.78,
+      "max_dd_pct": 4.59,
+      "sharpe_daily": 1.75,
+      "calmar": 2.57,
+      "mc_dd_p95_pct": 10.22,
+      "max_open_R": 5.0,
+      "active_engine_ids": [
+        "Engine_02 (FX G10)",
+        "Engine_04 (Equity Index)",
+        "Engine_05 (FX G10)",
+        "Engine_07 (Equity Index)",
+        "Engine_08 (Equity Index)"
+      ]
+    },
+    {
+      "capital_usd": 10000,
+      "active_count": 6,
+      "N": 2419,
+      "net_pnl": 11574.31,
+      "net_pct": 115.74,
+      "cagr_linear_pct": 13.04,
+      "max_dd_pct": 5.01,
+      "sharpe_daily": 1.9,
+      "calmar": 2.6,
+      "mc_dd_p95_pct": 9.76,
+      "max_open_R": 5.0,
+      "active_engine_ids": [
+        "Engine_02 (FX G10)",
+        "Engine_04 (Equity Index)",
+        "Engine_05 (FX G10)",
+        "Engine_07 (Equity Index)",
+        "Engine_08 (Equity Index)",
+        "Engine_11 (Commodities)"
+      ]
+    },
+    {
+      "capital_usd": 15000,
+      "active_count": 7,
+      "N": 2530,
+      "net_pnl": 18914.29,
+      "net_pct": 126.1,
+      "cagr_linear_pct": 14.21,
+      "max_dd_pct": 5.9,
+      "sharpe_daily": 2.04,
+      "calmar": 2.41,
+      "mc_dd_p95_pct": 9.49,
+      "max_open_R": 5.0,
+      "active_engine_ids": [
+        "Engine_02 (FX G10)",
+        "Engine_04 (Equity Index)",
+        "Engine_05 (FX G10)",
+        "Engine_07 (Equity Index)",
+        "Engine_08 (Equity Index)",
+        "Engine_10 (Commodities)",
+        "Engine_11 (Commodities)"
+      ]
+    },
+    {
+      "capital_usd": 25000,
+      "active_count": 8,
+      "N": 3048,
+      "net_pnl": 33139.81,
+      "net_pct": 132.56,
+      "cagr_linear_pct": 14.94,
+      "max_dd_pct": 7.89,
+      "sharpe_daily": 2.07,
+      "calmar": 1.89,
+      "mc_dd_p95_pct": 9.75,
+      "max_open_R": 6.0,
+      "active_engine_ids": [
+        "Engine_02 (FX G10)",
+        "Engine_03 (Equity Index)",
+        "Engine_04 (Equity Index)",
+        "Engine_05 (FX G10)",
+        "Engine_07 (Equity Index)",
+        "Engine_08 (Equity Index)",
+        "Engine_10 (Commodities)",
+        "Engine_11 (Commodities)"
+      ]
+    },
+    {
+      "capital_usd": 50000,
+      "active_count": 8,
+      "N": 3048,
+      "net_pnl": 66279.62,
+      "net_pct": 132.56,
+      "cagr_linear_pct": 14.94,
+      "max_dd_pct": 7.89,
+      "sharpe_daily": 2.07,
+      "calmar": 1.89,
+      "mc_dd_p95_pct": 9.75,
+      "max_open_R": 6.0,
+      "active_engine_ids": [
+        "Engine_02 (FX G10)",
+        "Engine_03 (Equity Index)",
+        "Engine_04 (Equity Index)",
+        "Engine_05 (FX G10)",
+        "Engine_07 (Equity Index)",
+        "Engine_08 (Equity Index)",
+        "Engine_10 (Commodities)",
+        "Engine_11 (Commodities)"
+      ]
+    },
+    {
+      "capital_usd": 100000,
+      "active_count": 8,
+      "N": 3048,
+      "net_pnl": 132559.24,
+      "net_pct": 132.56,
+      "cagr_linear_pct": 14.94,
+      "max_dd_pct": 7.89,
+      "sharpe_daily": 2.07,
+      "calmar": 1.89,
+      "mc_dd_p95_pct": 9.75,
+      "max_open_R": 6.0,
+      "active_engine_ids": [
+        "Engine_02 (FX G10)",
+        "Engine_03 (Equity Index)",
+        "Engine_04 (Equity Index)",
+        "Engine_05 (FX G10)",
+        "Engine_07 (Equity Index)",
+        "Engine_08 (Equity Index)",
+        "Engine_10 (Commodities)",
+        "Engine_11 (Commodities)"
+      ]
+    }
+  ],
   "engines_equal_risk_1r": [
     {
       "public_id": "Engine_01",

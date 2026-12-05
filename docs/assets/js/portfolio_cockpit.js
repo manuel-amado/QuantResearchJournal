@@ -339,6 +339,25 @@
             </div>
           </div>
 
+          ${(d.axi_capital_ladder || []).length > 0 ? `
+          <div class="qrj-sim-box" style="margin-top:0.85rem;flex-direction:column;align-items:stretch;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+              <div class="qrj-sim-ctrl">
+                <span>AXI CAPITAL GRANULARITY SIMULATOR ($1,000 &rarr; $100,000):</span>
+                <input id="qrj-axi-slider" type="range" min="0" max="${(d.axi_capital_ladder || []).length - 1}" step="1" value="${(d.axi_capital_ladder || []).length - 1}">
+                <strong id="qrj-axi-cap" class="qrj-pos">$100,000</strong>
+              </div>
+              <div class="qrj-sim-ctrl">
+                <span>ACTIVE ENGINES: <strong id="qrj-axi-cnt" class="qrj-pos">--</strong></span>
+                <span>SHARPE: <strong id="qrj-axi-sr">--</strong></span>
+                <span>CAGR: <strong id="qrj-axi-cagr" class="qrj-pos">--</strong></span>
+                <span>MAX DD: <strong id="qrj-axi-dd" class="qrj-neg">--</strong></span>
+                <span>MC P95 DD: <strong id="qrj-axi-mcdd" class="qrj-neg">--</strong></span>
+              </div>
+            </div>
+            <div id="qrj-axi-list" style="font-family:var(--font-mono);font-size:0.76rem;color:var(--color-accent-muted);margin-top:0.3rem;"></div>
+          </div>` : ""}
+
           <div class="qrj-card">
             <div class="qrj-card-head">
               <span class="qrj-card-title">Interactive Portfolio Equity &amp; Engine Drill-Down</span>
@@ -568,6 +587,23 @@
         document.getElementById("qrj-sim-dd").textContent = "-" + fmtPct(Number(prof.max_dd_pct || 0) * m);
         document.getElementById("qrj-sim-mcdd").textContent = "-" + fmtPct(Number(mc10.mc_dd_p95_pct || 0) * m);
       });
+    }
+
+    const axiSlider = document.getElementById("qrj-axi-slider");
+    const axiLadder = d.axi_capital_ladder || [];
+    if (axiSlider && axiLadder.length > 0) {
+      const updateAxi = () => {
+        const st = axiLadder[Number(axiSlider.value)] || axiLadder[axiLadder.length - 1];
+        document.getElementById("qrj-axi-cap").textContent = "$" + Number(st.capital_usd).toLocaleString("en-US");
+        document.getElementById("qrj-axi-cnt").textContent = `${st.active_count} / ${d.active_engines_count}`;
+        document.getElementById("qrj-axi-sr").textContent = fmtNum(st.sharpe_daily);
+        document.getElementById("qrj-axi-cagr").textContent = fmtPct(st.cagr_linear_pct, true);
+        document.getElementById("qrj-axi-dd").textContent = "-" + fmtPct(st.max_dd_pct);
+        document.getElementById("qrj-axi-mcdd").textContent = "-" + fmtPct(st.mc_dd_p95_pct);
+        document.getElementById("qrj-axi-list").textContent = "Eligible Engines: " + ((st.active_engine_ids || []).join(" · ") || "None");
+      };
+      axiSlider.addEventListener("input", updateAxi);
+      updateAxi();
     }
 
     renderPlotlyCharts();
