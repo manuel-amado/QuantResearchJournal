@@ -6,6 +6,7 @@
     data: null,
     profile: null,
     tab: "overview",
+    axiStepIdx: null,
   };
 
   function fmtNum(v, dec = 2) {
@@ -41,27 +42,48 @@
     const cfg = { responsive: true, displayModeBar: false };
 
     if (state.tab === "overview") {
+      const axiLadder = d.axi_capital_ladder || [];
+      const axiStep = (activeProf === "Axi_100k_Production" && state.axiStepIdx !== null && axiLadder[state.axiStepIdx])
+        ? axiLadder[state.axiStepIdx]
+        : null;
+
       // 1. Master Multi-Profile Equity Curve + Synchronized Active Engines Breadth Subplot
       const palette = ["#00E676", "#FFFFFF", "#9CA3AF", "#60A5FA"];
-      const masterTraces = Object.entries(pCurves).map(([pname, sc], idx) => ({
-        x: sc.dates || [],
-        y: sc.equity_pct || [],
-        type: "scatter",
-        mode: "lines",
-        name: pname,
-        yaxis: "y",
-        line: {
-          color: pname === activeProf ? "#00E676" : palette[(idx + 1) % palette.length],
-          width: pname === activeProf ? 2.6 : 1.5,
-          dash: pname === activeProf ? "solid" : "dot",
-        },
-      }));
+      const masterTraces = Object.entries(pCurves)
+        .filter(([pname]) => pname !== "Axi_Select_1k")
+        .map(([pname, sc], idx) => {
+          const useAxi = pname === "Axi_100k_Production" && activeProf === "Axi_100k_Production" && axiStep?.series;
+          return {
+            x: useAxi ? axiStep.series.dates : (sc.dates || []),
+            y: useAxi ? axiStep.series.equity_pct : (sc.equity_pct || []),
+            type: "scatter",
+            mode: "lines",
+            name: pname === "Axi_100k_Production" ? "Axi Capital Propio" : pname,
+            customdata: (useAxi ? axiStep.series.dates : (sc.dates || [])).map(() => pname),
+            yaxis: "y",
+            line: {
+              color: pname === activeProf ? "#00E676" : palette[(idx + 1) % palette.length],
+              width: pname === activeProf ? 2.6 : 1.5,
+              dash: pname === activeProf ? "solid" : "dot",
+            },
+          };
+        });
 
-      const bInfo = (series.breadth_by_profile || {})[activeProf] || {};
-      if ((bInfo.dates || []).length > 0) {
+      const mCurvesAll = mByProf[activeProf] || {};
+      const allowedSet = (axiStep?.active_engine_keys) ? new Set(axiStep.active_engine_keys) : null;
+      const mCurvesFiltered = allowedSet
+        ? Object.fromEntries(Object.entries(mCurvesAll).filter(([eid]) => allowedSet.has(eid)))
+        : mCurvesAll;
+
+      const firstDates = Object.entries(mCurvesFiltered)
+        .map(([eid, mc]) => ({ engine_id: eid, asset_class: mc.asset_class || "Macro", date: (mc.dates || [])[0] }))
+        .filter(x => x.date)
+        .sort((a, b) => a.date.localeCompare(b.date));
+      const bDates = (axiStep?.series?.dates) || ((series.breadth_by_profile || {})[activeProf]?.dates) || [];
+      if (bDates.length > 0 && firstDates.length > 0) {
         masterTraces.push({
-          x: bInfo.dates,
-          y: bInfo.active_counts || [],
+          x: bDates,
+          y: bDates.map(dt => firstDates.filter(f => f.date <= dt).length),
           type: "scatter",
           mode: "lines",
           line: { shape: "hv", color: "#9CA3AF", width: 1.4 },
@@ -70,20 +92,17 @@
           name: "Active Engines (Breadth)",
           yaxis: "y2",
         });
-        const ms = bInfo.milestones || [];
-        if (ms.length > 0) {
-          masterTraces.push({
-            x: ms.map(m => m.date),
-            y: ms.map(m => m.active_count),
-            type: "scatter",
-            mode: "markers",
-            marker: { color: "#00E676", size: 7, symbol: "diamond" },
-            text: ms.map(m => `+${m.engine_id} (${m.asset_class}) · Active: ${m.active_count}`),
-            hovertemplate: "%{text}<br>%{x}<extra></extra>",
-            name: "Engine Milestones",
-            yaxis: "y2",
-          });
-        }
+        masterTraces.push({
+          x: firstDates.map(m => m.date),
+          y: firstDates.map((_, i) => i + 1),
+          type: "scatter",
+          mode: "markers",
+          marker: { color: "#00E676", size: 7, symbol: "diamond" },
+          text: firstDates.map((m, i) => `+${m.engine_id} (${m.asset_class}) · Active: ${i + 1}`),
+          hovertemplate: "%{text}<br>%{x}<extra></extra>",
+          name: "Engine Milestones",
+          yaxis: "y2",
+        });
       }
 
       const masterEl = document.getElementById("qrj-plot-master");
@@ -95,7 +114,7 @@
           yaxis2: { gridcolor: "#1E232A", zerolinecolor: "#262B34", domain: [0.0, 0.22], title: { text: "Engines", font: { size: 10 } }, dtick: 2 },
         }, cfg);
         masterEl.on("plotly_click", (ev) => {
-          const clickedProf = ev?.points?.[0]?.data?.name;
+          const clickedProf = ev?.points?.[0]?.data?.customdata?.[0];
           if (clickedProf && d.profiles?.[clickedProf]) {
             state.profile = clickedProf;
             render();
@@ -103,10 +122,9 @@
         });
       }
 
-      // 2. Profile-to-Engine Decomposition (Opaque Engine_01..NN + Asset Class)
-      const mCurves = mByProf[activeProf] || {};
+      // 2. Profile-to-Engine Decomposition (Filtered to eligible engines at current capital)
       const mPal = ["#00E676", "#FFFFFF", "#93C5FD", "#FCA5A5", "#FCD34D", "#C4B5FD", "#6EE7B7", "#FDBA74", "#A5B4FC", "#9CA3AF", "#38BDF8"];
-      const drillTraces = Object.entries(mCurves).map(([eid, mc], idx) => ({
+      const drillTraces = Object.entries(mCurvesFiltered).map(([eid, mc], idx) => ({
         x: mc.dates || [],
         y: mc.equity_pct || [],
         type: "scatter",
@@ -114,17 +132,20 @@
         name: `${eid} (${mc.asset_class || "Macro"})`,
         line: { color: mPal[idx % mPal.length], width: 1.6 },
       }));
+      const drillTitle = axiStep
+        ? `ANONYMIZED ENGINE DECOMPOSITION · AXI $${Number(axiStep.capital_usd).toLocaleString("en-US")} (${drillTraces.length} ENGINES)`
+        : `ANONYMIZED ENGINE DECOMPOSITION · ${activeProf} (${drillTraces.length} ENGINES)`;
       const drillEl = document.getElementById("qrj-plot-drilldown");
       if (drillEl) {
         Plotly.newPlot(drillEl, drillTraces, {
           ...baseLayout,
-          title: { text: `ANONYMIZED ENGINE DECOMPOSITION · ${activeProf} (${drillTraces.length} ENGINES)`, font: { size: 12, color: "#FFFFFF" }, x: 0.01 },
+          title: { text: drillTitle, font: { size: 12, color: "#FFFFFF" }, x: 0.01 },
           yaxis: { ...baseLayout.yaxis, ticksuffix: "%" },
         }, cfg);
       }
 
       // 3. Underwater Drawdown
-      const curCurve = pCurves[activeProf] || {};
+      const curCurve = axiStep?.series ? axiStep.series : (pCurves[activeProf] || {});
       const ddEl = document.getElementById("qrj-plot-dd");
       if (ddEl) {
         Plotly.newPlot(ddEl, [{
@@ -138,7 +159,7 @@
           name: "Drawdown %",
         }], {
           ...baseLayout,
-          title: { text: `UNDERWATER DRAWDOWN · ${activeProf}`, font: { size: 12, color: "#FFFFFF" }, x: 0.01 },
+          title: { text: axiStep ? `UNDERWATER DRAWDOWN · AXI $${Number(axiStep.capital_usd).toLocaleString("en-US")}` : `UNDERWATER DRAWDOWN · ${activeProf}`, font: { size: 12, color: "#FFFFFF" }, x: 0.01 },
           yaxis: { ...baseLayout.yaxis, ticksuffix: "%" },
         }, cfg);
       }
@@ -251,18 +272,41 @@
     const d = state.data;
     if (!d) return;
 
-    const profiles = Object.keys(d.profiles || {});
-    if (!state.profile || !d.profiles[state.profile]) {
+    const profiles = Object.keys(d.profiles || {}).filter(p => p !== "Axi_Select_1k");
+    if (!state.profile || !d.profiles[state.profile] || state.profile === "Axi_Select_1k") {
       state.profile = d.profiles["Axi_100k_Production"] ? "Axi_100k_Production" : profiles[0];
     }
 
+    const axiLadder = d.axi_capital_ladder || [];
+    if (state.axiStepIdx === null && axiLadder.length > 0) {
+      state.axiStepIdx = axiLadder.length - 1;
+    }
+    const isAxiProfile = state.profile === "Axi_100k_Production" && axiLadder.length > 0;
+    const axiStep = isAxiProfile ? (axiLadder[state.axiStepIdx] || axiLadder[axiLadder.length - 1]) : null;
+
     const prof = d.profiles[state.profile] || {};
+    const dispNetPct = axiStep ? axiStep.net_pct : prof.net_pct;
+    const dispNetPnl = axiStep ? axiStep.net_pnl : prof.net_pnl;
+    const dispCagr = axiStep ? axiStep.cagr_linear_pct : prof.cagr_linear_pct;
+    const dispSharpe = axiStep ? axiStep.sharpe_daily : prof.sharpe_annualized_daily;
+    const dispSortino = axiStep ? axiStep.sortino_daily : prof.sortino_daily;
+    const dispMaxDd = axiStep ? axiStep.max_dd_pct : prof.max_dd_pct;
+    const dispDdDays = axiStep ? axiStep.max_dd_duration_days : prof.max_dd_duration_days;
+    const dispCalmar = axiStep ? axiStep.calmar : prof.calmar;
+    const dispPf = axiStep ? axiStep.profit_factor : prof.profit_factor;
+    const dispTstat = axiStep ? axiStep.t_stat : prof.t_stat;
+    const dispN = axiStep ? axiStep.N : prof.N;
+    const dispEnginesCnt = axiStep ? `${axiStep.active_count} / ${axiStep.native_total ?? axiStep.active_count} Native` : (prof.active_engines_count ?? "--");
+    const dispTitle = axiStep ? `Axi Capital Propio ($${Number(axiStep.capital_usd).toLocaleString("en-US")})` : (prof.label || state.profile);
+
     const sw = (d.sweet_spot_by_profile || {})[state.profile] || {};
     const sbb = prof.stationary_bootstrap || {};
     const mc10 = prof.monte_carlo_10k || {};
     const gov = d.governance_conformance || {};
     const updated = (d.generated_at_utc || "").slice(0, 16).replace("T", " ");
     const rs = d.registry_stats || {};
+
+    const profBtnLabel = (p) => p === "Axi_100k_Production" ? "Axi Capital Propio" : (p === "FTMO_100k_Accelerated" ? "FTMO 100k" : p.replace(/_/g, " "));
 
     root.innerHTML = `
       <div class="qrj-shell">
@@ -275,12 +319,12 @@
 
         <div class="qrj-topbar">
           <div>
-            <div class="qrj-meta-title">${prof.label || state.profile}</div>
+            <div id="qrj-disp-title" class="qrj-meta-title">${dispTitle}</div>
             <div class="qrj-meta-sub">${d.active_engines_count} Certified Engines (${rs.purged_engines ?? "--"} Purged of ${rs.total_audited ?? "--"} Audited) &middot; Mean r = ${fmtNum(d.mean_pairwise_correlation, 4)} &middot; Synced ${updated} UTC</div>
           </div>
           <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
             <div class="qrj-switcher">
-              ${profiles.map(p => `<button class="qrj-prof-btn ${p === state.profile ? "active" : ""}" data-profile="${p}">${p.replace(/_/g, " ")}</button>`).join("")}
+              ${profiles.map(p => `<button class="qrj-prof-btn ${p === state.profile ? "active" : ""}" data-profile="${p}">${profBtnLabel(p)}</button>`).join("")}
             </div>
             <button id="qrj-btn-print" class="qrj-print-btn" title="Export clean Institutional Fact Sheet (PDF)">Export Fact Sheet (PDF)</button>
           </div>
@@ -289,33 +333,33 @@
         <div class="qrj-kpi-strip">
           <div class="qrj-kpi">
             <div class="qrj-kpi-label">Net Return</div>
-            <div class="qrj-kpi-val ${Number(prof.net_pct) >= 0 ? "qrj-pos" : "qrj-neg"}">${fmtPct(prof.net_pct, true)}</div>
-            <div class="qrj-kpi-sub">${fmtNum(prof.net_pnl)} ${prof.currency || "USD"}</div>
+            <div id="kpi-net-pct" class="qrj-kpi-val ${Number(dispNetPct) >= 0 ? "qrj-pos" : "qrj-neg"}">${fmtPct(dispNetPct, true)}</div>
+            <div id="kpi-net-pnl" class="qrj-kpi-sub">${fmtNum(dispNetPnl)} ${prof.currency || "USD"}</div>
           </div>
           <div class="qrj-kpi">
             <div class="qrj-kpi-label">Linear CAGR</div>
-            <div class="qrj-kpi-val">${fmtPct(prof.cagr_linear_pct)}</div>
-            <div class="qrj-kpi-sub">${fmtNum(prof.years_span, 2)} yrs · Active Engines: ${prof.active_engines_count ?? "--"}</div>
+            <div id="kpi-cagr" class="qrj-kpi-val">${fmtPct(dispCagr)}</div>
+            <div id="kpi-eng" class="qrj-kpi-sub">${fmtNum(prof.years_span, 2)} yrs · Engines: ${dispEnginesCnt}</div>
           </div>
           <div class="qrj-kpi">
             <div class="qrj-kpi-label">Daily Sharpe</div>
-            <div class="qrj-kpi-val">${fmtNum(prof.sharpe_annualized_daily)}</div>
-            <div class="qrj-kpi-sub">Sortino ${fmtNum(prof.sortino_daily)} · DSR ${fmtNum(prof.dsr?.dsr_ex_ante, 4)}</div>
+            <div id="kpi-sharpe" class="qrj-kpi-val">${fmtNum(dispSharpe)}</div>
+            <div id="kpi-sortino" class="qrj-kpi-sub">Sortino ${fmtNum(dispSortino)} · DSR ${fmtNum(prof.dsr?.dsr_ex_ante, 4)}</div>
           </div>
           <div class="qrj-kpi">
             <div class="qrj-kpi-label">Max Drawdown</div>
-            <div class="qrj-kpi-val qrj-neg">-${fmtPct(prof.max_dd_pct)}</div>
-            <div class="qrj-kpi-sub">Longest DD ${prof.max_dd_duration_days || "—"}d</div>
+            <div id="kpi-dd" class="qrj-kpi-val qrj-neg">-${fmtPct(dispMaxDd)}</div>
+            <div id="kpi-dd-days" class="qrj-kpi-sub">Longest DD ${dispDdDays || "—"}d</div>
           </div>
           <div class="qrj-kpi">
             <div class="qrj-kpi-label">Calmar / PF</div>
-            <div class="qrj-kpi-val">${fmtNum(prof.calmar)}</div>
-            <div class="qrj-kpi-sub">Profit Factor ${fmtNum(prof.profit_factor)}</div>
+            <div id="kpi-calmar" class="qrj-kpi-val">${fmtNum(dispCalmar)}</div>
+            <div id="kpi-pf" class="qrj-kpi-sub">Profit Factor ${fmtNum(dispPf)}</div>
           </div>
           <div class="qrj-kpi">
             <div class="qrj-kpi-label">Harvey t-Stat</div>
-            <div class="qrj-kpi-val">${fmtNum(prof.t_stat)}</div>
-            <div class="qrj-kpi-sub">N = ${(prof.N || 0).toLocaleString("en-US")} real-tick deals</div>
+            <div id="kpi-tstat" class="qrj-kpi-val">${fmtNum(dispTstat)}</div>
+            <div id="kpi-trades" class="qrj-kpi-sub">N = ${(dispN || 0).toLocaleString("en-US")} real-tick deals</div>
           </div>
         </div>
 
@@ -326,9 +370,10 @@
         </div>
 
         <div class="${state.tab === "overview" ? "" : "qrj-hidden"}">
+          ${!isAxiProfile ? `
           <div class="qrj-sim-box">
             <div class="qrj-sim-ctrl">
-              <span>RISK SCALING SIMULATOR (${state.profile}):</span>
+              <span>RISK SCALING SIMULATOR (${profBtnLabel(state.profile)}):</span>
               <input id="qrj-sim-slider" type="range" min="0.50" max="1.50" step="0.05" value="1.00">
               <strong id="qrj-sim-mult" class="qrj-pos">1.00x</strong>
             </div>
@@ -337,26 +382,21 @@
               <span>SCALED MAX DD: <strong id="qrj-sim-dd" class="qrj-neg">-${fmtPct(prof.max_dd_pct)}</strong></span>
               <span>MC P95 DD: <strong id="qrj-sim-mcdd" class="qrj-neg">-${fmtPct(mc10.mc_dd_p95_pct)}</strong></span>
             </div>
-          </div>
-
-          ${(d.axi_capital_ladder || []).length > 0 ? `
-          <div class="qrj-sim-box" style="margin-top:0.85rem;flex-direction:column;align-items:stretch;">
+          </div>` : `
+          <div class="qrj-sim-box" style="flex-direction:column;align-items:stretch;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
               <div class="qrj-sim-ctrl">
                 <span>AXI CAPITAL GRANULARITY SIMULATOR ($1,000 &rarr; $100,000):</span>
-                <input id="qrj-axi-slider" type="range" min="0" max="${(d.axi_capital_ladder || []).length - 1}" step="1" value="${(d.axi_capital_ladder || []).length - 1}">
-                <strong id="qrj-axi-cap" class="qrj-pos">$100,000</strong>
+                <input id="qrj-axi-slider" type="range" min="0" max="${axiLadder.length - 1}" step="1" value="${state.axiStepIdx}">
+                <strong id="qrj-axi-cap" class="qrj-pos">$${Number(axiStep.capital_usd).toLocaleString("en-US")}</strong>
               </div>
               <div class="qrj-sim-ctrl">
-                <span>ACTIVE ENGINES: <strong id="qrj-axi-cnt" class="qrj-pos">--</strong></span>
-                <span>SHARPE: <strong id="qrj-axi-sr">--</strong></span>
-                <span>CAGR: <strong id="qrj-axi-cagr" class="qrj-pos">--</strong></span>
-                <span>MAX DD: <strong id="qrj-axi-dd" class="qrj-neg">--</strong></span>
-                <span>MC P95 DD: <strong id="qrj-axi-mcdd" class="qrj-neg">--</strong></span>
+                <span>NATIVE ENGINES: <strong id="qrj-axi-cnt" class="qrj-pos">${axiStep.active_count} / ${axiStep.native_total ?? axiStep.active_count}</strong></span>
+                <span>MC P95 DD: <strong id="qrj-axi-mcdd" class="qrj-neg">-${fmtPct(axiStep.mc_dd_p95_pct)}</strong></span>
               </div>
             </div>
-            <div id="qrj-axi-list" style="font-family:var(--font-mono);font-size:0.76rem;color:var(--color-accent-muted);margin-top:0.3rem;"></div>
-          </div>` : ""}
+            <div id="qrj-axi-list" style="font-family:var(--font-mono);font-size:0.76rem;color:var(--color-accent-muted);margin-top:0.3rem;">Eligible Engines: ${(axiStep.active_engine_ids || []).join(" · ") || "None"}</div>
+          </div>`}
 
           <div class="qrj-card">
             <div class="qrj-card-head">
@@ -590,20 +630,29 @@
     }
 
     const axiSlider = document.getElementById("qrj-axi-slider");
-    const axiLadder = d.axi_capital_ladder || [];
     if (axiSlider && axiLadder.length > 0) {
-      const updateAxi = () => {
-        const st = axiLadder[Number(axiSlider.value)] || axiLadder[axiLadder.length - 1];
+      axiSlider.addEventListener("input", () => {
+        state.axiStepIdx = Number(axiSlider.value);
+        const st = axiLadder[state.axiStepIdx] || axiLadder[axiLadder.length - 1];
         document.getElementById("qrj-axi-cap").textContent = "$" + Number(st.capital_usd).toLocaleString("en-US");
-        document.getElementById("qrj-axi-cnt").textContent = `${st.active_count} / ${d.active_engines_count}`;
-        document.getElementById("qrj-axi-sr").textContent = fmtNum(st.sharpe_daily);
-        document.getElementById("qrj-axi-cagr").textContent = fmtPct(st.cagr_linear_pct, true);
-        document.getElementById("qrj-axi-dd").textContent = "-" + fmtPct(st.max_dd_pct);
+        document.getElementById("qrj-axi-cnt").textContent = `${st.active_count} / ${st.native_total ?? st.active_count}`;
         document.getElementById("qrj-axi-mcdd").textContent = "-" + fmtPct(st.mc_dd_p95_pct);
         document.getElementById("qrj-axi-list").textContent = "Eligible Engines: " + ((st.active_engine_ids || []).join(" · ") || "None");
-      };
-      axiSlider.addEventListener("input", updateAxi);
-      updateAxi();
+        document.getElementById("qrj-disp-title").textContent = `Axi Capital Propio ($${Number(st.capital_usd).toLocaleString("en-US")})`;
+        document.getElementById("kpi-net-pct").textContent = fmtPct(st.net_pct, true);
+        document.getElementById("kpi-net-pnl").textContent = `${fmtNum(st.net_pnl)} USD`;
+        document.getElementById("kpi-cagr").textContent = fmtPct(st.cagr_linear_pct);
+        document.getElementById("kpi-eng").textContent = `${fmtNum(prof.years_span, 2)} yrs · Engines: ${st.active_count} / ${st.native_total ?? st.active_count} Native`;
+        document.getElementById("kpi-sharpe").textContent = fmtNum(st.sharpe_daily);
+        document.getElementById("kpi-sortino").textContent = `Sortino ${fmtNum(st.sortino_daily)} · DSR ${fmtNum(prof.dsr?.dsr_ex_ante, 4)}`;
+        document.getElementById("kpi-dd").textContent = "-" + fmtPct(st.max_dd_pct);
+        document.getElementById("kpi-dd-days").textContent = `Longest DD ${st.max_dd_duration_days || "—"}d`;
+        document.getElementById("kpi-calmar").textContent = fmtNum(st.calmar);
+        document.getElementById("kpi-pf").textContent = `Profit Factor ${fmtNum(st.profit_factor)}`;
+        document.getElementById("kpi-tstat").textContent = fmtNum(st.t_stat);
+        document.getElementById("kpi-trades").textContent = `N = ${(st.N || 0).toLocaleString("en-US")} real-tick deals`;
+        renderPlotlyCharts();
+      });
     }
 
     renderPlotlyCharts();
