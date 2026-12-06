@@ -7,6 +7,7 @@
     profile: null,
     tab: "overview",
     axiStepIdx: null,
+    ftmoMult: 1.00,
   };
 
   function fmtNum(v, dec = 2) {
@@ -48,18 +49,25 @@
         : null;
 
       // 1. Master Multi-Profile Equity Curve + Synchronized Active Engines Breadth Subplot
+      const ftmoMult = (activeProf === "FTMO_100k_Accelerated") ? Number(state.ftmoMult || 1.0) : 1.0;
       const palette = ["#00E676", "#FFFFFF", "#9CA3AF", "#60A5FA"];
       const masterTraces = Object.entries(pCurves)
         .filter(([pname]) => pname !== "Axi_Select_1k")
         .map(([pname, sc], idx) => {
           const useAxi = pname === "Axi_100k_Production" && activeProf === "Axi_100k_Production" && axiStep?.series;
+          const baseDates = useAxi ? axiStep.series.dates : (sc.dates || []);
+          let yVals = useAxi ? axiStep.series.equity_pct : (sc.equity_pct || []);
+          if (pname === "FTMO_100k_Accelerated" && activeProf === "FTMO_100k_Accelerated" && ftmoMult !== 1.0) {
+            yVals = yVals.map(v => Number((Number(v) * ftmoMult).toFixed(3)));
+          }
+          const lblBase = pname === "Axi_100k_Production" ? "Axi Capital Propio" : pname;
           return {
-            x: useAxi ? axiStep.series.dates : (sc.dates || []),
-            y: useAxi ? axiStep.series.equity_pct : (sc.equity_pct || []),
+            x: baseDates,
+            y: yVals,
             type: "scatter",
             mode: "lines",
-            name: pname === "Axi_100k_Production" ? "Axi Capital Propio" : pname,
-            customdata: (useAxi ? axiStep.series.dates : (sc.dates || [])).map(() => pname),
+            name: (pname === "FTMO_100k_Accelerated" && ftmoMult !== 1.0) ? `${lblBase} (${ftmoMult.toFixed(2)}x)` : lblBase,
+            customdata: baseDates.map(() => pname),
             yaxis: "y",
             line: {
               color: pname === activeProf ? "#00E676" : palette[(idx + 1) % palette.length],
@@ -146,21 +154,68 @@
 
       // 3. Underwater Drawdown
       const curCurve = axiStep?.series ? axiStep.series : (pCurves[activeProf] || {});
+      const ddY = (activeProf === "FTMO_100k_Accelerated" && ftmoMult !== 1.0)
+        ? (curCurve.drawdown_pct || []).map(v => Number((Number(v) * ftmoMult).toFixed(3)))
+        : (curCurve.drawdown_pct || []);
       const ddEl = document.getElementById("qrj-plot-dd");
       if (ddEl) {
-        Plotly.newPlot(ddEl, [{
+        const ddTraces = [{
           x: curCurve.dates || [],
-          y: curCurve.drawdown_pct || [],
+          y: ddY,
           type: "scatter",
           mode: "lines",
           fill: "tozeroy",
           fillcolor: "rgba(229, 231, 235, 0.12)",
           line: { color: "#E5E7EB", width: 1.5 },
           name: "Drawdown %",
-        }], {
+        }];
+        if (activeProf === "FTMO_100k_Accelerated" && (curCurve.dates || []).length >= 2) {
+          ddTraces.push({
+            x: [curCurve.dates[0], curCurve.dates[curCurve.dates.length - 1]],
+            y: [-10.0, -10.0],
+            type: "scatter",
+            mode: "lines",
+            line: { color: "#EF4444", width: 1.5, dash: "dash" },
+            name: "FTMO Max Loss (-10%)",
+          });
+        }
+        Plotly.newPlot(ddEl, ddTraces, {
           ...baseLayout,
-          title: { text: axiStep ? `UNDERWATER DRAWDOWN · AXI $${Number(axiStep.capital_usd).toLocaleString("en-US")}` : `UNDERWATER DRAWDOWN · ${activeProf}`, font: { size: 12, color: "#FFFFFF" }, x: 0.01 },
+          title: { text: axiStep ? `UNDERWATER DRAWDOWN · AXI $${Number(axiStep.capital_usd).toLocaleString("en-US")}` : `UNDERWATER DRAWDOWN · ${activeProf}${ftmoMult !== 1.0 ? ` (${ftmoMult.toFixed(2)}x)` : ""}`, font: { size: 12, color: "#FFFFFF" }, x: 0.01 },
           yaxis: { ...baseLayout.yaxis, ticksuffix: "%" },
+        }, cfg);
+      }
+
+      // 4. FTMO MC P95 Drawdown & Breach Risk Frontier
+      const frontier = d.ftmo_risk_frontier || [];
+      const ftmoMcEl = document.getElementById("qrj-plot-ftmo-mc");
+      if (ftmoMcEl && activeProf === "FTMO_100k_Accelerated" && frontier.length > 0) {
+        const sw = (d.sweet_spot_by_profile || {}).FTMO_100k_Accelerated || {};
+        const optM = Number(sw.optimal_multiplier || 1.0);
+        const interp = (m, key) => {
+          for (let i = 0; i < frontier.length - 1; i++) {
+            if (m >= frontier[i].mult && m <= frontier[i + 1].mult) {
+              const t = (m - frontier[i].mult) / Math.max(frontier[i + 1].mult - frontier[i].mult, 1e-6);
+              return frontier[i][key] + t * (frontier[i + 1][key] - frontier[i][key]);
+            }
+          }
+          return m <= frontier[0].mult ? frontier[0][key] : frontier[frontier.length - 1][key];
+        };
+        const curMcDd = interp(ftmoMult, "mc_dd_p95_pct");
+        const curBreach = interp(ftmoMult, "prob_breach_any_pct");
+        const swMcDd = interp(optM, "mc_dd_p95_pct");
+        Plotly.newPlot(ftmoMcEl, [
+          { x: frontier.map(r => r.mult), y: frontier.map(r => r.mc_dd_p95_pct), type: "scatter", mode: "lines+markers", name: "MC P95 Max DD (%)", line: { color: "#E5E7EB", width: 2 }, yaxis: "y" },
+          { x: frontier.map(r => r.mult), y: frontier.map(r => r.prob_breach_any_pct), type: "scatter", mode: "lines+markers", name: "P(Account Breach) %", line: { color: "#EF4444", width: 2 }, yaxis: "y2" },
+          { x: [frontier[0].mult, frontier[frontier.length - 1].mult], y: [10.0, 10.0], type: "scatter", mode: "lines", name: "FTMO Max Loss (10%)", line: { color: "#F59E0B", width: 1.2, dash: "dash" }, yaxis: "y" },
+          { x: [optM], y: [swMcDd], type: "scatter", mode: "markers+text", text: [`★ SWEET SPOT (${optM.toFixed(2)}x)`], textposition: "top center", textfont: { color: "#00E676", size: 10 }, marker: { color: "#00E676", size: 11, symbol: "star" }, name: "Sweet Spot", yaxis: "y" },
+          { x: [ftmoMult], y: [curMcDd], type: "scatter", mode: "markers", marker: { color: curBreach > 5 ? "#EF4444" : "#38BDF8", size: 11, symbol: "circle", line: { color: "#FFFFFF", width: 1.5 } }, name: `Current (${ftmoMult.toFixed(2)}x)`, yaxis: "y" },
+        ], {
+          ...baseLayout,
+          title: { text: "FTMO MONTE CARLO P95 DRAWDOWN & ACCOUNT BREACH PROBABILITY", font: { size: 12, color: "#FFFFFF" }, x: 0.01 },
+          xaxis: { ...baseLayout.xaxis, title: "Risk Multiplier (x)", ticksuffix: "x" },
+          yaxis: { ...baseLayout.yaxis, title: "MC P95 DD (%)", ticksuffix: "%" },
+          yaxis2: { overlaying: "y", side: "right", title: "Breach Prob (%)", ticksuffix: "%", gridcolor: "transparent" },
         }, cfg);
       }
     }
@@ -285,12 +340,19 @@
     const axiStep = isAxiProfile ? (axiLadder[state.axiStepIdx] || axiLadder[axiLadder.length - 1]) : null;
 
     const prof = d.profiles[state.profile] || {};
-    const dispNetPct = axiStep ? axiStep.net_pct : prof.net_pct;
-    const dispNetPnl = axiStep ? axiStep.net_pnl : prof.net_pnl;
-    const dispCagr = axiStep ? axiStep.cagr_linear_pct : prof.cagr_linear_pct;
+    const sw = (d.sweet_spot_by_profile || {})[state.profile] || {};
+    const sbb = prof.stationary_bootstrap || {};
+    const mc10 = prof.monte_carlo_10k || {};
+    const gov = d.governance_conformance || {};
+    const ftmoFrontier = d.ftmo_risk_frontier || [];
+    const fMult = (!isAxiProfile && state.profile === "FTMO_100k_Accelerated") ? Number(state.ftmoMult || 1.0) : 1.0;
+
+    const dispNetPct = axiStep ? axiStep.net_pct : Number(prof.net_pct || 0) * fMult;
+    const dispNetPnl = axiStep ? axiStep.net_pnl : Number(prof.net_pnl || 0) * fMult;
+    const dispCagr = axiStep ? axiStep.cagr_linear_pct : Number(prof.cagr_linear_pct || 0) * fMult;
     const dispSharpe = axiStep ? axiStep.sharpe_daily : prof.sharpe_annualized_daily;
     const dispSortino = axiStep ? axiStep.sortino_daily : prof.sortino_daily;
-    const dispMaxDd = axiStep ? axiStep.max_dd_pct : prof.max_dd_pct;
+    const dispMaxDd = axiStep ? axiStep.max_dd_pct : Number(prof.max_dd_pct || 0) * fMult;
     const dispDdDays = axiStep ? axiStep.max_dd_duration_days : prof.max_dd_duration_days;
     const dispCalmar = axiStep ? axiStep.calmar : prof.calmar;
     const dispPf = axiStep ? axiStep.profit_factor : prof.profit_factor;
@@ -298,11 +360,6 @@
     const dispN = axiStep ? axiStep.N : prof.N;
     const dispEnginesCnt = axiStep ? `${axiStep.active_count} / ${axiStep.native_total ?? axiStep.active_count} Native` : (prof.active_engines_count ?? "--");
     const dispTitle = axiStep ? `Axi Capital Propio ($${Number(axiStep.capital_usd).toLocaleString("en-US")})` : (prof.label || state.profile);
-
-    const sw = (d.sweet_spot_by_profile || {})[state.profile] || {};
-    const sbb = prof.stationary_bootstrap || {};
-    const mc10 = prof.monte_carlo_10k || {};
-    const gov = d.governance_conformance || {};
     const updated = (d.generated_at_utc || "").slice(0, 16).replace("T", " ");
     const rs = d.registry_stats || {};
 
@@ -371,17 +428,22 @@
 
         <div class="${state.tab === "overview" ? "" : "qrj-hidden"}">
           ${!isAxiProfile ? `
-          <div class="qrj-sim-box">
-            <div class="qrj-sim-ctrl">
-              <span>RISK SCALING SIMULATOR (${profBtnLabel(state.profile)}):</span>
-              <input id="qrj-sim-slider" type="range" min="0.50" max="1.50" step="0.05" value="1.00">
-              <strong id="qrj-sim-mult" class="qrj-pos">1.00x</strong>
+          <div class="qrj-sim-box" style="flex-direction:column;align-items:stretch;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+              <div class="qrj-sim-ctrl">
+                <span>FTMO RISK FRONTIER SIMULATOR (0.50x &rarr; 2.00x):</span>
+                <input id="qrj-sim-slider" type="range" min="0.50" max="2.00" step="0.05" value="${fMult.toFixed(2)}">
+                <strong id="qrj-sim-mult" class="qrj-pos">${fMult.toFixed(2)}x</strong>
+                <button id="qrj-ftmo-snap" class="qrj-prof-btn active" style="margin-left:4px;">Sweet Spot (${fmtNum(sw.optimal_multiplier || 1.0, 2)}x)</button>
+              </div>
+              <div class="qrj-sim-ctrl">
+                <span>CAGR: <strong id="qrj-sim-cagr" class="qrj-pos">${fmtPct(dispCagr, true)}</strong></span>
+                <span>MAX DD: <strong id="qrj-sim-dd" class="qrj-neg">-${fmtPct(dispMaxDd)}</strong></span>
+                <span>MC P95 DD: <strong id="qrj-sim-mcdd" class="qrj-neg">-${fmtPct(Number(mc10.mc_dd_p95_pct || 0) * fMult)}</strong></span>
+                <span>BREACH PROB: <strong id="qrj-sim-breach">--</strong></span>
+              </div>
             </div>
-            <div class="qrj-sim-ctrl">
-              <span>SCALED CAGR: <strong id="qrj-sim-cagr" class="qrj-pos">${fmtPct(prof.cagr_linear_pct, true)}</strong></span>
-              <span>SCALED MAX DD: <strong id="qrj-sim-dd" class="qrj-neg">-${fmtPct(prof.max_dd_pct)}</strong></span>
-              <span>MC P95 DD: <strong id="qrj-sim-mcdd" class="qrj-neg">-${fmtPct(mc10.mc_dd_p95_pct)}</strong></span>
-            </div>
+            ${ftmoFrontier.length > 0 ? `<div id="qrj-plot-ftmo-mc" class="qrj-plot" style="margin-top:0.85rem;"></div>` : ""}
           </div>` : `
           <div class="qrj-sim-box" style="flex-direction:column;align-items:stretch;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
@@ -620,13 +682,47 @@
 
     const slider = document.getElementById("qrj-sim-slider");
     if (slider) {
-      slider.addEventListener("input", () => {
-        const m = Number(slider.value);
+      const interpFtmo = (m, key) => {
+        if (!ftmoFrontier.length) return null;
+        for (let i = 0; i < ftmoFrontier.length - 1; i++) {
+          if (m >= ftmoFrontier[i].mult && m <= ftmoFrontier[i + 1].mult) {
+            const t = (m - ftmoFrontier[i].mult) / Math.max(ftmoFrontier[i + 1].mult - ftmoFrontier[i].mult, 1e-6);
+            return ftmoFrontier[i][key] + t * (ftmoFrontier[i + 1][key] - ftmoFrontier[i][key]);
+          }
+        }
+        return m <= ftmoFrontier[0].mult ? ftmoFrontier[0][key] : ftmoFrontier[ftmoFrontier.length - 1][key];
+      };
+      const updateFtmoUi = () => {
+        state.ftmoMult = Number(slider.value);
+        const m = state.ftmoMult;
+        const mcDd = interpFtmo(m, "mc_dd_p95_pct") ?? (Number(mc10.mc_dd_p95_pct || 0) * m);
+        const brProb = interpFtmo(m, "prob_breach_any_pct") ?? 0;
         document.getElementById("qrj-sim-mult").textContent = m.toFixed(2) + "x";
         document.getElementById("qrj-sim-cagr").textContent = fmtPct(Number(prof.cagr_linear_pct || 0) * m, true);
         document.getElementById("qrj-sim-dd").textContent = "-" + fmtPct(Number(prof.max_dd_pct || 0) * m);
-        document.getElementById("qrj-sim-mcdd").textContent = "-" + fmtPct(Number(mc10.mc_dd_p95_pct || 0) * m);
+        document.getElementById("qrj-sim-mcdd").textContent = "-" + fmtPct(mcDd);
+        const brEl = document.getElementById("qrj-sim-breach");
+        if (brEl) {
+          brEl.textContent = fmtPct(brProb) + (brProb < 1.0 ? " (SAFE)" : (brProb <= 5.0 ? " (ELEVATED)" : " (DANGER)"));
+          brEl.className = brProb < 1.0 ? "qrj-pos" : "qrj-neg";
+        }
+        document.getElementById("kpi-net-pct").textContent = fmtPct(Number(prof.net_pct || 0) * m, true);
+        document.getElementById("kpi-net-pnl").textContent = `${fmtNum(Number(prof.net_pnl || 0) * m)} ${prof.currency || "USD"}`;
+        document.getElementById("kpi-cagr").textContent = fmtPct(Number(prof.cagr_linear_pct || 0) * m);
+        document.getElementById("kpi-dd").textContent = "-" + fmtPct(Number(prof.max_dd_pct || 0) * m);
+        renderPlotlyCharts();
+      };
+      slider.addEventListener("input", updateFtmoUi);
+      document.getElementById("qrj-ftmo-snap")?.addEventListener("click", () => {
+        slider.value = String(Number(sw.optimal_multiplier || 1.0).toFixed(2));
+        updateFtmoUi();
       });
+      const brInit = interpFtmo(fMult, "prob_breach_any_pct");
+      const brElInit = document.getElementById("qrj-sim-breach");
+      if (brElInit && brInit !== null) {
+        brElInit.textContent = fmtPct(brInit) + (brInit < 1.0 ? " (SAFE)" : (brInit <= 5.0 ? " (ELEVATED)" : " (DANGER)"));
+        brElInit.className = brInit < 1.0 ? "qrj-pos" : "qrj-neg";
+      }
     }
 
     const axiSlider = document.getElementById("qrj-axi-slider");

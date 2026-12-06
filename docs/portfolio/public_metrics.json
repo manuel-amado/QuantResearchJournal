@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-06T14:38:54.498855+00:00",
+  "generated_at_utc": "2026-12-06T14:43:59.379001+00:00",
   "accounting_mode": "LINEAR_NO_COMPOUNDING",
   "ip_sanitized": true,
   "governance_conformance": {
@@ -9296,6 +9296,118 @@
         "Engine_09 (Commodities)",
         "Engine_10 (Commodities)"
       ]
+    }
+  ],
+  "ftmo_risk_frontier": [
+    {
+      "mult": 0.5,
+      "cagr_pct": 5.87,
+      "max_dd_pct": 2.48,
+      "mc_dd_p95_pct": 3.25,
+      "prob_breach_max_loss_pct": 0.0,
+      "prob_breach_daily_limit_pct": 0.0,
+      "prob_breach_any_pct": 0.0,
+      "is_sweet_spot": false
+    },
+    {
+      "mult": 0.65,
+      "cagr_pct": 7.63,
+      "max_dd_pct": 3.22,
+      "mc_dd_p95_pct": 4.22,
+      "prob_breach_max_loss_pct": 0.0,
+      "prob_breach_daily_limit_pct": 0.0,
+      "prob_breach_any_pct": 0.0,
+      "is_sweet_spot": false
+    },
+    {
+      "mult": 0.75,
+      "cagr_pct": 8.8,
+      "max_dd_pct": 3.72,
+      "mc_dd_p95_pct": 4.87,
+      "prob_breach_max_loss_pct": 0.0,
+      "prob_breach_daily_limit_pct": 0.0,
+      "prob_breach_any_pct": 0.0,
+      "is_sweet_spot": false
+    },
+    {
+      "mult": 0.85,
+      "cagr_pct": 9.98,
+      "max_dd_pct": 4.22,
+      "mc_dd_p95_pct": 5.52,
+      "prob_breach_max_loss_pct": 0.0,
+      "prob_breach_daily_limit_pct": 0.0,
+      "prob_breach_any_pct": 0.0,
+      "is_sweet_spot": false
+    },
+    {
+      "mult": 1.0,
+      "cagr_pct": 11.74,
+      "max_dd_pct": 4.96,
+      "mc_dd_p95_pct": 6.49,
+      "prob_breach_max_loss_pct": 0.05,
+      "prob_breach_daily_limit_pct": 0.0,
+      "prob_breach_any_pct": 0.05,
+      "is_sweet_spot": false
+    },
+    {
+      "mult": 1.15,
+      "cagr_pct": 13.5,
+      "max_dd_pct": 5.7,
+      "mc_dd_p95_pct": 7.47,
+      "prob_breach_max_loss_pct": 0.35,
+      "prob_breach_daily_limit_pct": 0.0,
+      "prob_breach_any_pct": 0.35,
+      "is_sweet_spot": false
+    },
+    {
+      "mult": 1.25,
+      "cagr_pct": 14.68,
+      "max_dd_pct": 6.2,
+      "mc_dd_p95_pct": 8.12,
+      "prob_breach_max_loss_pct": 1.1,
+      "prob_breach_daily_limit_pct": 0.0,
+      "prob_breach_any_pct": 1.1,
+      "is_sweet_spot": true
+    },
+    {
+      "mult": 1.4,
+      "cagr_pct": 16.44,
+      "max_dd_pct": 6.94,
+      "mc_dd_p95_pct": 9.09,
+      "prob_breach_max_loss_pct": 2.45,
+      "prob_breach_daily_limit_pct": 65.65,
+      "prob_breach_any_pct": 65.65,
+      "is_sweet_spot": false
+    },
+    {
+      "mult": 1.5,
+      "cagr_pct": 17.61,
+      "max_dd_pct": 7.44,
+      "mc_dd_p95_pct": 9.74,
+      "prob_breach_max_loss_pct": 4.0,
+      "prob_breach_daily_limit_pct": 65.65,
+      "prob_breach_any_pct": 65.65,
+      "is_sweet_spot": false
+    },
+    {
+      "mult": 1.75,
+      "cagr_pct": 20.55,
+      "max_dd_pct": 8.68,
+      "mc_dd_p95_pct": 11.37,
+      "prob_breach_max_loss_pct": 11.3,
+      "prob_breach_daily_limit_pct": 88.55,
+      "prob_breach_any_pct": 88.55,
+      "is_sweet_spot": false
+    },
+    {
+      "mult": 2.0,
+      "cagr_pct": 23.48,
+      "max_dd_pct": 9.92,
+      "mc_dd_p95_pct": 12.99,
+      "prob_breach_max_loss_pct": 24.2,
+      "prob_breach_daily_limit_pct": 88.55,
+      "prob_breach_any_pct": 88.55,
+      "is_sweet_spot": false
     }
   ],
   "engines_equal_risk_1r": [
