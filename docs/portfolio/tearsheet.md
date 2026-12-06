@@ -1,6 +1,6 @@
 # Live Portfolio Dashboard & Tearsheet
 
-Interactive institutional telemetry across all **11 certified active engines** (retained after auditing 86 research hypotheses and purging 75 non-compliant candidates) under MetaTrader 5 real-tick (`Model=4`) execution. Engine identifiers, entry/exit mechanics, tickers, and execution parameters are strictly redacted under **Zero-IP Governance**.
+Interactive institutional telemetry across all **10 certified active engines** (retained after auditing 86 research hypotheses and purging 76 non-compliant candidates) under MetaTrader 5 real-tick (`Model=4`) execution. Engine identifiers, entry/exit mechanics, tickers, and execution parameters are strictly redacted under **Zero-IP Governance**.
 
 <div id="qrj-cockpit">
   <p>Loading institutional portfolio telemetry...</p>
