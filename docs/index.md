@@ -6,17 +6,17 @@ An independent quantitative research repository documenting institutional portfo
 
 ## Portfolio Overview (Real-Tick Ensemble)
 
-All production strategies are governed by a strict **Single Source of Truth** registry (**86 research tracks audited · 11 active engines certified · 75 purged** under fail-closed CRO rules) and validated exclusively with MetaTrader 5 commercial broker real ticks (`Model=4`) under linear, non-compounding accounting.
+All production strategies are governed by a strict **Single Source of Truth** registry (**86 research tracks audited · 10 active engines certified · 76 purged** under fail-closed CRO rules) and validated exclusively with MetaTrader 5 commercial broker real ticks (`Model=4`) under linear, non-compounding accounting.
 
 | Institutional Metric | Verified Ensemble Range | Acceptance Hurdle |
 | :--- | :--- | :--- |
-| **Certified Active Engines** | `11 Active` (75 Purged of 86 Audited) | Independent economic rationale |
-| **Verified Real-Tick Trades** | `3,048` (Production) · `2,654` (FTMO) | $N \ge 1,000$ ensemble trades |
-| **Profit Factor** | `1.57` (FTMO) · `1.40` (Production) | $\text{PF} \ge 1.25$ |
-| **Annualized Daily Sharpe** | `1.96` – `2.37` | $\text{SR} \ge 1.20$ |
+| **Certified Active Engines** | `10 Active` (76 Purged of 86 Audited) | Independent economic rationale |
+| **Verified Real-Tick Trades** | `3,048` (Axi) · `2,084` (FTMO) | $N \ge 1,000$ ensemble trades |
+| **Profit Factor** | `1.58` (FTMO) · `1.42` (Axi) | $\text{PF} \ge 1.25$ |
+| **Annualized Daily Sharpe** | `2.07` – `2.23` | $\text{SR} \ge 1.20$ |
 | **Deflated Sharpe Ratio (DSR)** | `1.00` (ex-ante) | $\text{DSR} > 0.50$ |
-| **Harvey–Liu–Zhu $t$-Statistic** | `6.23` (Production) · `8.15` (FTMO) | $t \ge 3.00$ |
-| **Maximum Drawdown** | `5.87%` – `6.48%` | Cap $\le 15.0\%$ |
+| **Harvey–Liu–Zhu $t$-Statistic** | `6.50` (Axi) · `7.42` (FTMO) | $t \ge 3.00$ |
+| **Maximum Drawdown** | `4.96%` – `7.89%` | Cap $\le 15.0\%$ |
 | **Mean Pairwise Correlation** | `r = 0.0078` (near-orthogonal) | Target $r < 0.20$ |
 
 [Open Interactive Portfolio Dashboard](portfolio/tearsheet.md){ .md-button .md-button--primary }
