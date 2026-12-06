@@ -244,10 +244,26 @@ html, body {
 
 .qrj-kpi-strip {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-  gap: 1.5rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem 1.5rem;
   background: transparent;
   border: none;
+}
+
+.qrj-kpi-strip-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+@media (max-width: 960px) {
+  .qrj-kpi-strip, .qrj-kpi-strip-5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .qrj-kpi-strip, .qrj-kpi-strip-5 {
+    grid-template-columns: 1fr;
+  }
 }
 
 .qrj-kpi {
@@ -268,15 +284,16 @@ html, body {
 .qrj-kpi-val {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: var(--size-metric);
+  font-size: clamp(1.1rem, 1.65vw, 1.55rem);
   font-weight: 600;
   color: var(--color-text-100);
   margin-top: 0.35rem;
+  white-space: nowrap;
 }
 
 .qrj-kpi-sub {
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: var(--color-accent-muted);
   margin-top: 0.2rem;
 }
@@ -284,8 +301,9 @@ html, body {
 .qrj-tabs {
   display: flex;
   border-bottom: var(--border-width) solid var(--color-border);
-  gap: 1.75rem;
-  flex-wrap: wrap;
+  gap: 1.5rem;
+  flex-wrap: nowrap;
+  overflow-x: auto;
 }
 
 .qrj-tab {
@@ -294,12 +312,25 @@ html, body {
   border-bottom: 2px solid transparent;
   padding: 0.65rem 0.15rem;
   font-family: var(--font-mono);
-  font-size: var(--size-floor);
+  font-size: 0.82rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   font-weight: 600;
   color: var(--color-accent-muted);
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.qrj-explainer {
+  border-left: 2px solid var(--color-border);
+  padding: 0.45rem 0.95rem;
+  margin: 0.35rem 0 1.1rem 0;
+  font-family: var(--font-editorial);
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--color-mass-neutral);
+  max-width: 92ch;
 }
 
 .qrj-tab:hover { color: var(--color-text-100); }
