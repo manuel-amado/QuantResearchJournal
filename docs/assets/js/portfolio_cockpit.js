@@ -127,26 +127,66 @@
         .sort((a, b) => a.date.localeCompare(b.date));
       const bDates = (axiStep?.series?.dates) || ((series.breadth_by_profile || {})[activeProf]?.dates) || [];
       if (bDates.length > 0 && firstDates.length > 0) {
+        // Horizontal Timetoast-style timeline spine + staggered milestone stems/nodes
+        const startX = bDates[0];
+        const endX = bDates[bDates.length - 1];
+        const stemLevels = [0.62, -0.62, 1.12, -1.12];
+        const yStems = firstDates.map((_, idx) => stemLevels[idx % stemLevels.length]);
+
         masterTraces.push({
-          x: bDates,
-          y: bDates.map(dt => firstDates.filter(f => f.date <= dt).length),
+          x: [startX, endX],
+          y: [0, 0],
           type: "scatter",
           mode: "lines",
-          line: { shape: "hv", color: "#9CA3AF", width: 1.4 },
-          fill: "tozeroy",
-          fillcolor: "rgba(156, 163, 175, 0.10)",
-          name: "Active Engines (Breadth)",
+          line: { color: "#374151", width: 2 },
+          hoverinfo: "skip",
+          showlegend: false,
           yaxis: "y2",
         });
+
+        // Vertical lollipop stems connecting horizontal spine (0) to each staggered milestone node
+        const stemX = [];
+        const stemY = [];
+        firstDates.forEach((m, idx) => {
+          stemX.push(m.date, m.date, null);
+          stemY.push(0, yStems[idx], null);
+        });
+        masterTraces.push({
+          x: stemX,
+          y: stemY,
+          type: "scatter",
+          mode: "lines",
+          line: { color: "#4B5563", width: 1.2 },
+          hoverinfo: "skip",
+          showlegend: false,
+          yaxis: "y2",
+        });
+
+        // Spine anchor dots along y2 = 0
         masterTraces.push({
           x: firstDates.map(m => m.date),
-          y: firstDates.map((_, i) => i + 1),
+          y: firstDates.map(() => 0),
           type: "scatter",
           mode: "markers",
-          marker: { color: "#00E676", size: 7, symbol: "diamond" },
-          text: firstDates.map((m, i) => `+${m.engine_id} (${m.asset_class}) · Active: ${i + 1}`),
-          hovertemplate: "%{text}<br>%{x}<extra></extra>",
-          name: "Engine Milestones",
+          marker: { color: "#9CA3AF", size: 5, symbol: "circle" },
+          hoverinfo: "skip",
+          showlegend: false,
+          yaxis: "y2",
+        });
+
+        // Staggered Timetoast nodes with date + anonymized engine ID labels
+        masterTraces.push({
+          x: firstDates.map(m => m.date),
+          y: yStems,
+          type: "scatter",
+          mode: "markers+text",
+          marker: { color: "#00E676", size: 8, symbol: "diamond", line: { color: "#000000", width: 1 } },
+          text: firstDates.map(m => `${m.engine_id} (${m.date.slice(0, 7)})`),
+          textposition: yStems.map(v => (v >= 0 ? "top center" : "bottom center")),
+          textfont: { family: "Azeret Mono, monospace", size: 9, color: "#E5E7EB" },
+          hovertext: firstDates.map((m, i) => `<b>+${m.engine_id}</b> (${m.asset_class})<br>Inception: ${m.date} · Active Engines: ${i + 1}`),
+          hovertemplate: "%{hovertext}<extra></extra>",
+          name: "Engine Onboarding Timeline",
           yaxis: "y2",
         });
       }
@@ -164,13 +204,20 @@
       });
 
       return {
-        modalTitle: "Interactive Portfolio Equity & Active Breadth",
+        modalTitle: "Interactive Portfolio Equity & Engine Onboarding Timeline",
         traces: masterTraces,
         layout: {
           ...baseLayout,
-          title: { text: "MULTI-PROFILE EQUITY & ACTIVE BREADTH — CLICK ANY PROFILE LINE TO DRILL DOWN", font: { size: 12, color: "#FFFFFF" }, x: 0.01 },
-          yaxis: { ...baseLayout.yaxis, domain: [0.30, 1.0], ticksuffix: "%", range: [Math.floor(yMinMaster - 4), Math.ceil(yMaxMaster + 12)] },
-          yaxis2: { gridcolor: "#1E232A", zerolinecolor: "#262B34", domain: [0.0, 0.22], title: { text: "Engines", font: { size: 10 } }, dtick: 2 },
+          title: { text: "MULTI-PROFILE EQUITY & ENGINE ONBOARDING TIMELINE — CLICK ANY PROFILE LINE TO DRILL DOWN", font: { size: 12, color: "#FFFFFF" }, x: 0.01 },
+          yaxis: { ...baseLayout.yaxis, domain: [0.34, 1.0], ticksuffix: "%", range: [Math.floor(yMinMaster - 4), Math.ceil(yMaxMaster + 12)] },
+          yaxis2: {
+            domain: [0.0, 0.27],
+            range: [-1.65, 1.65],
+            showgrid: false,
+            zeroline: false,
+            showticklabels: false,
+            title: { text: "Timeline", font: { size: 10, color: "#9CA3AF" } },
+          },
         },
       };
     }
