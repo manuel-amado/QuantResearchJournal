@@ -8,6 +8,7 @@
     tab: "overview",
     axiStepIdx: null,
     ftmoMult: 1.00,
+    expandedChart: null,
   };
 
   function fmtNum(v, dec = 2) {
@@ -38,15 +39,8 @@
     return m <= frontier[0].mult ? frontier[0][key] : frontier[frontier.length - 1][key];
   }
 
-  function renderPlotlyCharts() {
-    if (typeof Plotly === "undefined" || !state.data) return;
-    const d = state.data;
-    const series = d.interactive_series || {};
-    const pCurves = series.profiles || {};
-    const mByProf = series.motors_by_profile || {};
-    const activeProf = state.profile;
-
-    const baseLayout = {
+  function getBaseLayout() {
+    return {
       paper_bgcolor: "#000000",
       plot_bgcolor: "#0D0F12",
       font: { family: "Azeret Mono, monospace", size: 11, color: "#E5E7EB" },
@@ -57,16 +51,49 @@
       hoverlabel: { bgcolor: "#14171C", bordercolor: "#262B34", font: { family: "Azeret Mono, monospace", size: 11, color: "#FFFFFF" } },
       legend: { orientation: "h", y: -0.22, font: { size: 10, color: "#E5E7EB" } },
     };
-    const cfg = { responsive: true, displayModeBar: false };
+  }
 
-    if (state.tab === "overview") {
-      const axiLadder = d.axi_capital_ladder || [];
-      const axiStep = (activeProf === "Axi_100k_Production" && state.axiStepIdx !== null && axiLadder[state.axiStepIdx])
-        ? axiLadder[state.axiStepIdx]
-        : null;
-      const ftmoMult = (activeProf === "FTMO_100k_Accelerated") ? Number(state.ftmoMult || 1.0) : 1.0;
+  function computeFtmoMcBounds(fan) {
+    let min2x = -12;
+    let max2x = 25;
+    const scan = (arr) => {
+      (arr || []).forEach((v) => {
+        const val = Number(v) * 2.0;
+        if (val < min2x) min2x = val;
+        if (val > max2x) max2x = val;
+      });
+    };
+    (fan.paths || []).forEach(scan);
+    scan(fan.p5);
+    scan(fan.p95);
+    scan(fan.real_path);
+    return {
+      yMin: Math.min(-25, Math.floor(min2x - 5)),
+      yMax: Math.ceil(max2x + 10),
+    };
+  }
 
-      // 1. Master Multi-Profile Equity Curve + Synchronized Active Engines Breadth Subplot
+  function buildOverviewChartSpec(chartKey) {
+    const d = state.data;
+    if (!d) return null;
+    const series = d.interactive_series || {};
+    const pCurves = series.profiles || {};
+    const mByProf = series.motors_by_profile || {};
+    const activeProf = state.profile;
+    const baseLayout = getBaseLayout();
+    const axiLadder = d.axi_capital_ladder || [];
+    const axiStep = (activeProf === "Axi_100k_Production" && state.axiStepIdx !== null && axiLadder[state.axiStepIdx])
+      ? axiLadder[state.axiStepIdx]
+      : null;
+    const ftmoMult = (activeProf === "FTMO_100k_Accelerated") ? Number(state.ftmoMult || 1.0) : 1.0;
+
+    const mCurvesAll = mByProf[activeProf] || {};
+    const allowedSet = (axiStep?.active_engine_keys) ? new Set(axiStep.active_engine_keys) : null;
+    const mCurvesFiltered = allowedSet
+      ? Object.fromEntries(Object.entries(mCurvesAll).filter(([eid]) => allowedSet.has(eid)))
+      : mCurvesAll;
+
+    if (chartKey === "master") {
       const palette = ["#00E676", "#FFFFFF", "#9CA3AF", "#60A5FA"];
       const masterTraces = Object.entries(pCurves)
         .filter(([pname]) => pname !== "Axi_Select_1k")
@@ -93,12 +120,6 @@
             },
           };
         });
-
-      const mCurvesAll = mByProf[activeProf] || {};
-      const allowedSet = (axiStep?.active_engine_keys) ? new Set(axiStep.active_engine_keys) : null;
-      const mCurvesFiltered = allowedSet
-        ? Object.fromEntries(Object.entries(mCurvesAll).filter(([eid]) => allowedSet.has(eid)))
-        : mCurvesAll;
 
       const firstDates = Object.entries(mCurvesFiltered)
         .map(([eid, mc]) => ({ engine_id: eid, asset_class: mc.asset_class || "Macro", date: (mc.dates || [])[0] }))
@@ -130,24 +151,31 @@
         });
       }
 
-      const masterEl = document.getElementById("qrj-plot-master");
-      if (masterEl && masterTraces.length > 0) {
-        Plotly.newPlot(masterEl, masterTraces, {
+      // Lock upper Y bound to the profile's maximum reachable ceiling so slider changes stay visually proportional
+      let yMaxMaster = 120;
+      let yMinMaster = -15;
+      Object.entries(pCurves).filter(([p]) => p !== "Axi_Select_1k").forEach(([pname, sc]) => {
+        const mult = (pname === "FTMO_100k_Accelerated" && activeProf === "FTMO_100k_Accelerated") ? 2.0 : 1.0;
+        (sc.equity_pct || []).forEach(v => {
+          const val = Number(v) * mult;
+          if (val > yMaxMaster) yMaxMaster = val;
+          if (val < yMinMaster) yMinMaster = val;
+        });
+      });
+
+      return {
+        modalTitle: "Interactive Portfolio Equity & Active Breadth",
+        traces: masterTraces,
+        layout: {
           ...baseLayout,
           title: { text: "MULTI-PROFILE EQUITY & ACTIVE BREADTH — CLICK ANY PROFILE LINE TO DRILL DOWN", font: { size: 12, color: "#FFFFFF" }, x: 0.01 },
-          yaxis: { ...baseLayout.yaxis, domain: [0.30, 1.0], ticksuffix: "%" },
+          yaxis: { ...baseLayout.yaxis, domain: [0.30, 1.0], ticksuffix: "%", range: [Math.floor(yMinMaster - 4), Math.ceil(yMaxMaster + 12)] },
           yaxis2: { gridcolor: "#1E232A", zerolinecolor: "#262B34", domain: [0.0, 0.22], title: { text: "Engines", font: { size: 10 } }, dtick: 2 },
-        }, cfg);
-        masterEl.on("plotly_click", (ev) => {
-          const clickedProf = ev?.points?.[0]?.data?.customdata?.[0];
-          if (clickedProf && d.profiles?.[clickedProf]) {
-            state.profile = clickedProf;
-            render();
-          }
-        });
-      }
+        },
+      };
+    }
 
-      // 2. Profile-to-Engine Decomposition
+    if (chartKey === "drilldown") {
       const mPal = ["#00E676", "#FFFFFF", "#93C5FD", "#FCA5A5", "#FCD34D", "#C4B5FD", "#6EE7B7", "#FDBA74", "#A5B4FC", "#9CA3AF", "#38BDF8"];
       const drillTraces = Object.entries(mCurvesFiltered).map(([eid, mc], idx) => ({
         x: mc.dates || [],
@@ -160,107 +188,167 @@
       const drillTitle = axiStep
         ? `ANONYMIZED ENGINE DECOMPOSITION · AXI $${Number(axiStep.capital_usd).toLocaleString("en-US")} (${drillTraces.length} ENGINES)`
         : `ANONYMIZED ENGINE DECOMPOSITION · ${profBtnLabel(activeProf).toUpperCase()} (${drillTraces.length} ENGINES)`;
-      const drillEl = document.getElementById("qrj-plot-drilldown");
-      if (drillEl) {
-        Plotly.newPlot(drillEl, drillTraces, {
+      return {
+        modalTitle: "Anonymized Engine Decomposition",
+        traces: drillTraces,
+        layout: {
           ...baseLayout,
           title: { text: drillTitle, font: { size: 12, color: "#FFFFFF" }, x: 0.01 },
           yaxis: { ...baseLayout.yaxis, ticksuffix: "%" },
-        }, cfg);
-      }
+        },
+      };
+    }
 
-      // 3. Underwater Drawdown
+    if (chartKey === "dd") {
       const curCurve = axiStep?.series ? axiStep.series : (pCurves[activeProf] || {});
+      const baseDd = curCurve.drawdown_pct || [];
       const ddY = (activeProf === "FTMO_100k_Accelerated" && ftmoMult !== 1.0)
-        ? (curCurve.drawdown_pct || []).map(v => Number((Number(v) * ftmoMult).toFixed(3)))
-        : (curCurve.drawdown_pct || []);
-      const ddEl = document.getElementById("qrj-plot-dd");
-      if (ddEl) {
-        const ddTraces = [{
-          x: curCurve.dates || [],
-          y: ddY,
+        ? baseDd.map(v => Number((Number(v) * ftmoMult).toFixed(3)))
+        : baseDd;
+      const ddTraces = [{
+        x: curCurve.dates || [],
+        y: ddY,
+        type: "scatter",
+        mode: "lines",
+        fill: "tozeroy",
+        fillcolor: "rgba(229, 231, 235, 0.12)",
+        line: { color: "#E5E7EB", width: 1.5 },
+        name: "Drawdown %",
+      }];
+      const yAxisDd = { ...baseLayout.yaxis, ticksuffix: "%" };
+      if (activeProf === "FTMO_100k_Accelerated" && (curCurve.dates || []).length >= 2) {
+        ddTraces.push({
+          x: [curCurve.dates[0], curCurve.dates[curCurve.dates.length - 1]],
+          y: [-10.0, -10.0],
           type: "scatter",
           mode: "lines",
-          fill: "tozeroy",
-          fillcolor: "rgba(229, 231, 235, 0.12)",
-          line: { color: "#E5E7EB", width: 1.5 },
-          name: "Drawdown %",
-        }];
-        if (activeProf === "FTMO_100k_Accelerated" && (curCurve.dates || []).length >= 2) {
-          ddTraces.push({
-            x: [curCurve.dates[0], curCurve.dates[curCurve.dates.length - 1]],
-            y: [-10.0, -10.0],
-            type: "scatter",
-            mode: "lines",
-            line: { color: "#EF4444", width: 1.5, dash: "dash" },
-            name: "FTMO Max Loss (-10%)",
-          });
-        }
-        Plotly.newPlot(ddEl, ddTraces, {
+          line: { color: "#EF4444", width: 1.5, dash: "dash" },
+          name: "FTMO Max Loss (-10%)",
+        });
+        const minDd1x = baseDd.reduce((mn, v) => Math.min(mn, Number(v)), 0);
+        yAxisDd.range = [Math.min(-14, Math.floor(minDd1x * 2.05 - 1)), 0.8];
+      }
+      return {
+        modalTitle: `Underwater Drawdown Profile — ${profBtnLabel(activeProf)}`,
+        traces: ddTraces,
+        layout: {
           ...baseLayout,
           title: { text: axiStep ? `UNDERWATER DRAWDOWN · AXI $${Number(axiStep.capital_usd).toLocaleString("en-US")}` : `UNDERWATER DRAWDOWN · ${profBtnLabel(activeProf).toUpperCase()}${ftmoMult !== 1.0 ? ` (${ftmoMult.toFixed(2)}x)` : ""}`, font: { size: 12, color: "#FFFFFF" }, x: 0.01 },
-          yaxis: { ...baseLayout.yaxis, ticksuffix: "%" },
-        }, cfg);
+          yaxis: yAxisDd,
+        },
+      };
+    }
+
+    if (chartKey === "ftmo-mc") {
+      const fan = d.ftmo_mc_fan || {};
+      if ((fan.steps_pct || []).length === 0) return null;
+      const xSteps = fan.steps_pct;
+      const scaleArr = (arr) => (arr || []).map(v => Number((Number(v) * ftmoMult).toFixed(2)));
+      const fanTraces = [];
+      (fan.paths || []).forEach((pth, i) => {
+        const ddEst = Number((fan.path_max_dd_1x || [])[i] || 0) * ftmoMult;
+        const breached = ddEst >= 10.0;
+        fanTraces.push({
+          x: xSteps,
+          y: scaleArr(pth),
+          type: "scatter",
+          mode: "lines",
+          line: { color: breached ? "rgba(239, 68, 68, 0.34)" : "rgba(156, 163, 175, 0.14)", width: 1 },
+          hoverinfo: "skip",
+          showlegend: false,
+        });
+      });
+      const yP5 = scaleArr(fan.p5);
+      const yP50 = scaleArr(fan.p50);
+      const yP95 = scaleArr(fan.p95);
+      const yReal = scaleArr(fan.real_path);
+      fanTraces.push({
+        x: xSteps, y: yP5, type: "scatter", mode: "lines",
+        name: "P5 (95% Confidence Floor)",
+        line: { color: "#F59E0B", width: 2, dash: "dash" },
+      });
+      fanTraces.push({
+        x: xSteps, y: yP95, type: "scatter", mode: "lines",
+        name: "P95 Upside (P5–P95 Shaded Band)",
+        fill: "tonexty",
+        fillcolor: "rgba(0, 230, 118, 0.12)",
+        line: { color: "rgba(0, 230, 118, 0.45)", width: 1.2, dash: "dot" },
+      });
+      fanTraces.push({
+        x: xSteps, y: yP50, type: "scatter", mode: "lines",
+        name: "P50 (Median MC Path)",
+        line: { color: "#FFFFFF", width: 1.8 },
+      });
+      fanTraces.push({
+        x: xSteps, y: yReal, type: "scatter", mode: "lines",
+        name: `Real Historical (${ftmoMult.toFixed(2)}x)`,
+        line: { color: "#00E676", width: 2.5 },
+      });
+      fanTraces.push({
+        x: [xSteps[0], xSteps[xSteps.length - 1]], y: [-10.0, -10.0],
+        type: "scatter", mode: "lines",
+        name: "FTMO Max Loss (-10%)",
+        line: { color: "#EF4444", width: 1.6, dash: "dash" },
+      });
+      const bounds = computeFtmoMcBounds(fan);
+      return {
+        modalTitle: `FTMO Monte Carlo Equity Fan (${ftmoMult.toFixed(2)}x)`,
+        traces: fanTraces,
+        layout: {
+          ...baseLayout,
+          title: { text: `FTMO MONTE CARLO EQUITY FAN (${ftmoMult.toFixed(2)}x) — FIXED 2.0x SCALE (P5–P95 SHADED BAND)`, font: { size: 12, color: "#FFFFFF" }, x: 0.01 },
+          xaxis: { ...baseLayout.xaxis, type: "linear", title: "Trade Sequence Progress (%)", ticksuffix: "%" },
+          yaxis: { ...baseLayout.yaxis, title: "Cumulative Return (%)", ticksuffix: "%", range: [bounds.yMin, bounds.yMax] },
+        },
+      };
+    }
+
+    return null;
+  }
+
+  function renderPlotlyCharts() {
+    if (typeof Plotly === "undefined" || !state.data) return;
+    const d = state.data;
+    const activeProf = state.profile;
+    const baseLayout = getBaseLayout();
+    const cfg = { responsive: true, displayModeBar: false };
+
+    if (state.tab === "overview") {
+      const masterSpec = buildOverviewChartSpec("master");
+      const masterEl = document.getElementById("qrj-plot-master");
+      if (masterEl && masterSpec && masterSpec.traces.length > 0) {
+        Plotly.newPlot(masterEl, masterSpec.traces, masterSpec.layout, cfg);
+        masterEl.on("plotly_click", (ev) => {
+          const clickedProf = ev?.points?.[0]?.data?.customdata?.[0];
+          if (clickedProf && d.profiles?.[clickedProf]) {
+            state.profile = clickedProf;
+            render();
+          }
+        });
       }
 
-      // 4. FTMO Monte Carlo Equity Fan / Spaghetti Chart (reactive with shaded P5-P95 band)
-      const fan = d.ftmo_mc_fan || {};
+      const drillSpec = buildOverviewChartSpec("drilldown");
+      const drillEl = document.getElementById("qrj-plot-drilldown");
+      if (drillEl && drillSpec) {
+        Plotly.newPlot(drillEl, drillSpec.traces, drillSpec.layout, cfg);
+      }
+
+      const ddSpec = buildOverviewChartSpec("dd");
+      const ddEl = document.getElementById("qrj-plot-dd");
+      if (ddEl && ddSpec) {
+        Plotly.newPlot(ddEl, ddSpec.traces, ddSpec.layout, cfg);
+      }
+
       const ftmoMcEl = document.getElementById("qrj-plot-ftmo-mc");
-      if (ftmoMcEl && activeProf === "FTMO_100k_Accelerated" && (fan.steps_pct || []).length > 0) {
-        const xSteps = fan.steps_pct;
-        const scaleArr = (arr) => (arr || []).map(v => Number((Number(v) * ftmoMult).toFixed(2)));
-        const fanTraces = [];
-        (fan.paths || []).forEach((pth, i) => {
-          const ddEst = Number((fan.path_max_dd_1x || [])[i] || 0) * ftmoMult;
-          const breached = ddEst >= 10.0;
-          fanTraces.push({
-            x: xSteps,
-            y: scaleArr(pth),
-            type: "scatter",
-            mode: "lines",
-            line: { color: breached ? "rgba(239, 68, 68, 0.30)" : "rgba(156, 163, 175, 0.14)", width: 1 },
-            hoverinfo: "skip",
-            showlegend: false,
-          });
-        });
-        const yP5 = scaleArr(fan.p5);
-        const yP50 = scaleArr(fan.p50);
-        const yP95 = scaleArr(fan.p95);
-        const yReal = scaleArr(fan.real_path);
-        fanTraces.push({
-          x: xSteps, y: yP5, type: "scatter", mode: "lines",
-          name: "P5 (95% Confidence Floor)",
-          line: { color: "#F59E0B", width: 2, dash: "dash" },
-        });
-        fanTraces.push({
-          x: xSteps, y: yP95, type: "scatter", mode: "lines",
-          name: "P95 Upside (P5–P95 Shaded Band)",
-          fill: "tonexty",
-          fillcolor: "rgba(0, 230, 118, 0.12)",
-          line: { color: "rgba(0, 230, 118, 0.45)", width: 1.2, dash: "dot" },
-        });
-        fanTraces.push({
-          x: xSteps, y: yP50, type: "scatter", mode: "lines",
-          name: "P50 (Median MC Path)",
-          line: { color: "#FFFFFF", width: 1.8 },
-        });
-        fanTraces.push({
-          x: xSteps, y: yReal, type: "scatter", mode: "lines",
-          name: `Real Historical (${ftmoMult.toFixed(2)}x)`,
-          line: { color: "#00E676", width: 2.5 },
-        });
-        fanTraces.push({
-          x: [xSteps[0], xSteps[xSteps.length - 1]], y: [-10.0, -10.0],
-          type: "scatter", mode: "lines",
-          name: "FTMO Max Loss (-10%)",
-          line: { color: "#EF4444", width: 1.4, dash: "dash" },
-        });
-        Plotly.newPlot(ftmoMcEl, fanTraces, {
-          ...baseLayout,
-          title: { text: `FTMO MONTE CARLO EQUITY FAN (${ftmoMult.toFixed(2)}x) — 65 SIMULATIONS + P5–P95 SHADED BAND`, font: { size: 12, color: "#FFFFFF" }, x: 0.01 },
-          xaxis: { ...baseLayout.xaxis, type: "linear", title: "Trade Sequence Progress (%)", ticksuffix: "%" },
-          yaxis: { ...baseLayout.yaxis, title: "Cumulative Return (%)", ticksuffix: "%" },
-        }, cfg);
+      if (ftmoMcEl && activeProf === "FTMO_100k_Accelerated") {
+        const fanSpec = buildOverviewChartSpec("ftmo-mc");
+        if (fanSpec) {
+          Plotly.newPlot(ftmoMcEl, fanSpec.traces, fanSpec.layout, cfg);
+        }
+      }
+
+      if (state.expandedChart) {
+        renderModalChartOnly();
       }
     }
 
@@ -571,44 +659,61 @@
 
         <div class="${state.tab === "overview" ? "" : "qrj-hidden"}">
           ${!isAxiProfile ? `
-          <div class="qrj-sim-box" style="flex-direction:column;align-items:stretch;">
+          <div class="qrj-sim-sticky">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
               <div class="qrj-sim-ctrl">
-                <span>FTMO RISK SCALING (0.50x &rarr; 2.00x):</span>
+                <span>FTMO RISK SCALING:</span>
                 <input id="qrj-sim-slider" type="range" min="0.50" max="2.00" step="0.05" value="${fMult.toFixed(2)}">
                 <strong id="qrj-sim-mult" class="qrj-pos">${fMult.toFixed(2)}x</strong>
-                <button id="qrj-ftmo-snap" class="qrj-prof-btn active" style="margin-left:4px;">Sweet Spot (${fmtNum(sw.optimal_multiplier || 1.0, 2)}x)</button>
+                <button id="qrj-ftmo-snap" class="qrj-prof-btn active" style="padding:0.25rem 0.6rem;font-size:0.74rem;">Sweet Spot (${fmtNum(sw.optimal_multiplier || 1.0, 2)}x)</button>
               </div>
               <div class="qrj-sim-ctrl">
                 <span>CAGR: <strong id="qrj-sim-cagr" class="qrj-pos">${fmtPct(dispCagr, true)}</strong></span>
                 <span>MAX DD: <strong id="qrj-sim-dd" class="qrj-neg">-${fmtPct(dispMaxDd)}</strong></span>
                 <span>MC P95 DD: <strong id="qrj-sim-mcdd" class="qrj-neg">-${fmtPct(interpFrontier(ftmoFrontier, fMult, "mc_dd_p95_pct") ?? Number(mc10.mc_dd_p95_pct || 0) * fMult)}</strong></span>
-                <span>BREACH PROB: <strong id="qrj-sim-breach">--</strong></span>
+                <span>BREACH: <strong id="qrj-sim-breach">--</strong></span>
               </div>
             </div>
-            <div class="qrj-explainer">Each grey/red trace is a simulated Monte Carlo permutation of real historical trades. The green shaded band marks the <b>P5–P95 confidence envelope</b> (90% of possible sequences); raising risk shifts the <b>P5 adverse floor</b> downward and pushes red breach paths across the -10% account limit.</div>
-            ${(d.ftmo_mc_fan?.steps_pct || []).length > 0 ? `<div id="qrj-plot-ftmo-mc" class="qrj-plot qrj-plot-tall" style="margin-top:0.5rem;"></div>` : ""}
-          </div>` : `
-          <div class="qrj-sim-box" style="flex-direction:column;align-items:stretch;">
+          </div>
+          ${(d.ftmo_mc_fan?.steps_pct || []).length > 0 ? `
+          <div class="qrj-card">
+            <div class="qrj-card-head">
+              <span class="qrj-card-title">FTMO Monte Carlo Equity Fan (65 Simulated Paths &amp; P5–P95 Band)</span>
+              <div class="qrj-card-actions">
+                <span class="qrj-card-note">Fixed 2.00x Y-Scale &middot; Red Threshold = -10% Max Loss</span>
+                <button class="qrj-expand-btn" data-expand="ftmo-mc">Expand [ ]</button>
+              </div>
+            </div>
+            <div class="qrj-explainer">Each grey/red trace is a simulated Monte Carlo permutation of real historical trades locked to a <b>fixed 2.00x Y-axis</b> so dragging the slider directly visualizes vertical return amplification and breach expansion across the <code>-10%</code> red limit.</div>
+            <div id="qrj-plot-ftmo-mc" class="qrj-plot qrj-plot-tall"></div>
+          </div>` : ""}` : `
+          <div class="qrj-sim-sticky">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
               <div class="qrj-sim-ctrl">
-                <span>AXI CAPITAL GRANULARITY SIMULATOR ($1,000 &rarr; $100,000):</span>
+                <span>AXI CAPITAL ($1k &rarr; $100k):</span>
                 <input id="qrj-axi-slider" type="range" min="0" max="${axiLadder.length - 1}" step="1" value="${state.axiStepIdx}">
                 <strong id="qrj-axi-cap" class="qrj-pos">$${Number(axiStep.capital_usd).toLocaleString("en-US")}</strong>
               </div>
               <div class="qrj-sim-ctrl">
-                <span>NATIVE ENGINES: <strong id="qrj-axi-cnt" class="qrj-pos">${axiStep.active_count} / ${axiStep.native_total ?? axiStep.active_count}</strong></span>
+                <span>ENGINES: <strong id="qrj-axi-cnt" class="qrj-pos">${axiStep.active_count} / ${axiStep.native_total ?? axiStep.active_count}</strong></span>
+                <span>CAGR: <strong id="qrj-axi-cagr" class="qrj-pos">${fmtPct(axiStep.cagr_linear_pct, true)}</strong></span>
+                <span>SHARPE: <strong id="qrj-axi-sharpe">${fmtNum(axiStep.sharpe_daily)}</strong></span>
                 <span>MC P95 DD: <strong id="qrj-axi-mcdd" class="qrj-neg">-${fmtPct(axiStep.mc_dd_p95_pct)}</strong></span>
               </div>
             </div>
-            <div class="qrj-explainer">Smaller accounts cannot trade contracts whose minimum lot size would force more than 1.25&times; the engine's target risk budget. Scaling capital unlocks additional uncorrelated engines organically.</div>
-            <div id="qrj-axi-list" style="font-family:var(--font-mono);font-size:0.76rem;color:var(--color-accent-muted);margin-top:0.3rem;">Eligible Engines: ${(axiStep.active_engine_ids || []).join(" · ") || "None"}</div>
+          </div>
+          <div class="qrj-card" style="padding-top:0.85rem;margin-bottom:0.85rem;">
+            <div class="qrj-explainer" style="margin-bottom:0.45rem;">Smaller accounts cannot trade contracts whose minimum lot size would force more than 1.25&times; the engine's target risk budget. Scaling capital unlocks additional uncorrelated engines organically.</div>
+            <div id="qrj-axi-list" style="font-family:var(--font-mono);font-size:0.76rem;color:var(--color-accent-muted);">Eligible Engines: ${(axiStep.active_engine_ids || []).join(" · ") || "None"}</div>
           </div>`}
 
           <div class="qrj-card">
             <div class="qrj-card-head">
               <span class="qrj-card-title">Interactive Portfolio Equity &amp; Active Breadth</span>
-              <span class="qrj-card-note">Hover for values · Click any profile line to decompose its anonymized engines</span>
+              <div class="qrj-card-actions">
+                <span class="qrj-card-note">Hover for values · Click any profile line to decompose its anonymized engines</span>
+                <button class="qrj-expand-btn" data-expand="master">Expand [ ]</button>
+              </div>
             </div>
             <div id="qrj-plot-master" class="qrj-plot qrj-plot-tall"></div>
             <div id="qrj-plot-drilldown" class="qrj-plot qrj-plot-tall" style="margin-top:1.25rem;"></div>
@@ -617,7 +722,10 @@
           <div class="qrj-card">
             <div class="qrj-card-head">
               <span class="qrj-card-title">Underwater Drawdown Profile &mdash; ${profBtnLabel(state.profile)}</span>
-              <span class="qrj-card-note">Worst Day: ${fmtPct(prof.worst_day_pct)} · Worst Month: ${fmtPct(prof.worst_month_pct)}</span>
+              <div class="qrj-card-actions">
+                <span class="qrj-card-note">Worst Day: ${fmtPct(prof.worst_day_pct)} · Worst Month: ${fmtPct(prof.worst_month_pct)}</span>
+                <button class="qrj-expand-btn" data-expand="dd">Expand [ ]</button>
+              </div>
             </div>
             <div id="qrj-plot-dd" class="qrj-plot"></div>
           </div>
@@ -849,32 +957,104 @@
 
     document.getElementById("qrj-btn-print")?.addEventListener("click", exportInstitutionalFactSheet);
 
-    const slider = document.getElementById("qrj-sim-slider");
-    if (slider) {
-      const updateFtmoUi = () => {
-        state.ftmoMult = Number(slider.value);
-        const m = state.ftmoMult;
+    const updateModalSidebarStats = () => {
+      if (!state.expandedChart) return;
+      if (state.profile === "FTMO_100k_Accelerated") {
+        const m = Number(state.ftmoMult || 1.0);
         const mcDd = interpFrontier(ftmoFrontier, m, "mc_dd_p95_pct") ?? (Number(mc10.mc_dd_p95_pct || 0) * m);
         const brProb = interpFrontier(ftmoFrontier, m, "prob_breach_any_pct") ?? 0;
-        document.getElementById("qrj-sim-mult").textContent = m.toFixed(2) + "x";
-        document.getElementById("qrj-sim-cagr").textContent = fmtPct(Number(prof.cagr_linear_pct || 0) * m, true);
-        document.getElementById("qrj-sim-dd").textContent = "-" + fmtPct(Number(prof.max_dd_pct || 0) * m);
-        document.getElementById("qrj-sim-mcdd").textContent = "-" + fmtPct(mcDd);
-        const brEl = document.getElementById("qrj-sim-breach");
-        if (brEl) {
-          brEl.textContent = fmtPct(brProb) + (brProb < 1.0 ? " (SAFE)" : (brProb <= 5.0 ? " (ELEVATED)" : " (DANGER)"));
-          brEl.className = brProb < 1.0 ? "qrj-pos" : "qrj-neg";
-        }
-        document.getElementById("kpi-net-pct").textContent = fmtPct(Number(prof.net_pct || 0) * m, true);
-        document.getElementById("kpi-net-pnl").textContent = `${fmtNum(Number(prof.net_pnl || 0) * m)} ${prof.currency || "USD"}`;
-        document.getElementById("kpi-cagr").textContent = fmtPct(Number(prof.cagr_linear_pct || 0) * m);
-        document.getElementById("kpi-dd").textContent = "-" + fmtPct(Number(prof.max_dd_pct || 0) * m);
-        renderPlotlyCharts();
-      };
-      slider.addEventListener("input", updateFtmoUi);
+        const setTxt = (id, txt, cls) => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = txt;
+            if (cls) el.className = cls;
+          }
+        };
+        setTxt("qrj-m-ftmo-mult", m.toFixed(2) + "x");
+        setTxt("qrj-m-ftmo-cagr", fmtPct(Number(prof.cagr_linear_pct || 0) * m, true));
+        setTxt("qrj-m-ftmo-dd", "-" + fmtPct(Number(prof.max_dd_pct || 0) * m));
+        setTxt("qrj-m-ftmo-mcdd", "-" + fmtPct(mcDd));
+        setTxt("qrj-m-ftmo-breach", fmtPct(brProb) + (brProb < 1.0 ? " (SAFE)" : (brProb <= 5.0 ? " (ELEVATED)" : " (DANGER)")), brProb < 1.0 ? "qrj-pos" : "qrj-neg");
+      } else if (isAxiProfile) {
+        const st = axiLadder[state.axiStepIdx] || axiLadder[axiLadder.length - 1];
+        const setTxt = (id, txt) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = txt;
+        };
+        setTxt("qrj-m-axi-cap", "$" + Number(st.capital_usd).toLocaleString("en-US"));
+        setTxt("qrj-m-axi-cnt", `${st.active_count} / ${st.native_total ?? st.active_count}`);
+        setTxt("qrj-m-axi-cagr", fmtPct(st.cagr_linear_pct, true));
+        setTxt("qrj-m-axi-sharpe", fmtNum(st.sharpe_daily));
+        setTxt("qrj-m-axi-mcdd", "-" + fmtPct(st.mc_dd_p95_pct));
+        setTxt("qrj-m-axi-list", (st.active_engine_ids || []).join(" · ") || "None");
+      }
+    };
+
+    const applyFtmoMult = (mRaw) => {
+      state.ftmoMult = Number(mRaw);
+      const m = state.ftmoMult;
+      const mcDd = interpFrontier(ftmoFrontier, m, "mc_dd_p95_pct") ?? (Number(mc10.mc_dd_p95_pct || 0) * m);
+      const brProb = interpFrontier(ftmoFrontier, m, "prob_breach_any_pct") ?? 0;
+      const sInline = document.getElementById("qrj-sim-slider");
+      if (sInline && Number(sInline.value) !== m) sInline.value = m.toFixed(2);
+      const sModal = document.getElementById("qrj-modal-ftmo-slider");
+      if (sModal && Number(sModal.value) !== m) sModal.value = m.toFixed(2);
+
+      document.getElementById("qrj-sim-mult").textContent = m.toFixed(2) + "x";
+      document.getElementById("qrj-sim-cagr").textContent = fmtPct(Number(prof.cagr_linear_pct || 0) * m, true);
+      document.getElementById("qrj-sim-dd").textContent = "-" + fmtPct(Number(prof.max_dd_pct || 0) * m);
+      document.getElementById("qrj-sim-mcdd").textContent = "-" + fmtPct(mcDd);
+      const brEl = document.getElementById("qrj-sim-breach");
+      if (brEl) {
+        brEl.textContent = fmtPct(brProb) + (brProb < 1.0 ? " (SAFE)" : (brProb <= 5.0 ? " (ELEVATED)" : " (DANGER)"));
+        brEl.className = brProb < 1.0 ? "qrj-pos" : "qrj-neg";
+      }
+      document.getElementById("kpi-net-pct").textContent = fmtPct(Number(prof.net_pct || 0) * m, true);
+      document.getElementById("kpi-net-pnl").textContent = `${fmtNum(Number(prof.net_pnl || 0) * m)} ${prof.currency || "USD"}`;
+      document.getElementById("kpi-cagr").textContent = fmtPct(Number(prof.cagr_linear_pct || 0) * m);
+      document.getElementById("kpi-dd").textContent = "-" + fmtPct(Number(prof.max_dd_pct || 0) * m);
+      updateModalSidebarStats();
+      renderPlotlyCharts();
+    };
+
+    const applyAxiStep = (idxRaw) => {
+      state.axiStepIdx = Number(idxRaw);
+      const st = axiLadder[state.axiStepIdx] || axiLadder[axiLadder.length - 1];
+      const sInline = document.getElementById("qrj-axi-slider");
+      if (sInline && Number(sInline.value) !== state.axiStepIdx) sInline.value = String(state.axiStepIdx);
+      const sModal = document.getElementById("qrj-modal-axi-slider");
+      if (sModal && Number(sModal.value) !== state.axiStepIdx) sModal.value = String(state.axiStepIdx);
+
+      document.getElementById("qrj-axi-cap").textContent = "$" + Number(st.capital_usd).toLocaleString("en-US");
+      document.getElementById("qrj-axi-cnt").textContent = `${st.active_count} / ${st.native_total ?? st.active_count}`;
+      const cagrEl = document.getElementById("qrj-axi-cagr");
+      if (cagrEl) cagrEl.textContent = fmtPct(st.cagr_linear_pct, true);
+      const shEl = document.getElementById("qrj-axi-sharpe");
+      if (shEl) shEl.textContent = fmtNum(st.sharpe_daily);
+      document.getElementById("qrj-axi-mcdd").textContent = "-" + fmtPct(st.mc_dd_p95_pct);
+      document.getElementById("qrj-axi-list").textContent = "Eligible Engines: " + ((st.active_engine_ids || []).join(" · ") || "None");
+      document.getElementById("qrj-disp-title").textContent = `Axi Capital Propio ($${Number(st.capital_usd).toLocaleString("en-US")})`;
+      document.getElementById("kpi-net-pct").textContent = fmtPct(st.net_pct, true);
+      document.getElementById("kpi-net-pnl").textContent = `${fmtNum(st.net_pnl)} USD`;
+      document.getElementById("kpi-cagr").textContent = fmtPct(st.cagr_linear_pct);
+      document.getElementById("kpi-eng").textContent = `${fmtNum(prof.years_span, 2)} yrs · Engines: ${st.active_count} / ${st.native_total ?? st.active_count} Native`;
+      document.getElementById("kpi-sharpe").textContent = fmtNum(st.sharpe_daily);
+      document.getElementById("kpi-sortino").textContent = `Sortino ${fmtNum(st.sortino_daily)} · DSR ${fmtNum(prof.dsr?.dsr_ex_ante, 4)}`;
+      document.getElementById("kpi-dd").textContent = "-" + fmtPct(st.max_dd_pct);
+      document.getElementById("kpi-dd-days").textContent = `Longest DD ${st.max_dd_duration_days || "—"}d`;
+      document.getElementById("kpi-calmar").textContent = fmtNum(st.calmar);
+      document.getElementById("kpi-pf").textContent = `Profit Factor ${fmtNum(st.profit_factor)}`;
+      document.getElementById("kpi-tstat").textContent = fmtNum(st.t_stat);
+      document.getElementById("kpi-trades").textContent = `N = ${(st.N || 0).toLocaleString("en-US")} real-tick deals`;
+      updateModalSidebarStats();
+      renderPlotlyCharts();
+    };
+
+    const slider = document.getElementById("qrj-sim-slider");
+    if (slider) {
+      slider.addEventListener("input", () => applyFtmoMult(slider.value));
       document.getElementById("qrj-ftmo-snap")?.addEventListener("click", () => {
-        slider.value = String(Number(sw.optimal_multiplier || 1.0).toFixed(2));
-        updateFtmoUi();
+        applyFtmoMult(Number(sw.optimal_multiplier || 1.0).toFixed(2));
       });
       const brInit = interpFrontier(ftmoFrontier, fMult, "prob_breach_any_pct");
       const brElInit = document.getElementById("qrj-sim-breach");
@@ -886,31 +1066,105 @@
 
     const axiSlider = document.getElementById("qrj-axi-slider");
     if (axiSlider && axiLadder.length > 0) {
-      axiSlider.addEventListener("input", () => {
-        state.axiStepIdx = Number(axiSlider.value);
-        const st = axiLadder[state.axiStepIdx] || axiLadder[axiLadder.length - 1];
-        document.getElementById("qrj-axi-cap").textContent = "$" + Number(st.capital_usd).toLocaleString("en-US");
-        document.getElementById("qrj-axi-cnt").textContent = `${st.active_count} / ${st.native_total ?? st.active_count}`;
-        document.getElementById("qrj-axi-mcdd").textContent = "-" + fmtPct(st.mc_dd_p95_pct);
-        document.getElementById("qrj-axi-list").textContent = "Eligible Engines: " + ((st.active_engine_ids || []).join(" · ") || "None");
-        document.getElementById("qrj-disp-title").textContent = `Axi Capital Propio ($${Number(st.capital_usd).toLocaleString("en-US")})`;
-        document.getElementById("kpi-net-pct").textContent = fmtPct(st.net_pct, true);
-        document.getElementById("kpi-net-pnl").textContent = `${fmtNum(st.net_pnl)} USD`;
-        document.getElementById("kpi-cagr").textContent = fmtPct(st.cagr_linear_pct);
-        document.getElementById("kpi-eng").textContent = `${fmtNum(prof.years_span, 2)} yrs · Engines: ${st.active_count} / ${st.native_total ?? st.active_count} Native`;
-        document.getElementById("kpi-sharpe").textContent = fmtNum(st.sharpe_daily);
-        document.getElementById("kpi-sortino").textContent = `Sortino ${fmtNum(st.sortino_daily)} · DSR ${fmtNum(prof.dsr?.dsr_ex_ante, 4)}`;
-        document.getElementById("kpi-dd").textContent = "-" + fmtPct(st.max_dd_pct);
-        document.getElementById("kpi-dd-days").textContent = `Longest DD ${st.max_dd_duration_days || "—"}d`;
-        document.getElementById("kpi-calmar").textContent = fmtNum(st.calmar);
-        document.getElementById("kpi-pf").textContent = `Profit Factor ${fmtNum(st.profit_factor)}`;
-        document.getElementById("kpi-tstat").textContent = fmtNum(st.t_stat);
-        document.getElementById("kpi-trades").textContent = `N = ${(st.N || 0).toLocaleString("en-US")} real-tick deals`;
-        renderPlotlyCharts();
+      axiSlider.addEventListener("input", () => applyAxiStep(axiSlider.value));
+    }
+
+    function closeExpandModal() {
+      state.expandedChart = null;
+      document.getElementById("qrj-chart-modal")?.remove();
+    }
+
+    function openExpandModal(chartKey) {
+      closeExpandModal();
+      const spec = buildOverviewChartSpec(chartKey);
+      if (!spec) return;
+      state.expandedChart = chartKey;
+
+      const backdrop = document.createElement("div");
+      backdrop.id = "qrj-chart-modal";
+      backdrop.className = "qrj-modal-backdrop";
+
+      const sideHtml = !isAxiProfile ? `
+        <div style="font-weight:700;color:var(--color-text-100);letter-spacing:0.05em;">FTMO RISK SCALING</div>
+        <div>0.50x &rarr; 2.00x Multiplier: <strong id="qrj-m-ftmo-mult" class="qrj-pos">${Number(state.ftmoMult || 1.0).toFixed(2)}x</strong></div>
+        <input id="qrj-modal-ftmo-slider" type="range" min="0.50" max="2.00" step="0.05" value="${Number(state.ftmoMult || 1.0).toFixed(2)}">
+        <button id="qrj-modal-ftmo-snap" class="qrj-prof-btn active" style="width:100%;">Snap Sweet Spot (${fmtNum(sw.optimal_multiplier || 1.0, 2)}x)</button>
+        <div class="qrj-modal-stat"><span>Linear CAGR</span><strong id="qrj-m-ftmo-cagr" class="qrj-pos">--</strong></div>
+        <div class="qrj-modal-stat"><span>Historical Max DD</span><strong id="qrj-m-ftmo-dd" class="qrj-neg">--</strong></div>
+        <div class="qrj-modal-stat"><span>MC P95 Max DD</span><strong id="qrj-m-ftmo-mcdd" class="qrj-neg">--</strong></div>
+        <div class="qrj-modal-stat"><span>Account Breach Prob</span><strong id="qrj-m-ftmo-breach">--</strong></div>
+        <div style="font-family:var(--font-body);font-size:0.75rem;color:var(--color-accent-muted);line-height:1.45;border-top:1px solid var(--color-border);padding-top:0.65rem;">
+          Fixed 2.00x Y-axis isolates vertical return amplification against FTMO's fixed <code>-10%</code> Max Loss floor.
+        </div>` : `
+        <div style="font-weight:700;color:var(--color-text-100);letter-spacing:0.05em;">AXI CAPITAL SIMULATOR</div>
+        <div>Account Balance: <strong id="qrj-m-axi-cap" class="qrj-pos">$${Number(axiStep.capital_usd).toLocaleString("en-US")}</strong></div>
+        <input id="qrj-modal-axi-slider" type="range" min="0" max="${axiLadder.length - 1}" step="1" value="${state.axiStepIdx}">
+        <div class="qrj-modal-stat"><span>Native Engines</span><strong id="qrj-m-axi-cnt" class="qrj-pos">--</strong></div>
+        <div class="qrj-modal-stat"><span>Linear CAGR</span><strong id="qrj-m-axi-cagr" class="qrj-pos">--</strong></div>
+        <div class="qrj-modal-stat"><span>Daily Sharpe</span><strong id="qrj-m-axi-sharpe">--</strong></div>
+        <div class="qrj-modal-stat"><span>MC P95 Max DD</span><strong id="qrj-m-axi-mcdd" class="qrj-neg">--</strong></div>
+        <div style="border-top:1px solid var(--color-border);padding-top:0.65rem;">
+          <div style="color:var(--color-accent-muted);font-size:0.7rem;margin-bottom:0.25rem;">ELIGIBLE ENGINES:</div>
+          <div id="qrj-m-axi-list" style="color:var(--color-mass-neutral);line-height:1.4;word-break:break-word;">--</div>
+        </div>`;
+
+      backdrop.innerHTML = `
+        <div class="qrj-modal" role="dialog" aria-modal="true">
+          <div class="qrj-modal-head">
+            <span class="qrj-modal-title">${spec.modalTitle}</span>
+            <button id="qrj-modal-close" class="qrj-expand-btn">Close [ESC]</button>
+          </div>
+          <div class="qrj-modal-body">
+            <div id="qrj-modal-plot" class="qrj-modal-plot"></div>
+            <div class="qrj-modal-side">${sideHtml}</div>
+          </div>
+        </div>`;
+
+      document.body.appendChild(backdrop);
+      updateModalSidebarStats();
+      renderModalChartOnly();
+
+      document.getElementById("qrj-modal-close")?.addEventListener("click", closeExpandModal);
+      backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeExpandModal(); });
+
+      const mFtmo = document.getElementById("qrj-modal-ftmo-slider");
+      if (mFtmo) {
+        mFtmo.addEventListener("input", () => applyFtmoMult(mFtmo.value));
+        document.getElementById("qrj-modal-ftmo-snap")?.addEventListener("click", () => {
+          applyFtmoMult(Number(sw.optimal_multiplier || 1.0).toFixed(2));
+        });
+      }
+      const mAxi = document.getElementById("qrj-modal-axi-slider");
+      if (mAxi) {
+        mAxi.addEventListener("input", () => applyAxiStep(mAxi.value));
+      }
+    }
+
+    root.querySelectorAll(".qrj-expand-btn[data-expand]").forEach(btn => {
+      btn.addEventListener("click", () => openExpandModal(btn.getAttribute("data-expand")));
+    });
+
+    if (!window._qrjEscBound) {
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && state.expandedChart) {
+          state.expandedChart = null;
+          document.getElementById("qrj-chart-modal")?.remove();
+        }
       });
+      window._qrjEscBound = true;
     }
 
     renderPlotlyCharts();
+  }
+
+  function renderModalChartOnly() {
+    if (typeof Plotly === "undefined" || !state.expandedChart) return;
+    const modalEl = document.getElementById("qrj-modal-plot");
+    if (!modalEl) return;
+    const spec = buildOverviewChartSpec(state.expandedChart);
+    if (spec) {
+      Plotly.newPlot(modalEl, spec.traces, { ...spec.layout, autosize: true }, { responsive: true, displayModeBar: true });
+    }
   }
 
   fetch("../public_metrics.json")

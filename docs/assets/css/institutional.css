@@ -438,7 +438,21 @@ html, body {
   font-weight: 700;
 }
 
-/* Risk Scaling Simulator & Print Fact Sheet (@media print) */
+/* Risk Scaling Simulator (Sticky) & Expandable Modal & Print Fact Sheet */
+.qrj-sim-sticky {
+  position: sticky;
+  top: 64px;
+  z-index: 40;
+  background: rgba(13, 15, 18, 0.96);
+  backdrop-filter: blur(8px);
+  border: var(--border-width) solid var(--color-border);
+  border-bottom: 1px solid var(--color-accent-signal);
+  padding: 0.75rem 1rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
 .qrj-sim-box {
   display: flex;
   flex-wrap: wrap;
@@ -452,7 +466,8 @@ html, body {
 .qrj-sim-ctrl {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
+  flex-wrap: wrap;
+  gap: 0.75rem;
   font-family: var(--font-mono);
   font-size: var(--size-floor);
 }
@@ -461,24 +476,131 @@ html, body {
   width: 170px;
   cursor: pointer;
 }
-.qrj-print-btn {
+.qrj-print-btn,
+.qrj-expand-btn {
   background: transparent;
   border: var(--border-width) solid var(--color-border);
   color: var(--color-text-100);
-  padding: 0.45rem 0.85rem;
+  padding: 0.4rem 0.78rem;
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   cursor: pointer;
 }
-.qrj-print-btn:hover {
+.qrj-expand-btn {
+  padding: 0.25rem 0.6rem;
+  font-size: 0.72rem;
+  color: var(--color-mass-neutral);
+}
+.qrj-print-btn:hover,
+.qrj-expand-btn:hover {
   border-color: var(--color-accent-signal);
   color: var(--color-accent-signal);
 }
+.qrj-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+/* Fullscreen Interactive Chart Modal */
+.qrj-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.88);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+.qrj-modal {
+  width: 92vw;
+  height: 84vh;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
+}
+.qrj-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1.1rem;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.qrj-modal-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-text-100);
+}
+.qrj-modal-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 290px;
+  min-height: 0;
+}
+.qrj-modal-plot {
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+  background: var(--color-bg);
+}
+.qrj-modal-side {
+  border-left: 1px solid var(--color-border);
+  background: var(--color-surface);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  overflow-y: auto;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+.qrj-modal-side input[type="range"] {
+  width: 100%;
+  accent-color: var(--color-accent-signal);
+  cursor: pointer;
+}
+.qrj-modal-stat {
+  border-top: 1px solid var(--color-border);
+  padding-top: 0.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.qrj-modal-stat span {
+  color: var(--color-accent-muted);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+}
+@media (max-width: 900px) {
+  .qrj-modal {
+    width: 96vw;
+    height: 90vh;
+  }
+  .qrj-modal-body {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto;
+  }
+  .qrj-modal-side {
+    border-left: none;
+    border-top: 1px solid var(--color-border);
+    max-height: 220px;
+  }
+}
 
 @media print {
-  .md-header, .md-tabs, .md-sidebar, .md-footer, .qrj-switcher, .qrj-tabs, .qrj-print-btn, .qrj-sim-ctrl {
+  .md-header, .md-tabs, .md-sidebar, .md-footer, .qrj-switcher, .qrj-tabs, .qrj-print-btn, .qrj-expand-btn, .qrj-sim-ctrl, .qrj-sim-sticky, .qrj-modal-backdrop {
     display: none !important;
   }
   html, body, .md-main, .md-content {
