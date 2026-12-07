@@ -9,7 +9,71 @@
     axiStepIdx: null,
     ftmoMult: 1.00,
     expandedChart: null,
+    lang: localStorage.getItem("qs_lang") || "en",
   };
+
+  const I18N = {
+    en: {
+      exportPdf: "Export Fact Sheet (PDF)",
+      netReturn: "Net Return",
+      linearCagr: "Linear CAGR",
+      dailySharpe: "Daily Sharpe",
+      maxDd: "Max Drawdown",
+      calmarPf: "Calmar / PF",
+      harveyT: "Harvey t-Stat",
+      tabOverview: "Portfolio & Curves",
+      tabEngines: "Sweet Spot & Engines",
+      tabOrtho: "Orthogonality & Funnel",
+      ftmoRisk: "FTMO RISK SCALING:",
+      axiCap: "AXI CAPITAL ($1k → $100k):",
+      expand: "Expand [ ]",
+      close: "Close [ESC]",
+      eqTitle: "Interactive Portfolio Equity & Active Breadth",
+      ddTitle: "Underwater Drawdown Profile",
+      scenTitle: "Multi-Profile Scenario Comparison",
+      tailTitle: "Tail Risk & Dispersion Bands",
+      annualTitle: "Annual Breakdown",
+      mcTitle: "FTMO Monte Carlo Equity Fan (65 Simulated Paths & P5–P95 Band)",
+      ssTitle: "Sweet Spot Sizing Optimizer (Monte Carlo 5,000 Permutations)",
+      eq1rTitle: "Anonymized Engine Benchmark (Equal-Risk 1R Normalized)",
+      thesisTitle: "Economic Rationale & Structural Premise (Zero-IP)",
+      corrTitle: "Anonymized Daily Correlation Matrix",
+      rcTitle: "Variance Share vs. Return Contribution",
+      funnelTitle: "Scientific Rejection Funnel",
+    },
+    es: {
+      exportPdf: "Exportar Fact Sheet (PDF)",
+      netReturn: "Retorno Neto",
+      linearCagr: "CAGR Lineal",
+      dailySharpe: "Sharpe Diario",
+      maxDd: "Drawdown Máximo",
+      calmarPf: "Calmar / PF",
+      harveyT: "t-Stat Harvey",
+      tabOverview: "Portfolio y Curvas",
+      tabEngines: "Sweet Spot y Motores",
+      tabOrtho: "Ortogonalidad y Embudo",
+      ftmoRisk: "ESCALADO RIESGO FTMO:",
+      axiCap: "CAPITAL AXI ($1k → $100k):",
+      expand: "Ampliar [ ]",
+      close: "Cerrar [ESC]",
+      eqTitle: "Equity del Portfolio y Cronología de Motores",
+      ddTitle: "Perfil de Drawdown (Underwater)",
+      scenTitle: "Comparativa Multi-Perfil",
+      tailTitle: "Riesgo de Cola y Bandas de Dispersión",
+      annualTitle: "Desglose Anual",
+      mcTitle: "Abanico Monte Carlo FTMO (65 Rutas y Banda P5–P95)",
+      ssTitle: "Optimizador Sweet Spot (Monte Carlo 5.000 Permutaciones)",
+      eq1rTitle: "Benchmark Anonimizado de Motores (Riesgo Igualado 1R)",
+      thesisTitle: "Premisa Económica y Estructural (Zero-IP)",
+      corrTitle: "Matriz de Correlación Diaria Anonimizada",
+      rcTitle: "Cuota de Varianza vs. Contribución al Retorno",
+      funnelTitle: "Embudo Científico de Rechazo",
+    },
+  };
+
+  function t(key) {
+    return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+  }
 
   function fmtNum(v, dec = 2) {
     if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
@@ -661,47 +725,51 @@
             <div class="qrj-switcher">
               ${profiles.map(p => `<button class="qrj-prof-btn ${p === state.profile ? "active" : ""}" data-profile="${p}">${profBtnLabel(p)}</button>`).join("")}
             </div>
-            <button id="qrj-btn-print" class="qrj-print-btn" title="Export clean 2-page A4 Institutional Fact Sheet (PDF)">Export Fact Sheet (PDF)</button>
+            <div class="qrj-switcher" title="Language / Idioma">
+              <button class="qrj-prof-btn qrj-lang-btn ${state.lang === "en" ? "active" : ""}" data-lang="en">EN</button>
+              <button class="qrj-prof-btn qrj-lang-btn ${state.lang === "es" ? "active" : ""}" data-lang="es">ES</button>
+            </div>
+            <button id="qrj-btn-print" class="qrj-print-btn" title="Export clean 2-page A4 Institutional Fact Sheet (PDF)">${t("exportPdf")}</button>
           </div>
         </div>
 
         <div class="qrj-kpi-strip">
           <div class="qrj-kpi">
-            <div class="qrj-kpi-label">Net Return</div>
+            <div class="qrj-kpi-label">${t("netReturn")}</div>
             <div id="kpi-net-pct" class="qrj-kpi-val ${Number(dispNetPct) >= 0 ? "qrj-pos" : "qrj-neg"}">${fmtPct(dispNetPct, true)}</div>
             <div id="kpi-net-pnl" class="qrj-kpi-sub">${fmtNum(dispNetPnl)} ${prof.currency || "USD"}</div>
           </div>
           <div class="qrj-kpi">
-            <div class="qrj-kpi-label">Linear CAGR</div>
+            <div class="qrj-kpi-label">${t("linearCagr")}</div>
             <div id="kpi-cagr" class="qrj-kpi-val">${fmtPct(dispCagr)}</div>
             <div id="kpi-eng" class="qrj-kpi-sub">${fmtNum(prof.years_span, 2)} yrs · Engines: ${dispEnginesCnt}</div>
           </div>
           <div class="qrj-kpi">
-            <div class="qrj-kpi-label"><span class="qrj-tip" data-tip="Annualized risk-adjusted return (Sharpe) and downside-only Sortino, alongside Deflated Sharpe Ratio (DSR) adjusted for multiple testing.">Daily Sharpe</span></div>
+            <div class="qrj-kpi-label"><span class="qrj-tip" data-tip="Annualized risk-adjusted return (Sharpe) and downside-only Sortino, alongside Deflated Sharpe Ratio (DSR) adjusted for multiple testing.">${t("dailySharpe")}</span></div>
             <div id="kpi-sharpe" class="qrj-kpi-val">${fmtNum(dispSharpe)}</div>
             <div id="kpi-sortino" class="qrj-kpi-sub">Sortino ${fmtNum(dispSortino)} · DSR ${fmtNum(prof.dsr?.dsr_ex_ante, 4)}</div>
           </div>
           <div class="qrj-kpi">
-            <div class="qrj-kpi-label">Max Drawdown</div>
+            <div class="qrj-kpi-label">${t("maxDd")}</div>
             <div id="kpi-dd" class="qrj-kpi-val qrj-neg">-${fmtPct(dispMaxDd)}</div>
             <div id="kpi-dd-days" class="qrj-kpi-sub">Longest DD ${dispDdDays || "—"}d</div>
           </div>
           <div class="qrj-kpi">
-            <div class="qrj-kpi-label"><span class="qrj-tip" data-tip="Calmar = CAGR / Max Drawdown. Profit Factor = Gross Profits / Gross Losses.">Calmar / PF</span></div>
+            <div class="qrj-kpi-label"><span class="qrj-tip" data-tip="Calmar = CAGR / Max Drawdown. Profit Factor = Gross Profits / Gross Losses.">${t("calmarPf")}</span></div>
             <div id="kpi-calmar" class="qrj-kpi-val">${fmtNum(dispCalmar)}</div>
             <div id="kpi-pf" class="qrj-kpi-sub">Profit Factor ${fmtNum(dispPf)}</div>
           </div>
           <div class="qrj-kpi">
-            <div class="qrj-kpi-label"><span class="qrj-tip" data-tip="Harvey, Liu & Zhu (2016) significance statistic. Values >= 3.00 reject the null hypothesis of data-snooping luck.">Harvey t-Stat</span></div>
+            <div class="qrj-kpi-label"><span class="qrj-tip" data-tip="Harvey, Liu & Zhu (2016) significance statistic. Values >= 3.00 reject the null hypothesis of data-snooping luck.">${t("harveyT")}</span></div>
             <div id="kpi-tstat" class="qrj-kpi-val">${fmtNum(dispTstat)}</div>
             <div id="kpi-trades" class="qrj-kpi-sub">N = ${(dispN || 0).toLocaleString("en-US")} real-tick deals</div>
           </div>
         </div>
 
         <div class="qrj-tabs">
-          <button class="qrj-tab ${state.tab === "overview" ? "active" : ""}" data-tab="overview">Portfolio &amp; Curves</button>
-          <button class="qrj-tab ${state.tab === "engines" ? "active" : ""}" data-tab="engines">Sweet Spot &amp; Engines</button>
-          <button class="qrj-tab ${state.tab === "orthogonality" ? "active" : ""}" data-tab="orthogonality">Orthogonality &amp; Funnel</button>
+          <button class="qrj-tab ${state.tab === "overview" ? "active" : ""}" data-tab="overview">${t("tabOverview")}</button>
+          <button class="qrj-tab ${state.tab === "engines" ? "active" : ""}" data-tab="engines">${t("tabEngines")}</button>
+          <button class="qrj-tab ${state.tab === "orthogonality" ? "active" : ""}" data-tab="orthogonality">${t("tabOrtho")}</button>
         </div>
 
         <div class="${state.tab === "overview" ? "" : "qrj-hidden"}">
@@ -991,6 +1059,14 @@
     root.querySelectorAll(".qrj-prof-btn[data-profile]").forEach(btn => {
       btn.addEventListener("click", () => {
         state.profile = btn.getAttribute("data-profile");
+        render();
+      });
+    });
+
+    root.querySelectorAll(".qrj-lang-btn[data-lang]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.lang = btn.getAttribute("data-lang") || "en";
+        localStorage.setItem("qs_lang", state.lang);
         render();
       });
     });
