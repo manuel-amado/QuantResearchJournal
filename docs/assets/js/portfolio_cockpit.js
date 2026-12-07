@@ -542,7 +542,7 @@
             <div id="kpi-eng" class="qrj-kpi-sub">${fmtNum(prof.years_span, 2)} yrs · Engines: ${dispEnginesCnt}</div>
           </div>
           <div class="qrj-kpi">
-            <div class="qrj-kpi-label">Daily Sharpe</div>
+            <div class="qrj-kpi-label"><span class="qrj-tip" data-tip="Annualized risk-adjusted return (Sharpe) and downside-only Sortino, alongside Deflated Sharpe Ratio (DSR) adjusted for multiple testing.">Daily Sharpe</span></div>
             <div id="kpi-sharpe" class="qrj-kpi-val">${fmtNum(dispSharpe)}</div>
             <div id="kpi-sortino" class="qrj-kpi-sub">Sortino ${fmtNum(dispSortino)} · DSR ${fmtNum(prof.dsr?.dsr_ex_ante, 4)}</div>
           </div>
@@ -552,12 +552,12 @@
             <div id="kpi-dd-days" class="qrj-kpi-sub">Longest DD ${dispDdDays || "—"}d</div>
           </div>
           <div class="qrj-kpi">
-            <div class="qrj-kpi-label">Calmar / PF</div>
+            <div class="qrj-kpi-label"><span class="qrj-tip" data-tip="Calmar = CAGR / Max Drawdown. Profit Factor = Gross Profits / Gross Losses.">Calmar / PF</span></div>
             <div id="kpi-calmar" class="qrj-kpi-val">${fmtNum(dispCalmar)}</div>
             <div id="kpi-pf" class="qrj-kpi-sub">Profit Factor ${fmtNum(dispPf)}</div>
           </div>
           <div class="qrj-kpi">
-            <div class="qrj-kpi-label">Harvey t-Stat</div>
+            <div class="qrj-kpi-label"><span class="qrj-tip" data-tip="Harvey, Liu & Zhu (2016) significance statistic. Values >= 3.00 reject the null hypothesis of data-snooping luck.">Harvey t-Stat</span></div>
             <div id="kpi-tstat" class="qrj-kpi-val">${fmtNum(dispTstat)}</div>
             <div id="kpi-trades" class="qrj-kpi-sub">N = ${(dispN || 0).toLocaleString("en-US")} real-tick deals</div>
           </div>
@@ -751,9 +751,9 @@
           <div class="qrj-card">
             <div class="qrj-card-head">
               <span class="qrj-card-title">Anonymized Engine Benchmark (Equal-Risk 1R Normalized)</span>
-              <span class="qrj-card-note">Opaque IDs Engine_01–Engine_${String(d.active_engines_count).padStart(2, "0")} · Zero-IP Protected</span>
+              <span class="qrj-card-note">Gap-free opaque codes by asset class (EQ / FX / CMD) · Zero-IP Protected</span>
             </div>
-            <div class="qrj-explainer">Normalizes every certified engine to a uniform <b>1R unit of risk per trade</b> so standalone structural quality (<code>PF</code>, <code>PF ex-Top1</code>, <code>Calmar(R)</code>, <code>t-Stat</code>) can be compared fairly across asset classes regardless of account allocation weights.</div>
+            <div class="qrj-explainer">Normalizes every certified engine to a uniform <b>1R unit of risk per trade</b> so standalone structural quality (<code>PF</code>, <span class="qrj-tip" data-tip="Profit Factor after removing the single largest winning trade; verifies that results are not driven by one lucky outlier."><code>PF ex-Top1</code></span>, <code>Calmar(R)</code>, <code>t-Stat</code>) can be compared fairly across asset classes regardless of account allocation weights.</div>
             <div class="qrj-table-wrap">
               <table class="qrj-table">
                 <thead>
@@ -773,6 +773,29 @@
                       <td>${fmtNum(e.pf_ex_top1)}</td>
                       <td>${fmtNum(e.win_rate_pct, 1)}%</td>
                       <td>${fmtNum(e.t_stat)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="qrj-card">
+            <div class="qrj-card-head">
+              <span class="qrj-card-title">Economic Rationale &amp; Structural Premise (Zero-IP)</span>
+              <span class="qrj-card-note">High-level institutional thesis per active engine without parameter disclosure</span>
+            </div>
+            <div class="qrj-table-wrap">
+              <table class="qrj-table">
+                <thead>
+                  <tr><th>Engine ID</th><th>Asset Class</th><th>Institutional Risk-Premia Thesis</th></tr>
+                </thead>
+                <tbody>
+                  ${(d.engines_equal_risk_1r || []).map(e => `
+                    <tr>
+                      <td><b>${e.public_id}</b></td>
+                      <td>${e.asset_class}</td>
+                      <td style="text-align:left;white-space:normal;font-family:var(--font-body);">${e.public_thesis || "Systematic risk-premia engine validated under MT5 real-tick execution."}</td>
                     </tr>
                   `).join("")}
                 </tbody>

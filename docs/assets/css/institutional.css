@@ -493,3 +493,31 @@ html, body {
     border-color: #cbd5e1 !important;
   }
 }
+
+/* Interactive Metric Tooltips */
+.qrj-tip {
+  border-bottom: 1px dotted var(--color-accent-muted);
+  cursor: help;
+  position: relative;
+}
+.qrj-tip:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 0;
+  bottom: 130%;
+  min-width: 220px;
+  max-width: 300px;
+  padding: 0.5rem 0.65rem;
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-100);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  line-height: 1.4;
+  z-index: 90;
+  white-space: normal;
+  pointer-events: none;
+}
