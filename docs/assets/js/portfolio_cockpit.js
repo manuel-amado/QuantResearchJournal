@@ -725,10 +725,6 @@
             <div class="qrj-switcher">
               ${profiles.map(p => `<button class="qrj-prof-btn ${p === state.profile ? "active" : ""}" data-profile="${p}">${profBtnLabel(p)}</button>`).join("")}
             </div>
-            <div class="qrj-switcher" title="Language / Idioma">
-              <button class="qrj-prof-btn qrj-lang-btn ${state.lang === "en" ? "active" : ""}" data-lang="en">EN</button>
-              <button class="qrj-prof-btn qrj-lang-btn ${state.lang === "es" ? "active" : ""}" data-lang="es">ES</button>
-            </div>
             <button id="qrj-btn-print" class="qrj-print-btn" title="Export clean 2-page A4 Institutional Fact Sheet (PDF)">${t("exportPdf")}</button>
           </div>
         </div>
@@ -793,10 +789,10 @@
           ${(d.ftmo_mc_fan?.steps_pct || []).length > 0 ? `
           <div class="qrj-card">
             <div class="qrj-card-head">
-              <span class="qrj-card-title">FTMO Monte Carlo Equity Fan (65 Simulated Paths &amp; P5–P95 Band)</span>
+              <span class="qrj-card-title">${t("mcTitle")}</span>
               <div class="qrj-card-actions">
                 <span class="qrj-card-note">Fixed 2.00x Y-Scale &middot; Red Threshold = -10% Max Loss</span>
-                <button class="qrj-expand-btn" data-expand="ftmo-mc">Expand [ ]</button>
+                <button class="qrj-expand-btn" data-expand="ftmo-mc">${t("expand")}</button>
               </div>
             </div>
             <div class="qrj-explainer">Each grey/red trace is a simulated Monte Carlo permutation of real historical trades locked to a <b>fixed 2.00x Y-axis</b> so dragging the slider directly visualizes vertical return amplification and breach expansion across the <code>-10%</code> red limit.</div>
@@ -824,10 +820,10 @@
 
           <div class="qrj-card">
             <div class="qrj-card-head">
-              <span class="qrj-card-title">Interactive Portfolio Equity &amp; Active Breadth</span>
+              <span class="qrj-card-title">${t("eqTitle")}</span>
               <div class="qrj-card-actions">
                 <span class="qrj-card-note">Hover for values · Click any profile line to decompose its anonymized engines</span>
-                <button class="qrj-expand-btn" data-expand="master">Expand [ ]</button>
+                <button class="qrj-expand-btn" data-expand="master">${t("expand")}</button>
               </div>
             </div>
             <div id="qrj-plot-master" class="qrj-plot qrj-plot-tall"></div>
@@ -836,10 +832,10 @@
 
           <div class="qrj-card">
             <div class="qrj-card-head">
-              <span class="qrj-card-title">Underwater Drawdown Profile &mdash; ${profBtnLabel(state.profile)}</span>
+              <span class="qrj-card-title">${t("ddTitle")} &mdash; ${profBtnLabel(state.profile)}</span>
               <div class="qrj-card-actions">
                 <span class="qrj-card-note">Worst Day: ${fmtPct(prof.worst_day_pct)} · Worst Month: ${fmtPct(prof.worst_month_pct)}</span>
-                <button class="qrj-expand-btn" data-expand="dd">Expand [ ]</button>
+                <button class="qrj-expand-btn" data-expand="dd">${t("expand")}</button>
               </div>
             </div>
             <div id="qrj-plot-dd" class="qrj-plot"></div>
@@ -1063,13 +1059,13 @@
       });
     });
 
-    root.querySelectorAll(".qrj-lang-btn[data-lang]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        state.lang = btn.getAttribute("data-lang") || "en";
-        localStorage.setItem("qs_lang", state.lang);
-        render();
+    if (!window._qrjLangBound) {
+      window.addEventListener("qs-lang-change", (e) => {
+        state.lang = e?.detail?.lang || localStorage.getItem("qs_lang") || "en";
+        if (state.data) render();
       });
-    });
+      window._qrjLangBound = true;
+    }
 
     root.querySelectorAll(".qrj-tab[data-tab]").forEach(btn => {
       btn.addEventListener("click", () => {
