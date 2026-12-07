@@ -36,6 +36,23 @@
       const txt = (el.textContent || "").trim();
       if (map[txt]) el.textContent = map[txt];
     });
+    const h1 = document.querySelector(".md-typeset h1");
+    if (h1) {
+      const htxt = (h1.textContent || "").trim();
+      if (lang === "es" && htxt === "Live Portfolio Dashboard & Tearsheet") {
+        h1.textContent = "Dashboard de Portfolio y Tearsheet en Vivo";
+      } else if (lang === "en" && htxt === "Dashboard de Portfolio y Tearsheet en Vivo") {
+        h1.textContent = "Live Portfolio Dashboard & Tearsheet";
+      }
+      const p = h1.nextElementSibling;
+      if (p && p.tagName === "P") {
+        if (lang === "es" && p.textContent.includes("Interactive institutional telemetry")) {
+          p.innerHTML = 'Telemetría institucional interactiva de los <strong>10 motores activos certificados</strong> (retenidos tras auditar 86 hipótesis y purgar 76 candidatos no conformes) bajo ejecución de ticks reales MetaTrader 5 (<code>Model=4</code>). Identificadores, reglas de entrada/salida, tickers y parámetros están estrictamente redactados bajo <strong>Gobernanza Zero-IP</strong>.';
+        } else if (lang === "en" && p.textContent.includes("Telemetría institucional interactiva")) {
+          p.innerHTML = 'Interactive institutional telemetry across all <strong>10 certified active engines</strong> (retained after auditing 86 research hypotheses and purging 76 non-compliant candidates) under MetaTrader 5 real-tick (<code>Model=4</code>) execution. Engine identifiers, entry/exit mechanics, tickers, and execution parameters are strictly redacted under <strong>Zero-IP Governance</strong>.';
+        }
+      }
+    }
     document.querySelectorAll(".qs-global-lang-btn").forEach((b) => {
       const active = b.getAttribute("data-lang") === lang;
       b.style.background = active ? "#14171C" : "transparent";

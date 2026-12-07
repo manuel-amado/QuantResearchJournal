@@ -40,6 +40,15 @@
       corrTitle: "Anonymized Daily Correlation Matrix",
       rcTitle: "Variance Share vs. Return Contribution",
       funnelTitle: "Scientific Rejection Funnel",
+      longestDd: "Longest DD",
+      dealsTxt: "real-tick deals",
+      tailExp: "<b>Plain-English Guide:</b> Instead of relying on a single lucky historical sequence, <b>Stationary Block Bootstrap</b> re-orders contiguous blocks of real trades 1,000 times (preserving winning/losing streaks) while <b>Monte Carlo 10k</b> shuffles trade order 10,000 times. <b>SBB P5 Profit</b> is the minimum return achieved in 95% of simulated futures; <b>P95 Max DD</b> is the drawdown exceeded in only the worst 5% of scenarios.",
+      annualExp: "<b>Why recent years generate higher returns without compounding:</b> All metrics use strict <b>linear accounting</b> (fixed risk budget on initial capital; profits are never reinvested). The progression from early sample years to 2023–2026 comes from <b>orthogonal breadth expansion</b>—scaling from 2–3 active engines to multiple independent, uncorrelated engines operating simultaneously.",
+      funnelExp: "Only strategies passing every econometric hurdle (real ticks, t >= 3.0, DSR > 0.50, Ex-Top1, and zero beta drift) survive into the portfolio; nearly 90% of tested hypotheses are discarded and documented via forensic autopsies.",
+      mcExp: "Each grey/red trace is a simulated Monte Carlo permutation of real historical trades locked to a <b>fixed 2.00x Y-axis</b> so dragging the slider directly visualizes vertical return amplification and breach expansion across the <code>-10%</code> red limit.",
+      axiExp: "Smaller accounts cannot trade contracts whose minimum lot size would force more than 1.25&times; the engine's target risk budget. Scaling capital unlocks additional uncorrelated engines organically.",
+      ssExp: "Finds the highest risk multiplier that maximizes expected CAGR while keeping the 95th-percentile Monte Carlo drawdown (and prop-firm daily/total breach probability below 1% for FTMO) strictly within mandate limits.",
+      eq1rExp: "Normalizes every certified engine to a uniform <b>1R unit of risk per trade</b> so standalone structural quality (<code>PF</code>, <code>PF ex-Top1</code>, <code>Calmar(R)</code>, <code>t-Stat</code>) can be compared fairly across asset classes regardless of account allocation weights.",
     },
     es: {
       exportPdf: "Exportar Fact Sheet (PDF)",
@@ -68,6 +77,15 @@
       corrTitle: "Matriz de Correlación Diaria Anonimizada",
       rcTitle: "Cuota de Varianza vs. Contribución al Retorno",
       funnelTitle: "Embudo Científico de Rechazo",
+      longestDd: "Mayor DD",
+      dealsTxt: "operaciones ticks reales",
+      tailExp: "<b>Guía clara:</b> En lugar de confiar en una única secuencia histórica afortunada, <b>Stationary Block Bootstrap</b> reordena bloques contiguos de operaciones reales 1.000 veces (preservando rachas ganadoras y perdedoras) y <b>Monte Carlo 10k</b> permuta el orden 10.000 veces. <b>SBB P5 Profit</b> es el beneficio mínimo en el 95% de escenarios; <b>P95 Max DD</b> es la caída máxima superada solo en el peor 5%.",
+      annualExp: "<b>Por qué los últimos años ganan más sin interés compuesto:</b> Todas las métricas usan <b>contabilidad lineal estricta</b> (riesgo fijo sobre capital inicial; sin reinversión de beneficios). La progresión desde 2018–2019 hacia 2023–2026 se debe a la <b>expansión de amplitud ortogonal</b>: pasar de 2–3 motores activos iniciales a operar simultáneamente múltiples motores independientes no correlacionados.",
+      funnelExp: "Solo sobreviven las estrategias que superan todos los filtros econométricos (ticks reales, t >= 3.0, DSR > 0.50, Ex-Top1 y cero deriva beta); cerca del 90% de las hipótesis se descartan y documentan mediante autopsias forenses.",
+      mcExp: "Cada línea gris o roja es una permutación Monte Carlo de operaciones reales bloqueada a un <b>eje vertical fijo 2.00x</b> para que al mover el deslizador veas visualmente la amplificación de retorno y las rutas que cruzan el límite rojo de <code>-10%</code>.",
+      axiExp: "Las cuentas pequeñas no pueden operar contratos cuyo lote mínimo fuerce más de 1.25&times; el presupuesto de riesgo del motor. Aumentar el capital desbloquea progresivamente más motores descorrelacionados.",
+      ssExp: "Calcula el multiplicador de riesgo máximo que optimiza el CAGR esperado manteniendo el drawdown del percentil 95 de Monte Carlo (y la probabilidad de incumplimiento en FTMO por debajo del 1%) dentro de los límites institucionales.",
+      eq1rExp: "Normaliza cada motor certificado a una unidad uniforme de <b>1R por operación</b> para comparar calidad estructural pura (<code>PF</code>, <code>PF ex-Top1</code>, <code>Calmar(R)</code>, <code>t-Stat</code>) con independencia del peso asignado en cartera.",
     },
   };
 
@@ -748,7 +766,7 @@
           <div class="qrj-kpi">
             <div class="qrj-kpi-label">${t("maxDd")}</div>
             <div id="kpi-dd" class="qrj-kpi-val qrj-neg">-${fmtPct(dispMaxDd)}</div>
-            <div id="kpi-dd-days" class="qrj-kpi-sub">Longest DD ${dispDdDays || "—"}d</div>
+            <div id="kpi-dd-days" class="qrj-kpi-sub">${t("longestDd")} ${dispDdDays || "—"}d</div>
           </div>
           <div class="qrj-kpi">
             <div class="qrj-kpi-label"><span class="qrj-tip" data-tip="Calmar = CAGR / Max Drawdown. Profit Factor = Gross Profits / Gross Losses.">${t("calmarPf")}</span></div>
@@ -758,7 +776,7 @@
           <div class="qrj-kpi">
             <div class="qrj-kpi-label"><span class="qrj-tip" data-tip="Harvey, Liu & Zhu (2016) significance statistic. Values >= 3.00 reject the null hypothesis of data-snooping luck.">${t("harveyT")}</span></div>
             <div id="kpi-tstat" class="qrj-kpi-val">${fmtNum(dispTstat)}</div>
-            <div id="kpi-trades" class="qrj-kpi-sub">N = ${(dispN || 0).toLocaleString("en-US")} real-tick deals</div>
+            <div id="kpi-trades" class="qrj-kpi-sub">N = ${(dispN || 0).toLocaleString("en-US")} ${t("dealsTxt")}</div>
           </div>
         </div>
 
@@ -773,7 +791,7 @@
           <div class="qrj-sim-sticky">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
               <div class="qrj-sim-ctrl">
-                <span>FTMO RISK SCALING:</span>
+                <span>${t("ftmoRisk")}</span>
                 <input id="qrj-sim-slider" type="range" min="0.50" max="2.00" step="0.05" value="${fMult.toFixed(2)}">
                 <strong id="qrj-sim-mult" class="qrj-pos">${fMult.toFixed(2)}x</strong>
                 <button id="qrj-ftmo-snap" class="qrj-prof-btn active" style="padding:0.25rem 0.6rem;font-size:0.74rem;">Sweet Spot (${fmtNum(sw.optimal_multiplier || 1.0, 2)}x)</button>
@@ -795,13 +813,13 @@
                 <button class="qrj-expand-btn" data-expand="ftmo-mc">${t("expand")}</button>
               </div>
             </div>
-            <div class="qrj-explainer">Each grey/red trace is a simulated Monte Carlo permutation of real historical trades locked to a <b>fixed 2.00x Y-axis</b> so dragging the slider directly visualizes vertical return amplification and breach expansion across the <code>-10%</code> red limit.</div>
+            <div class="qrj-explainer">${t("mcExp")}</div>
             <div id="qrj-plot-ftmo-mc" class="qrj-plot qrj-plot-tall"></div>
           </div>` : ""}` : `
           <div class="qrj-sim-sticky">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
               <div class="qrj-sim-ctrl">
-                <span>AXI CAPITAL ($1k &rarr; $100k):</span>
+                <span>${t("axiCap")}</span>
                 <input id="qrj-axi-slider" type="range" min="0" max="${axiLadder.length - 1}" step="1" value="${state.axiStepIdx}">
                 <strong id="qrj-axi-cap" class="qrj-pos">$${Number(axiStep.capital_usd).toLocaleString("en-US")}</strong>
               </div>
@@ -814,7 +832,7 @@
             </div>
           </div>
           <div class="qrj-card" style="padding-top:0.85rem;margin-bottom:0.85rem;">
-            <div class="qrj-explainer" style="margin-bottom:0.45rem;">Smaller accounts cannot trade contracts whose minimum lot size would force more than 1.25&times; the engine's target risk budget. Scaling capital unlocks additional uncorrelated engines organically.</div>
+            <div class="qrj-explainer" style="margin-bottom:0.45rem;">${t("axiExp")}</div>
             <div id="qrj-axi-list" style="font-family:var(--font-mono);font-size:0.76rem;color:var(--color-accent-muted);">Eligible Engines: ${(axiStep.active_engine_ids || []).join(" · ") || "None"}</div>
           </div>`}
 
@@ -843,7 +861,7 @@
 
           <div class="qrj-card">
             <div class="qrj-card-head">
-              <span class="qrj-card-title">Multi-Profile Scenario Comparison</span>
+              <span class="qrj-card-title">${t("scenTitle")}</span>
               <span class="qrj-card-note">Real Broker Ticks (MT5 Model=4) · Zero-IP Aggregate</span>
             </div>
             <div class="qrj-table-wrap">
@@ -873,12 +891,10 @@
 
           <div class="qrj-card">
             <div class="qrj-card-head">
-              <span class="qrj-card-title">Tail Risk &amp; Dispersion Bands &mdash; ${profBtnLabel(state.profile)}</span>
+              <span class="qrj-card-title">${t("tailTitle")} &mdash; ${profBtnLabel(state.profile)}</span>
               <span class="qrj-card-note">Stationary Block Bootstrap (1,000) &amp; Monte Carlo (10,000)</span>
             </div>
-            <div class="qrj-explainer">
-              <b>Plain-English Guide:</b> Instead of relying on a single lucky historical sequence, <b>Stationary Block Bootstrap</b> re-orders contiguous blocks of real trades 1,000 times (preserving winning/losing streaks) while <b>Monte Carlo 10k</b> shuffles trade order 10,000 times. <b>SBB P5 Profit</b> is the minimum return achieved in 95% of simulated futures; <b>P95 Max DD</b> is the drawdown exceeded in only the worst 5% of scenarios.
-            </div>
+            <div class="qrj-explainer">${t("tailExp")}</div>
             <div class="qrj-kpi-strip qrj-kpi-strip-5">
               <div class="qrj-kpi">
                 <div class="qrj-kpi-label">SBB Prob &gt; 0</div>
@@ -910,12 +926,10 @@
 
           <div class="qrj-card">
             <div class="qrj-card-head">
-              <span class="qrj-card-title">Annual Breakdown &mdash; ${profBtnLabel(state.profile)}</span>
+              <span class="qrj-card-title">${t("annualTitle")} &mdash; ${profBtnLabel(state.profile)}</span>
               <span class="qrj-card-note">Linear non-compounding annual attribution</span>
             </div>
-            <div class="qrj-explainer">
-              <b>Why recent years generate higher returns without compounding:</b> All metrics use strict <b>linear accounting</b> (fixed risk budget on initial capital; profits are never reinvested). The progression from 2018–2019 (~113–291 trades) to 2023–2026 (~369–455 trades) comes from <b>orthogonal breadth expansion</b>—scaling from 2–3 active engines in early sample years to ${prof.active_engines_count || d.active_engines_count} independent, uncorrelated engines operating simultaneously.
-            </div>
+            <div class="qrj-explainer">${t("annualExp")}</div>
             <div class="qrj-table-wrap">
               <table class="qrj-table">
                 <thead>
@@ -942,10 +956,10 @@
         <div class="${state.tab === "engines" ? "" : "qrj-hidden"}">
           <div class="qrj-card">
             <div class="qrj-card-head">
-              <span class="qrj-card-title">Sweet Spot Sizing Optimizer (Monte Carlo 5,000 Permutations)</span>
+              <span class="qrj-card-title">${t("ssTitle")}</span>
               <span class="qrj-card-note">${sw.rule || "Max CAGR under institutional drawdown constraints"}</span>
             </div>
-            <div class="qrj-explainer">Finds the highest risk multiplier that maximizes expected CAGR while keeping the 95th-percentile Monte Carlo drawdown (and prop-firm daily/total breach probability below 1% for FTMO) strictly within mandate limits.</div>
+            <div class="qrj-explainer">${t("ssExp")}</div>
             <div class="qrj-table-wrap">
               <table class="qrj-table">
                 <thead>
@@ -969,10 +983,10 @@
 
           <div class="qrj-card">
             <div class="qrj-card-head">
-              <span class="qrj-card-title">Anonymized Engine Benchmark (Equal-Risk 1R Normalized)</span>
+              <span class="qrj-card-title">${t("eq1rTitle")}</span>
               <span class="qrj-card-note">Gap-free opaque codes by asset class (EQ / FX / CMD) · Zero-IP Protected</span>
             </div>
-            <div class="qrj-explainer">Normalizes every certified engine to a uniform <b>1R unit of risk per trade</b> so standalone structural quality (<code>PF</code>, <span class="qrj-tip" data-tip="Profit Factor after removing the single largest winning trade; verifies that results are not driven by one lucky outlier."><code>PF ex-Top1</code></span>, <code>Calmar(R)</code>, <code>t-Stat</code>) can be compared fairly across asset classes regardless of account allocation weights.</div>
+            <div class="qrj-explainer">${t("eq1rExp")}</div>
             <div class="qrj-table-wrap">
               <table class="qrj-table">
                 <thead>
@@ -1001,7 +1015,7 @@
 
           <div class="qrj-card">
             <div class="qrj-card-head">
-              <span class="qrj-card-title">Economic Rationale &amp; Structural Premise (Zero-IP)</span>
+              <span class="qrj-card-title">${t("thesisTitle")}</span>
               <span class="qrj-card-note">High-level institutional thesis per active engine without parameter disclosure</span>
             </div>
             <div class="qrj-table-wrap">
@@ -1027,14 +1041,14 @@
           <div class="qrj-grid-2">
             <div class="qrj-card">
               <div class="qrj-card-head">
-                <span class="qrj-card-title">Anonymized Daily Correlation Matrix</span>
+                <span class="qrj-card-title">${t("corrTitle")}</span>
                 <span class="qrj-card-note">Mean pairwise r = ${fmtNum(d.mean_pairwise_correlation, 4)}</span>
               </div>
               <div id="qrj-plot-corr" class="qrj-plot qrj-plot-tall"></div>
             </div>
             <div class="qrj-card">
               <div class="qrj-card-head">
-                <span class="qrj-card-title">Variance Share vs. Return Contribution</span>
+                <span class="qrj-card-title">${t("rcTitle")}</span>
                 <span class="qrj-card-note">Risk budgeting balance across active engines</span>
               </div>
               <div id="qrj-plot-rc" class="qrj-plot qrj-plot-tall"></div>
@@ -1042,10 +1056,10 @@
           </div>
           <div class="qrj-card">
             <div class="qrj-card-head">
-              <span class="qrj-card-title">Scientific Rejection Funnel (${rs.total_audited ?? "--"} Audited Tracks)</span>
+              <span class="qrj-card-title">${t("funnelTitle")} (${rs.total_audited ?? "--"} Audited Tracks)</span>
               <span class="qrj-card-note">Zero-IP governance mortality breakdown</span>
             </div>
-            <div class="qrj-explainer">Only strategies passing every econometric hurdle (real ticks, <code>t &ge; 3.0</code>, <code>DSR &gt; 0.50</code>, <code>Ex-Top1</code>, and zero beta drift) survive into the portfolio; nearly 90% of tested hypotheses are discarded and documented via forensic autopsies.</div>
+            <div class="qrj-explainer">${t("funnelExp")}</div>
             <div id="qrj-plot-funnel" class="qrj-plot"></div>
           </div>
         </div>
