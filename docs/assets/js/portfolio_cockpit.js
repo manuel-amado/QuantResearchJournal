@@ -154,6 +154,17 @@
     return p.replace(/_/g, " ");
   }
 
+  // Profiles kept in the export data but not offered in the desk.
+  const HIDDEN_PROFILES = ["Axi_Select_1k", "CFT_10k"];
+
+  function isHiddenProfile(p) {
+    return HIDDEN_PROFILES.includes(p);
+  }
+
+  function visibleProfiles(data) {
+    return Object.keys((data && data.profiles) || {}).filter((p) => !isHiddenProfile(p));
+  }
+
   function interpFrontier(frontier, m, key) {
     if (!frontier || !frontier.length) return null;
     for (let i = 0; i < frontier.length - 1; i++) {
@@ -222,7 +233,7 @@
     if (chartKey === "master") {
       const palette = ["#00E676", "#FFFFFF", "#9CA3AF", "#60A5FA"];
       const masterTraces = Object.entries(pCurves)
-        .filter(([pname]) => pname !== "Axi_Select_1k")
+        .filter(([pname]) => !isHiddenProfile(pname))
         .map(([pname, sc], idx) => {
           const useAxi = pname === "Axi_100k_Production" && activeProf === "Axi_100k_Production" && axiStep?.series;
           const baseDates = useAxi ? axiStep.series.dates : (sc.dates || []);
@@ -320,7 +331,7 @@
       // Lock upper Y bound to the profile's maximum reachable ceiling so slider changes stay visually proportional
       let yMaxMaster = 120;
       let yMinMaster = -15;
-      Object.entries(pCurves).filter(([p]) => p !== "Axi_Select_1k").forEach(([pname, sc]) => {
+      Object.entries(pCurves).filter(([p]) => !isHiddenProfile(p)).forEach(([pname, sc]) => {
         const mult = (pname === "FTMO_100k_Accelerated" && activeProf === "FTMO_100k_Accelerated") ? 2.0 : 1.0;
         (sc.equity_pct || []).forEach(v => {
           const val = Number(v) * mult;
@@ -511,7 +522,7 @@
         Plotly.newPlot(masterEl, masterSpec.traces, masterSpec.layout, cfg);
         masterEl.on("plotly_click", (ev) => {
           const clickedProf = ev?.points?.[0]?.data?.customdata?.[0];
-          if (clickedProf && d.profiles?.[clickedProf]) {
+          if (clickedProf && d.profiles?.[clickedProf] && !isHiddenProfile(clickedProf)) {
             state.profile = clickedProf;
             render();
           }
@@ -638,7 +649,7 @@
   function exportInstitutionalFactSheet() {
     const d = state.data;
     if (!d) return;
-    const profiles = Object.keys(d.profiles || {}).filter(p => p !== "Axi_Select_1k");
+    const profiles = visibleProfiles(d);
     const activeProf = state.profile || profiles[0];
     const prof = d.profiles[activeProf] || {};
     const axiLadder = d.axi_capital_ladder || [];
@@ -691,7 +702,7 @@
     const titleStr = axiStep ? `Axi Capital Propio ($${Number(axiStep.capital_usd).toLocaleString("en-US")})` : `${profBtnLabel(activeProf)}${fMult !== 1.0 ? ` (${fMult.toFixed(2)}x)` : ""}`;
 
     const scenRows = (d.scenarios_comparison || [])
-      .filter(r => r.profile !== "Axi_Select_1k")
+      .filter(r => !isHiddenProfile(r.profile))
       .map(r => `<tr><td><b>${profBtnLabel(r.profile)}</b></td><td>${r.motors_count}</td><td>${(r.N || 0).toLocaleString("en-US")}</td><td>+${fmtNum(r.net_pct)}%</td><td>+${fmtNum(r.cagr_linear_pct)}%</td><td>-${fmtNum(r.max_dd_pct)}%</td><td>${fmtNum(r.calmar)}</td><td>${fmtNum(r.sharpe_daily)}</td><td>${fmtNum(r.sweet_spot_mult || 1.0)}x</td></tr>`)
       .join("");
 
@@ -770,9 +781,9 @@
     const d = state.data;
     if (!d) return;
 
-    const profiles = Object.keys(d.profiles || {}).filter(p => p !== "Axi_Select_1k");
-    if (!state.profile || !d.profiles[state.profile] || state.profile === "Axi_Select_1k") {
-      state.profile = d.profiles["Axi_100k_Production"] ? "Axi_100k_Production" : profiles[0];
+    const profiles = visibleProfiles(d);
+    if (!state.profile || !profiles.includes(state.profile)) {
+      state.profile = profiles.includes("Axi_100k_Production") ? "Axi_100k_Production" : profiles[0];
     }
 
     const axiLadder = d.axi_capital_ladder || [];
@@ -961,7 +972,7 @@
                   <tr><th>Profile</th><th>Engines</th><th>Trades</th><th>Net PnL</th><th>CAGR</th><th>Max DD</th><th>Calmar</th><th>Sharpe (D)</th><th>Max Open R</th><th>Sweet Spot</th></tr>
                 </thead>
                 <tbody>
-                  ${(d.scenarios_comparison || []).filter(r => r.profile !== "Axi_Select_1k").map(r => `
+                  ${(d.scenarios_comparison || []).filter(r => !isHiddenProfile(r.profile)).map(r => `
                     <tr>
                       <td><b>${profBtnLabel(r.profile)}</b></td>
                       <td>${r.motors_count}</td>
@@ -1057,7 +1068,7 @@
                   <tr><th>Profile</th><th>Optimal Multiplier</th><th>Optimal CAGR</th><th>Backtest Max DD</th><th>MC 95th-Pct DD</th><th>P(Breach Max Loss)</th></tr>
                 </thead>
                 <tbody>
-                  ${Object.entries(d.sweet_spot_by_profile || {}).filter(([pname]) => pname !== "Axi_Select_1k").map(([pname, s]) => `
+                  ${Object.entries(d.sweet_spot_by_profile || {}).filter(([pname]) => !isHiddenProfile(pname)).map(([pname, s]) => `
                     <tr>
                       <td><b>${profBtnLabel(pname)}</b></td>
                       <td>${fmtNum(s.optimal_multiplier)}x</td>
