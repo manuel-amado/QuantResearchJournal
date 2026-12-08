@@ -624,6 +624,7 @@
     const mc10 = prof.monte_carlo_10k || {};
     const gov = d.governance_conformance || {};
     const rs = d.registry_stats || {};
+    const regHash = (d.registry_provenance || {}).source_hash || gov.registry_source_hash || "—";
     const titleStr = axiStep ? `Axi Capital Propio ($${Number(axiStep.capital_usd).toLocaleString("en-US")})` : `${profBtnLabel(activeProf)}${fMult !== 1.0 ? ` (${fMult.toFixed(2)}x)` : ""}`;
 
     const scenRows = (d.scenarios_comparison || [])
@@ -662,7 +663,7 @@
       </style></head><body>
       <div class="hdr">
         <div><h1>Quant Research Journal — Institutional Fact Sheet</h1><div style="font-size:11px;color:#475569;margin-top:2px;">Profile: <b>${titleStr}</b> · ${rs.active_engines || d.active_engines_count} Certified Engines (${rs.purged_engines || "--"} Purged of ${rs.total_audited || "--"} Audited)</div></div>
-        <div class="meta">MT5 Real Ticks (Model=4)<br>Sync: ${(d.generated_at_utc || "").slice(0, 10)} UTC</div>
+        <div class="meta">MT5 Real Ticks (Model=4)<br>Sync: ${(d.generated_at_utc || "").slice(0, 10)} UTC<br>Registry: ${regHash}</div>
       </div>
       <div class="gov"><span><b>CONFORMANCE:</b> ${gov.status || "PASS"} (100% Real-Tick Coverage)</span><span><b>HURDLES:</b> DSR &gt; 0.50 · t &ge; 3.00 · Slippage &ge; 75%</span><span><b>AUDIT SHA-256:</b> ${gov.audit_hash || "VERIFIED"}</span></div>
       <div class="kpis">
@@ -742,6 +743,7 @@
 
     const updated = (d.generated_at_utc || "").slice(0, 16).replace("T", " ");
     const rs = d.registry_stats || {};
+    const regHash = (d.registry_provenance || {}).source_hash || gov.registry_source_hash || "—";
 
     root.innerHTML = `
       <div class="qrj-shell">
@@ -755,7 +757,7 @@
         <div class="qrj-topbar">
           <div>
             <div id="qrj-disp-title" class="qrj-meta-title">${dispTitle}</div>
-            <div class="qrj-meta-sub">${d.active_engines_count} Certified Engines (${rs.purged_engines ?? "--"} Purged of ${rs.total_audited ?? "--"} Audited) &middot; Mean r = ${fmtNum(d.mean_pairwise_correlation, 4)} &middot; Synced ${updated} UTC</div>
+            <div class="qrj-meta-sub">${d.active_engines_count} Certified Engines (${rs.purged_engines ?? "--"} Purged of ${rs.total_audited ?? "--"} Audited) &middot; Mean r = ${fmtNum(d.mean_pairwise_correlation, 4)} &middot; Synced ${updated} UTC &middot; Registry <code>${regHash}</code></div>
           </div>
           <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
             <div class="qrj-switcher">

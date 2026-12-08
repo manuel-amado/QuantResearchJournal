@@ -15,14 +15,14 @@ The multi-asset ensemble operates across uncorrelated asset classes (Equities, C
 
 | Dimension | Global Cartera Stat | Target / Governance Limit |
 | :--- | :--- | :--- |
-| **Certified Active Engines** | `10 Active` (8 Axi · 8 FTMO) | Strict Zero-IP SSOT registry |
-| **Combined Historical Trades** | `3,048` (Axi) / `2,084` (FTMO) | $N \ge 1,000$ deals required for sample validity |
-| **Aggregate Profit Factor** | `1.43 - 1.58` | Minimum threshold: $PF \ge 1.25$ |
-| **Deflated Sharpe Ratio (DSR)** | `1.00` (ex-ante) | Statistically significant at $\alpha = 0.05$ ($DSR > 0.50$) |
-| **Annualized Sharpe Ratio** | `2.07 - 2.23` | Institutional benchmark: $SR \ge 1.20$ |
-| **Harvey t-statistic** | `t = 6.61 - 7.42` | Harvey, Liu & Zhu (2016) threshold $t \ge 3.00$ |
-| **Maximum System Drawdown** | `3.72% - 4.96%` | Circuit Breaker: Emergency halt at $15.0\%$ |
-| **Average Cross-Correlation** | `r = 0.0078` | Orthogonal diversification target: $r < 0.20$ |
+| **Certified Active Engines** | `7 Active` (4 Axi · 5 FTMO) | Strict Zero-IP SSOT registry |
+| **Combined Historical Trades** | `2,127` (Axi) / `1,151` (FTMO) | $N \ge 1,000$ deals required for sample validity |
+| **Aggregate Profit Factor** | `1.30 - 1.52` | Minimum threshold: $PF \ge 1.25$ |
+| **Deflated Sharpe Ratio (DSR)** | `0.994 - 0.9996` (ex-ante) | Statistically significant at $\alpha = 0.05$ ($DSR > 0.50$) |
+| **Annualized Sharpe Ratio** | `1.48 - 1.89` | Institutional benchmark: $SR \ge 1.20$ |
+| **Harvey t-statistic** | `t = 4.44 - 5.13` | Harvey, Liu & Zhu (2016) threshold $t \ge 3.00$ |
+| **Maximum System Drawdown** | `3.66% - 4.80%` | Circuit Breaker: Emergency halt at $15.0\%$ |
+| **Average Cross-Correlation** | `r = -0.0012` | Orthogonal diversification target: $r < 0.20$ |
 
 ---
 

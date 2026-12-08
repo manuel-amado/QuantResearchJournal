@@ -6,18 +6,18 @@ An independent quantitative research repository documenting institutional portfo
 
 ## Portfolio Overview (Real-Tick Ensemble)
 
-All production strategies are governed by a strict **Single Source of Truth** registry (**86 research tracks audited · 10 active engines certified · 76 purged** under fail-closed CRO rules) and validated exclusively with MetaTrader 5 commercial broker real ticks (`Model=4`) under linear, non-compounding accounting.
+All production strategies are governed by a strict **Single Source of Truth** registry (**86 research tracks audited · 7 active engines certified · 74 purged** — plus 4 suspended and 1 quarantined — under fail-closed CRO rules) and validated exclusively with MetaTrader 5 commercial broker real ticks (`Model=4`) under linear, non-compounding accounting.
 
 | Institutional Metric | Verified Ensemble Range | Acceptance Hurdle |
 | :--- | :--- | :--- |
-| **Certified Active Engines** | `10 Active` (76 Purged of 86 Audited) | Independent economic rationale |
-| **Verified Real-Tick Trades** | `3,048` (Axi) · `2,084` (FTMO) | $N \ge 1,000$ ensemble trades |
-| **Profit Factor** | `1.43` (Axi) · `1.58` (FTMO) | $\text{PF} \ge 1.25$ |
-| **Annualized Daily Sharpe** | `2.07` – `2.23` | $\text{SR} \ge 1.20$ |
-| **Deflated Sharpe Ratio (DSR)** | `1.00` (ex-ante) | $\text{DSR} > 0.50$ |
-| **Harvey–Liu–Zhu $t$-Statistic** | `6.61` (Axi) · `7.42` (FTMO) | $t \ge 3.00$ |
-| **Maximum Drawdown** | `3.72%` – `4.96%` | Cap $\le 15.0\%$ |
-| **Mean Pairwise Correlation** | `r = 0.0078` (near-orthogonal) | Target $r < 0.20$ |
+| **Certified Active Engines** | `7 Active` (74 Purged of 86 Audited) | Independent economic rationale |
+| **Verified Real-Tick Trades** | `2,127` (Axi) · `1,151` (FTMO) | $N \ge 1,000$ ensemble trades |
+| **Profit Factor** | `1.30` (Axi) · `1.52` (FTMO) | $\text{PF} \ge 1.25$ |
+| **Annualized Daily Sharpe** | `1.48` – `1.89` | $\text{SR} \ge 1.20$ |
+| **Deflated Sharpe Ratio (DSR)** | `0.994` (Axi) · `0.9996` (FTMO) | $\text{DSR} > 0.50$ |
+| **Harvey–Liu–Zhu $t$-Statistic** | `4.44` (Axi) · `5.13` (FTMO) | $t \ge 3.00$ |
+| **Maximum Drawdown** | `3.66%` – `4.80%` | Cap $\le 15.0\%$ |
+| **Mean Pairwise Correlation** | `r = -0.0012` (near-orthogonal) | Target $r < 0.20$ |
 
 [Open Interactive Portfolio Dashboard](portfolio/tearsheet.md){ .md-button .md-button--primary }
 
