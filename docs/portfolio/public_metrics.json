@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-08T20:04:14.074982+00:00",
+  "generated_at_utc": "2026-12-08T21:32:15.438715+00:00",
   "accounting_mode": "LINEAR_NO_COMPOUNDING",
   "ip_sanitized": true,
   "governance_conformance": {
@@ -42,7 +42,8 @@
       "quarantined": 1,
       "unknown": 0
     },
-    "governance_holds_total": 5
+    "governance_holds_total": 5,
+    "forensic_autopsies_total": 1300
   },
   "registry_provenance": {
     "source": "core/governance/portfolio_registry.json",
@@ -50,7 +51,7 @@
     "projection_schema_version": "1.1.0",
     "registry_schema_version": "1.0.0",
     "registry_updated_at_utc": "2026-12-08T18:18:56.746216+00:00",
-    "projected_at_utc": "2026-12-08T20:04:14.060864+00:00"
+    "projected_at_utc": "2026-12-08T21:32:15.426801+00:00"
   },
   "active_engines_count": 7,
   "mean_pairwise_correlation": -0.0012,

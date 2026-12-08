@@ -387,6 +387,85 @@ html, body {
   gap: 1.5rem;
 }
 
+/* Rejection funnel: plain CSS bars, so no chart axis can misread the values */
+.qrj-funnel {
+  display: grid;
+  gap: 0.7rem;
+  margin: 1.15rem 0 0.9rem;
+}
+
+.qrj-funnel-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 27%) 1fr 4.25rem;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.qrj-funnel-label {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--color-mass-neutral);
+}
+
+.qrj-funnel-track {
+  display: block;
+  height: 26px;
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+}
+
+.qrj-funnel-fill {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+}
+
+.qrj-funnel-fill.is-audited { background: #3F4A5A; }
+.qrj-funnel-fill.is-rejected { background: #6B7280; }
+.qrj-funnel-fill.is-held { background: #F59E0B; }
+.qrj-funnel-fill.is-active { background: var(--color-accent-signal); }
+
+.qrj-funnel-value {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--color-text-100);
+}
+
+.qrj-funnel-foot {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--color-accent-muted);
+  margin: 0 0 1rem;
+}
+
+.qrj-funnel-archive {
+  margin-bottom: 0.4rem;
+}
+
+.qrj-howto ol {
+  margin: 0;
+  padding-left: 1.15rem;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--color-mass-neutral);
+}
+
+.qrj-howto li { margin-bottom: 0.55rem; }
+.qrj-howto b { color: var(--color-text-100); }
+
+@media (max-width: 700px) {
+  .qrj-funnel-row {
+    grid-template-columns: 1fr 3.5rem;
+    row-gap: 0.35rem;
+  }
+  .qrj-funnel-track { grid-column: 1 / -1; order: 3; }
+}
+
 .qrj-table-wrap { overflow-x: auto; }
 
 .qrj-table {

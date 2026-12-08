@@ -23,7 +23,8 @@
       harveyT: "Harvey t-Stat",
       tabOverview: "Portfolio & Curves",
       tabEngines: "Sweet Spot & Engines",
-      tabOrtho: "Orthogonality & Funnel",
+      tabFunnel: "Rejection Funnel",
+      tabOrtho: "Orthogonality",
       ftmoRisk: "FTMO RISK SCALING:",
       axiCap: "AXI CAPITAL ($1k → $100k):",
       expand: "Expand [ ]",
@@ -44,7 +45,19 @@
       dealsTxt: "real-tick deals",
       tailExp: "<b>Plain-English Guide:</b> Instead of relying on a single lucky historical sequence, <b>Stationary Block Bootstrap</b> re-orders contiguous blocks of real trades 1,000 times (preserving winning/losing streaks) while <b>Monte Carlo 10k</b> shuffles trade order 10,000 times. <b>SBB P5 Profit</b> is the minimum return achieved in 95% of simulated futures; <b>P95 Max DD</b> is the drawdown exceeded in only the worst 5% of scenarios.",
       annualExp: "<b>Why recent years generate higher returns without compounding — Audited Linear Annual Run-Rate (Full-Breadth Portfolio 2023–2026, no compounding):</b> <b>+18.16%/yr</b> (Prop Capital) | <b>+21.29%/yr</b> (Prop Firm) vs. +11.56% / +11.73%/yr across the full 8.8-year sample (which includes 2018–2020 prior to full engine breadth). All metrics use strict linear accounting with zero profit reinvestment.",
-      funnelExp: "Only strategies passing every econometric hurdle (real ticks, t >= 3.0, DSR > 0.50, Ex-Top1, and zero beta drift) survive into the portfolio; nearly 90% of tested hypotheses are discarded and documented via forensic autopsies.",
+      funnelNote: "audited hypotheses, one verdict each",
+      funnelExp: "<b>What this page counts:</b> one row per hypothesis that reached a formal verdict in the portfolio registry. A line enters as a research idea and leaves only when the econometric gates reject it, or when the portfolio accepts it. The bars below are verdicts, not files.",
+      funnelStageAudited: "Audited hypotheses",
+      funnelStageRejected: "Rejected by the gates",
+      funnelStageHeld: "Held for review",
+      funnelStageActive: "Certified and live",
+      funnelFoot: "{r} rejected + {h} held + {a} certified = {t} audited. No hypothesis leaves the funnel without a written reason.",
+      funnelArchive: "<b>Forensic archive:</b> {n} autopsy notes. The archive is larger than the funnel on purpose. Every abandoned variant leaves a note, including the variants that never became a registry row. The desk graveyard counts notes; this funnel counts verdicts.",
+      funnelReasonsTitle: "Why the {r} rejections happened",
+      funnelReasonsNote: "Binding constraint per rejected hypothesis",
+      funnelReasonsAxis: "Rejected hypotheses",
+      funnelHowTitle: "How a line moves through the funnel",
+      funnelHow: "<ol><li><b>Real ticks.</b> Every test runs on Model=4 broker ticks, never on modelled prices.</li><li><b>Statistical gates.</b> t-stat &ge; 3.0 (Harvey, Liu &amp; Zhu), DSR &gt; 0.50, PBO &lt; 0.15.</li><li><b>Fragility.</b> The edge must survive with the best trade removed (Ex-Top1), and it must not drift with market beta.</li><li><b>Cost.</b> Swap, spread and slippage are charged before a verdict.</li><li><b>Verdict.</b> A pass enters the registry as ACTIVE. A fail enters as PURGED, with the constraint that stopped it. A doubt enters as SUSPENDED or QUARANTINED, and it stops trading.</li></ol>",
       mcExp: "Each grey/red trace is the <b>underwater drawdown</b> of a Monte Carlo permutation locked to a <b>fixed 2.00x Y-axis</b>. Dragging the slider shows how the <b>P95 adverse drawdown band</b> and red breach paths cross FTMO's fixed <code>-10%</code> Max Loss limit.",
       axiExp: "Smaller accounts cannot trade contracts whose minimum lot size would force more than 1.25&times; the engine's target risk budget. Scaling capital unlocks additional uncorrelated engines organically.",
       ssExp: "Finds the highest risk multiplier that maximizes expected CAGR while keeping the 95th-percentile Monte Carlo drawdown (and prop-firm daily/total breach probability below 1% for FTMO) strictly within mandate limits.",
@@ -60,7 +73,8 @@
       harveyT: "t-Stat Harvey",
       tabOverview: "Portfolio y Curvas",
       tabEngines: "Sweet Spot y Motores",
-      tabOrtho: "Ortogonalidad y Embudo",
+      tabFunnel: "Embudo de Rechazo",
+      tabOrtho: "Ortogonalidad",
       ftmoRisk: "ESCALADO RIESGO FTMO:",
       axiCap: "CAPITAL AXI ($1k → $100k):",
       expand: "Ampliar [ ]",
@@ -81,7 +95,19 @@
       dealsTxt: "operaciones ticks reales",
       tailExp: "<b>Guía clara:</b> En lugar de confiar en una única secuencia histórica afortunada, <b>Stationary Block Bootstrap</b> reordena bloques contiguos de operaciones reales 1.000 veces (preservando rachas ganadoras y perdedoras) y <b>Monte Carlo 10k</b> permuta el orden 10.000 veces. <b>SBB P5 Profit</b> es el beneficio mínimo en el 95% de escenarios; <b>P95 Max DD</b> es la caída máxima superada solo en el peor 5%.",
       annualExp: "<b>Por qué los últimos años ganan más sin interés compuesto — Proyección Anual Lineal Auditada (Cartera Completa 2023–2026, sin interés compuesto):</b> <b>+18.16%/año</b> (Prop Capital) | <b>+21.29%/año</b> (Prop Firm) vs. +11.56% / +11.73%/año en la muestra completa de 8.8 años (que incluye 2018–2020 con menor amplitud de motores). Todas las métricas usan contabilidad lineal estricta sin reinversión de beneficios.",
-      funnelExp: "Solo sobreviven las estrategias que superan todos los filtros econométricos (ticks reales, t >= 3.0, DSR > 0.50, Ex-Top1 y cero deriva beta); cerca del 90% de las hipótesis se descartan y documentan mediante autopsias forenses.",
+      funnelNote: "hipótesis auditadas, un veredicto cada una",
+      funnelExp: "<b>Qué cuenta esta página:</b> una fila por cada hipótesis que recibió un veredicto formal en el registro del portfolio. Una línea entra como idea de investigación y sale solo cuando los filtros econométricos la rechazan, o cuando el portfolio la acepta. Las barras son veredictos, no ficheros.",
+      funnelStageAudited: "Hipótesis auditadas",
+      funnelStageRejected: "Rechazadas por los filtros",
+      funnelStageHeld: "Retenidas en revisión",
+      funnelStageActive: "Certificadas y operativas",
+      funnelFoot: "{r} rechazadas + {h} retenidas + {a} certificadas = {t} auditadas. Ninguna hipótesis sale del embudo sin un motivo escrito.",
+      funnelArchive: "<b>Archivo forense:</b> {n} notas de autopsia. El archivo es mayor que el embudo a propósito. Cada variante abandonada deja una nota, incluidas las que nunca llegaron a ser una fila del registro. El cementerio del desk cuenta notas; este embudo cuenta veredictos.",
+      funnelReasonsTitle: "Por qué se rechazaron las {r}",
+      funnelReasonsNote: "Restricción determinante de cada rechazo",
+      funnelReasonsAxis: "Hipótesis rechazadas",
+      funnelHowTitle: "Cómo avanza una línea por el embudo",
+      funnelHow: "<ol><li><b>Ticks reales.</b> Toda prueba corre sobre ticks del bróker (Model=4), nunca sobre precios modelados.</li><li><b>Filtros estadísticos.</b> t-stat &ge; 3.0 (Harvey, Liu y Zhu), DSR &gt; 0.50, PBO &lt; 0.15.</li><li><b>Fragilidad.</b> La ventaja debe sobrevivir sin el mejor trade (Ex-Top1) y no debe arrastrar la beta del mercado.</li><li><b>Coste.</b> Swap, spread y slippage se cobran antes del veredicto.</li><li><b>Veredicto.</b> Si pasa, entra en el registro como ACTIVE. Si falla, entra como PURGED, con la restricción que la detuvo. Si hay duda, entra como SUSPENDED o QUARANTINED y deja de operar.</li></ol>",
       mcExp: "Cada línea gris o roja muestra el <b>drawdown underwater</b> de una permutación Monte Carlo bloqueada a un <b>eje vertical fijo 2.00x</b>. Al mover el deslizador ves cómo la <b>banda adversa P95</b> y las rutas rojas cruzan el límite fijo del <code>-10%</code> de FTMO.",
       axiExp: "Las cuentas pequeñas no pueden operar contratos cuyo lote mínimo fuerce más de 1.25&times; el presupuesto de riesgo del motor. Aumentar el capital desbloquea progresivamente más motores descorrelacionados.",
       ssExp: "Calcula el multiplicador de riesgo máximo que optimiza el CAGR esperado manteniendo el drawdown del percentil 95 de Monte Carlo (y la probabilidad de incumplimiento en FTMO por debajo del 1%) dentro de los límites institucionales.",
@@ -89,8 +115,26 @@
     },
   };
 
-  function t(key) {
-    return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+  function t(key, vars) {
+    let s = (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+    if (vars) {
+      Object.keys(vars).forEach((k) => {
+        s = s.split(`{${k}}`).join(String(vars[k]));
+      });
+    }
+    return s;
+  }
+
+  const REASON_LABELS_ES = {
+    "Insufficient t-Stat / Expectancy": "t-Stat / expectancia insuficiente",
+    "Outlier Fragility (Ex-Top1)": "Fragilidad por outlier (Ex-Top1)",
+    "Beta Drift / Non-Stationarity": "Deriva beta / no estacionariedad",
+    "Swap Drag / Microstructure": "Swap / microestructura",
+    "Low Sample / Overfitting": "Muestra escasa / sobreajuste",
+  };
+
+  function reasonLabel(key) {
+    return (state.lang === "es" && REASON_LABELS_ES[key]) || key;
   }
 
   function fmtNum(v, dec = 2) {
@@ -547,31 +591,45 @@
         }, cfg);
       }
 
+    }
+
+    if (state.tab === "funnel") {
       const rs = d.registry_stats || {};
       const rb = rs.rejection_breakdown || {};
-      const holds = rs.governance_holds || {};
-      const holdsTotal = rs.governance_holds_total ??
-        ((holds.suspended || 0) + (holds.quarantined || 0) + (holds.unknown || 0));
-      const funnelEl = document.getElementById("qrj-plot-funnel");
-      if (funnelEl && Object.keys(rb).length > 0) {
-        const cats = ["Certified Active Engines", ...Object.keys(rb), "Suspended / Quarantined"];
-        const vals = [rs.active_engines || 0, ...Object.values(rb), holdsTotal];
-        const cols = ["#00E676", ...Object.keys(rb).map(() => "#6B7280"), "#F59E0B"];
-        Plotly.newPlot(funnelEl, [{
-          y: cats,
-          x: vals,
+      const elF = document.getElementById("qrj-plot-funnel-reasons");
+      const totalRejected = Object.values(rb).reduce((s, v) => s + (Number(v) || 0), 0);
+      const rows = Object.entries(rb)
+        .map(([k, v]) => ({ label: reasonLabel(k), value: Number(v) || 0 }))
+        .filter(r => r.value > 0)
+        .sort((a, b) => b.value - a.value);
+      if (elF && rows.length > 0) {
+        const maxV = Math.max(...rows.map(r => r.value));
+        const share = (v) => Math.round((v / Math.max(totalRejected, 1)) * 100);
+        Plotly.newPlot(elF, [{
+          y: rows.map(r => r.label).reverse(),
+          x: rows.map(r => r.value).reverse(),
           type: "bar",
           orientation: "h",
-          marker: { color: cols },
-          text: vals.map(v => `${v} tracks`),
+          marker: { color: "#6B7280" },
+          text: rows.map(r => `${r.value} \u00b7 ${share(r.value)}%`).reverse(),
           textposition: "outside",
           cliponaxis: false,
-          textfont: { color: "#E5E7EB", size: 11 },
+          textfont: { color: "#E5E7EB", size: 10 },
+          hovertemplate: "%{y}: %{x}<extra></extra>",
         }], {
           ...baseLayout,
-          margin: { t: 64, r: 78, b: 40, l: 260 },
-          title: { text: `RESEARCH REJECTION FUNNEL<br>${rs.total_audited || 0} AUDITED -> ${rs.purged_engines || 0} PURGED + ${holdsTotal} HELD -> ${rs.active_engines || 0} CERTIFIED`, font: { size: 11, color: "#FFFFFF" }, x: 0.01 },
-          xaxis: { ...baseLayout.xaxis, title: "Research Tracks" },
+          margin: { t: 26, r: 92, b: 48, l: 8 },
+          hovermode: "closest",
+          bargap: 0.32,
+          xaxis: {
+            ...baseLayout.xaxis,
+            type: "linear",
+            rangemode: "tozero",
+            range: [0, maxV * 1.32],
+            title: { text: t("funnelReasonsAxis"), font: { size: 10, color: "#6B7280" } },
+            tickfont: { size: 10 },
+          },
+          yaxis: { ...baseLayout.yaxis, automargin: true, tickfont: { size: 10, color: "#E5E7EB" } },
         }, cfg);
       }
     }
@@ -749,6 +807,13 @@
     const updated = (d.generated_at_utc || "").slice(0, 16).replace("T", " ");
     const rs = d.registry_stats || {};
     const regHash = (d.registry_provenance || {}).source_hash || gov.registry_source_hash || "—";
+    const funnelAudited = Number(rs.total_audited ?? 0);
+    const funnelPurged = Number(rs.rejection_breakdown_total ?? rs.purged_engines ?? 0);
+    const funnelHolds = Number(rs.governance_holds_total ?? 0);
+    const funnelActive = Number(rs.active_engines ?? 0);
+    const funnelAutopsies = Number(rs.forensic_autopsies_total ?? 0);
+    const funnelWidth = (n) => (funnelAudited > 0 ? Math.max((Number(n) / funnelAudited) * 100, Number(n) > 0 ? 3 : 0) : 0).toFixed(1);
+    const funnelVars = { r: funnelPurged, h: funnelHolds, a: funnelActive, t: funnelAudited };
 
     root.innerHTML = `
       <div class="qrj-shell">
@@ -808,6 +873,7 @@
         <div class="qrj-tabs">
           <button class="qrj-tab ${state.tab === "overview" ? "active" : ""}" data-tab="overview">${t("tabOverview")}</button>
           <button class="qrj-tab ${state.tab === "engines" ? "active" : ""}" data-tab="engines">${t("tabEngines")}</button>
+          <button class="qrj-tab ${state.tab === "funnel" ? "active" : ""}" data-tab="funnel">${t("tabFunnel")}</button>
           <button class="qrj-tab ${state.tab === "orthogonality" ? "active" : ""}" data-tab="orthogonality">${t("tabOrtho")}</button>
         </div>
 
@@ -1079,13 +1145,54 @@
               <div id="qrj-plot-rc" class="qrj-plot qrj-plot-tall"></div>
             </div>
           </div>
+        </div>
+
+        <div class="${state.tab === "funnel" ? "" : "qrj-hidden"}">
           <div class="qrj-card">
             <div class="qrj-card-head">
-              <span class="qrj-card-title">${t("funnelTitle")} (${rs.total_audited ?? "--"} Audited Tracks)</span>
-              <span class="qrj-card-note">Zero-IP governance mortality breakdown</span>
+              <span class="qrj-card-title">${t("funnelTitle")}</span>
+              <span class="qrj-card-note">${funnelAudited} ${t("funnelNote")}</span>
             </div>
             <div class="qrj-explainer">${t("funnelExp")}</div>
-            <div id="qrj-plot-funnel" class="qrj-plot"></div>
+            <div class="qrj-funnel">
+              <div class="qrj-funnel-row">
+                <span class="qrj-funnel-label">${t("funnelStageAudited")}</span>
+                <span class="qrj-funnel-track"><span class="qrj-funnel-fill is-audited" style="width:100%"></span></span>
+                <span class="qrj-funnel-value">${funnelAudited}</span>
+              </div>
+              <div class="qrj-funnel-row">
+                <span class="qrj-funnel-label">${t("funnelStageRejected")}</span>
+                <span class="qrj-funnel-track"><span class="qrj-funnel-fill is-rejected" style="width:${funnelWidth(funnelPurged)}%"></span></span>
+                <span class="qrj-funnel-value">${funnelPurged}</span>
+              </div>
+              <div class="qrj-funnel-row">
+                <span class="qrj-funnel-label">${t("funnelStageHeld")}</span>
+                <span class="qrj-funnel-track"><span class="qrj-funnel-fill is-held" style="width:${funnelWidth(funnelHolds)}%"></span></span>
+                <span class="qrj-funnel-value">${funnelHolds}</span>
+              </div>
+              <div class="qrj-funnel-row">
+                <span class="qrj-funnel-label">${t("funnelStageActive")}</span>
+                <span class="qrj-funnel-track"><span class="qrj-funnel-fill is-active" style="width:${funnelWidth(funnelActive)}%"></span></span>
+                <span class="qrj-funnel-value qrj-pos">${funnelActive}</span>
+              </div>
+            </div>
+            <p class="qrj-funnel-foot">${t("funnelFoot", funnelVars)}</p>
+            <div class="qrj-explainer qrj-funnel-archive">${t("funnelArchive", { n: fmtNum(funnelAutopsies, 0) })}</div>
+          </div>
+          <div class="qrj-grid-2">
+            <div class="qrj-card">
+              <div class="qrj-card-head">
+                <span class="qrj-card-title">${t("funnelReasonsTitle", funnelVars)}</span>
+                <span class="qrj-card-note">${t("funnelReasonsNote")}</span>
+              </div>
+              <div id="qrj-plot-funnel-reasons" class="qrj-plot"></div>
+            </div>
+            <div class="qrj-card">
+              <div class="qrj-card-head">
+                <span class="qrj-card-title">${t("funnelHowTitle")}</span>
+              </div>
+              <div class="qrj-howto">${t("funnelHow")}</div>
+            </div>
           </div>
         </div>
       </div>
