@@ -564,7 +564,9 @@
           orientation: "h",
           marker: { color: cols },
           text: vals.map(v => `${v} tracks`),
-          textposition: "auto",
+          textposition: "outside",
+          cliponaxis: false,
+          textfont: { color: "#E5E7EB", size: 11 },
         }], {
           ...baseLayout,
           margin: { t: 64, r: 24, b: 40, l: 260 },
