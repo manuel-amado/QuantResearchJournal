@@ -47,9 +47,9 @@
       const p = h1.nextElementSibling;
       if (p && p.tagName === "P") {
         if (lang === "es" && p.textContent.includes("Interactive institutional telemetry")) {
-          p.innerHTML = 'Telemetría institucional interactiva de los <strong>10 motores activos certificados</strong> (retenidos tras auditar 86 hipótesis y purgar 76 candidatos no conformes) bajo ejecución de ticks reales MetaTrader 5 (<code>Model=4</code>). Identificadores, reglas de entrada/salida, tickers y parámetros están estrictamente redactados bajo <strong>Gobernanza Zero-IP</strong>.';
+          p.innerHTML = 'Telemetría institucional interactiva de los <strong>7 motores activos certificados</strong> (retenidos tras auditar 86 hipótesis y purgar 74 candidatos no conformes) bajo ejecución de ticks reales MetaTrader 5 (<code>Model=4</code>). Identificadores, reglas de entrada/salida, tickers y parámetros están estrictamente redactados bajo <strong>Gobernanza Zero-IP</strong>.';
         } else if (lang === "en" && p.textContent.includes("Telemetría institucional interactiva")) {
-          p.innerHTML = 'Interactive institutional telemetry across all <strong>10 certified active engines</strong> (retained after auditing 86 research hypotheses and purging 76 non-compliant candidates) under MetaTrader 5 real-tick (<code>Model=4</code>) execution. Engine identifiers, entry/exit mechanics, tickers, and execution parameters are strictly redacted under <strong>Zero-IP Governance</strong>.';
+          p.innerHTML = 'Interactive institutional telemetry across all <strong>7 certified active engines</strong> (retained after auditing 86 research hypotheses and purging 74 non-compliant candidates) under MetaTrader 5 real-tick (<code>Model=4</code>) execution. Engine identifiers, entry/exit mechanics, tickers, and execution parameters are strictly redacted under <strong>Zero-IP Governance</strong>.';
         }
       }
     }
