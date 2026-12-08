@@ -567,8 +567,8 @@
           textposition: "auto",
         }], {
           ...baseLayout,
-          margin: { t: 44, r: 24, b: 40, l: 215 },
-          title: { text: `RESEARCH REJECTION FUNNEL (${rs.total_audited || 0} AUDITED -> ${rs.purged_engines || 0} PURGED + ${holdsTotal} HELD -> ${rs.active_engines || 0} CERTIFIED)`, font: { size: 12, color: "#FFFFFF" }, x: 0.01 },
+          margin: { t: 64, r: 24, b: 40, l: 260 },
+          title: { text: `RESEARCH REJECTION FUNNEL<br>${rs.total_audited || 0} AUDITED -> ${rs.purged_engines || 0} PURGED + ${holdsTotal} HELD -> ${rs.active_engines || 0} CERTIFIED`, font: { size: 11, color: "#FFFFFF" }, x: 0.01 },
           xaxis: { ...baseLayout.xaxis, title: "Research Tracks" },
         }, cfg);
       }
