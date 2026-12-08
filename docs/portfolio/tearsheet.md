@@ -7,4 +7,4 @@ Interactive institutional telemetry across all **7 certified active engines** (r
 </div>
 
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
-<script src="../../assets/js/portfolio_cockpit.js?v=7"></script>
+<script src="../../assets/js/portfolio_cockpit.js?v=8"></script>
