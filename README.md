@@ -17,11 +17,11 @@ The multi-asset ensemble operates across uncorrelated asset classes (Equities, C
 | :--- | :--- | :--- |
 | **Certified Active Engines** | `10 Active` (8 Axi · 8 FTMO) | Strict Zero-IP SSOT registry |
 | **Combined Historical Trades** | `3,048` (Axi) / `2,084` (FTMO) | $N \ge 1,000$ deals required for sample validity |
-| **Aggregate Profit Factor** | `1.42 - 1.58` | Minimum threshold: $PF \ge 1.25$ |
+| **Aggregate Profit Factor** | `1.43 - 1.58` | Minimum threshold: $PF \ge 1.25$ |
 | **Deflated Sharpe Ratio (DSR)** | `1.00` (ex-ante) | Statistically significant at $\alpha = 0.05$ ($DSR > 0.50$) |
 | **Annualized Sharpe Ratio** | `2.07 - 2.23` | Institutional benchmark: $SR \ge 1.20$ |
-| **Harvey t-statistic** | `t = 6.50 - 7.42` | Harvey, Liu & Zhu (2016) threshold $t \ge 3.00$ |
-| **Maximum System Drawdown** | `4.96% - 7.89%` | Circuit Breaker: Emergency halt at $15.0\%$ |
+| **Harvey t-statistic** | `t = 6.61 - 7.42` | Harvey, Liu & Zhu (2016) threshold $t \ge 3.00$ |
+| **Maximum System Drawdown** | `3.72% - 4.96%` | Circuit Breaker: Emergency halt at $15.0\%$ |
 | **Average Cross-Correlation** | `r = 0.0078` | Orthogonal diversification target: $r < 0.20$ |
 
 ---

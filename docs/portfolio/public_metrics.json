@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-07T20:06:07.516930+00:00",
+  "generated_at_utc": "2026-12-08T08:14:19.714740+00:00",
   "accounting_mode": "LINEAR_NO_COMPOUNDING",
   "ip_sanitized": true,
   "governance_conformance": {
@@ -8,7 +8,7 @@
     "real_tick_coverage_pct": 100.0,
     "dsr_hurdle": "DSR > 0.50",
     "slippage_retention_hurdle_pct": 75.0,
-    "audit_hash": "8eb3e5d26318"
+    "audit_hash": "da44275c5806"
   },
   "registry_stats": {
     "total_audited": 86,
