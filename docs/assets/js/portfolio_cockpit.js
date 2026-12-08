@@ -549,11 +549,14 @@
 
       const rs = d.registry_stats || {};
       const rb = rs.rejection_breakdown || {};
+      const holds = rs.governance_holds || {};
+      const holdsTotal = rs.governance_holds_total ??
+        ((holds.suspended || 0) + (holds.quarantined || 0) + (holds.unknown || 0));
       const funnelEl = document.getElementById("qrj-plot-funnel");
       if (funnelEl && Object.keys(rb).length > 0) {
-        const cats = ["Certified Active Engines", ...Object.keys(rb)];
-        const vals = [rs.active_engines || 0, ...Object.values(rb)];
-        const cols = ["#00E676", ...Object.keys(rb).map(() => "#6B7280")];
+        const cats = ["Certified Active Engines", ...Object.keys(rb), "Suspended / Quarantined"];
+        const vals = [rs.active_engines || 0, ...Object.values(rb), holdsTotal];
+        const cols = ["#00E676", ...Object.keys(rb).map(() => "#6B7280"), "#F59E0B"];
         Plotly.newPlot(funnelEl, [{
           y: cats,
           x: vals,
@@ -565,7 +568,7 @@
         }], {
           ...baseLayout,
           margin: { t: 44, r: 24, b: 40, l: 215 },
-          title: { text: `RESEARCH REJECTION FUNNEL (${rs.total_audited || 0} AUDITED -> ${rs.purged_engines || 0} PURGED -> ${rs.active_engines || 0} CERTIFIED)`, font: { size: 12, color: "#FFFFFF" }, x: 0.01 },
+          title: { text: `RESEARCH REJECTION FUNNEL (${rs.total_audited || 0} AUDITED -> ${rs.purged_engines || 0} PURGED + ${holdsTotal} HELD -> ${rs.active_engines || 0} CERTIFIED)`, font: { size: 12, color: "#FFFFFF" }, x: 0.01 },
           xaxis: { ...baseLayout.xaxis, title: "Research Tracks" },
         }, cfg);
       }

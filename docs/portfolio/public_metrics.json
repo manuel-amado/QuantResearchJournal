@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-08T19:48:01.339791+00:00",
+  "generated_at_utc": "2026-12-08T20:04:14.074982+00:00",
   "accounting_mode": "LINEAR_NO_COMPOUNDING",
   "ip_sanitized": true,
   "governance_conformance": {
@@ -30,12 +30,19 @@
     "classification_warnings": [],
     "engines_with_tearsheet": 7,
     "rejection_breakdown": {
-      "Insufficient t-Stat / Expectancy": 71,
+      "Insufficient t-Stat / Expectancy": 67,
       "Outlier Fragility (Ex-Top1)": 0,
       "Beta Drift / Non-Stationarity": 0,
-      "Swap Drag / Microstructure": 8,
+      "Swap Drag / Microstructure": 7,
       "Low Sample / Overfitting": 0
-    }
+    },
+    "rejection_breakdown_total": 74,
+    "governance_holds": {
+      "suspended": 4,
+      "quarantined": 1,
+      "unknown": 0
+    },
+    "governance_holds_total": 5
   },
   "registry_provenance": {
     "source": "core/governance/portfolio_registry.json",
@@ -43,7 +50,7 @@
     "projection_schema_version": "1.1.0",
     "registry_schema_version": "1.0.0",
     "registry_updated_at_utc": "2026-12-08T18:18:56.746216+00:00",
-    "projected_at_utc": "2026-12-08T19:48:01.333449+00:00"
+    "projected_at_utc": "2026-12-08T20:04:14.060864+00:00"
   },
   "active_engines_count": 7,
   "mean_pairwise_correlation": -0.0012,
