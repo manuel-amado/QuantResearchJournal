@@ -33,7 +33,7 @@
       scenTitle: "Multi-Profile Scenario Comparison",
       tailTitle: "Tail Risk & Dispersion Bands",
       annualTitle: "Annual Breakdown",
-      mcTitle: "FTMO Monte Carlo Equity Fan (65 Simulated Paths & P5–P95 Band)",
+      mcTitle: "FTMO Monte Carlo Underwater Drawdown Fan (65 Simulated Paths & P95 Band)",
       ssTitle: "Sweet Spot Sizing Optimizer (Monte Carlo 5,000 Permutations)",
       eq1rTitle: "Anonymized Engine Benchmark (Equal-Risk 1R Normalized)",
       thesisTitle: "Economic Rationale & Structural Premise (Zero-IP)",
@@ -45,7 +45,7 @@
       tailExp: "<b>Plain-English Guide:</b> Instead of relying on a single lucky historical sequence, <b>Stationary Block Bootstrap</b> re-orders contiguous blocks of real trades 1,000 times (preserving winning/losing streaks) while <b>Monte Carlo 10k</b> shuffles trade order 10,000 times. <b>SBB P5 Profit</b> is the minimum return achieved in 95% of simulated futures; <b>P95 Max DD</b> is the drawdown exceeded in only the worst 5% of scenarios.",
       annualExp: "<b>Why recent years generate higher returns without compounding — Audited Linear Annual Run-Rate (Full-Breadth Portfolio 2023–2026, no compounding):</b> <b>+18.16%/yr</b> (Prop Capital) | <b>+21.29%/yr</b> (Prop Firm) vs. +11.56% / +11.73%/yr across the full 8.8-year sample (which includes 2018–2020 prior to full engine breadth). All metrics use strict linear accounting with zero profit reinvestment.",
       funnelExp: "Only strategies passing every econometric hurdle (real ticks, t >= 3.0, DSR > 0.50, Ex-Top1, and zero beta drift) survive into the portfolio; nearly 90% of tested hypotheses are discarded and documented via forensic autopsies.",
-      mcExp: "Each grey/red trace is a simulated Monte Carlo permutation of real historical trades locked to a <b>fixed 2.00x Y-axis</b> so dragging the slider directly visualizes vertical return amplification and breach expansion across the <code>-10%</code> red limit.",
+      mcExp: "Each grey/red trace is the <b>underwater drawdown</b> of a Monte Carlo permutation locked to a <b>fixed 2.00x Y-axis</b>. Dragging the slider shows how the <b>P95 adverse drawdown band</b> and red breach paths cross FTMO's fixed <code>-10%</code> Max Loss limit.",
       axiExp: "Smaller accounts cannot trade contracts whose minimum lot size would force more than 1.25&times; the engine's target risk budget. Scaling capital unlocks additional uncorrelated engines organically.",
       ssExp: "Finds the highest risk multiplier that maximizes expected CAGR while keeping the 95th-percentile Monte Carlo drawdown (and prop-firm daily/total breach probability below 1% for FTMO) strictly within mandate limits.",
       eq1rExp: "Normalizes every certified engine to a uniform <b>1R unit of risk per trade</b> so standalone structural quality (<code>PF</code>, <code>PF ex-Top1</code>, <code>Calmar(R)</code>, <code>t-Stat</code>) can be compared fairly across asset classes regardless of account allocation weights.",
@@ -70,7 +70,7 @@
       scenTitle: "Comparativa Multi-Perfil",
       tailTitle: "Riesgo de Cola y Bandas de Dispersión",
       annualTitle: "Desglose Anual",
-      mcTitle: "Abanico Monte Carlo FTMO (65 Rutas y Banda P5–P95)",
+      mcTitle: "Abanico Underwater Drawdown Monte Carlo FTMO (65 Rutas y Banda P95)",
       ssTitle: "Optimizador Sweet Spot (Monte Carlo 5.000 Permutaciones)",
       eq1rTitle: "Benchmark Anonimizado de Motores (Riesgo Igualado 1R)",
       thesisTitle: "Premisa Económica y Estructural (Zero-IP)",
@@ -82,7 +82,7 @@
       tailExp: "<b>Guía clara:</b> En lugar de confiar en una única secuencia histórica afortunada, <b>Stationary Block Bootstrap</b> reordena bloques contiguos de operaciones reales 1.000 veces (preservando rachas ganadoras y perdedoras) y <b>Monte Carlo 10k</b> permuta el orden 10.000 veces. <b>SBB P5 Profit</b> es el beneficio mínimo en el 95% de escenarios; <b>P95 Max DD</b> es la caída máxima superada solo en el peor 5%.",
       annualExp: "<b>Por qué los últimos años ganan más sin interés compuesto — Proyección Anual Lineal Auditada (Cartera Completa 2023–2026, sin interés compuesto):</b> <b>+18.16%/año</b> (Prop Capital) | <b>+21.29%/año</b> (Prop Firm) vs. +11.56% / +11.73%/año en la muestra completa de 8.8 años (que incluye 2018–2020 con menor amplitud de motores). Todas las métricas usan contabilidad lineal estricta sin reinversión de beneficios.",
       funnelExp: "Solo sobreviven las estrategias que superan todos los filtros econométricos (ticks reales, t >= 3.0, DSR > 0.50, Ex-Top1 y cero deriva beta); cerca del 90% de las hipótesis se descartan y documentan mediante autopsias forenses.",
-      mcExp: "Cada línea gris o roja es una permutación Monte Carlo de operaciones reales bloqueada a un <b>eje vertical fijo 2.00x</b> para que al mover el deslizador veas visualmente la amplificación de retorno y las rutas que cruzan el límite rojo de <code>-10%</code>.",
+      mcExp: "Cada línea gris o roja muestra el <b>drawdown underwater</b> de una permutación Monte Carlo bloqueada a un <b>eje vertical fijo 2.00x</b>. Al mover el deslizador ves cómo la <b>banda adversa P95</b> y las rutas rojas cruzan el límite fijo del <code>-10%</code> de FTMO.",
       axiExp: "Las cuentas pequeñas no pueden operar contratos cuyo lote mínimo fuerce más de 1.25&times; el presupuesto de riesgo del motor. Aumentar el capital desbloquea progresivamente más motores descorrelacionados.",
       ssExp: "Calcula el multiplicador de riesgo máximo que optimiza el CAGR esperado manteniendo el drawdown del percentil 95 de Monte Carlo (y la probabilidad de incumplimiento en FTMO por debajo del 1%) dentro de los límites institucionales.",
       eq1rExp: "Normaliza cada motor certificado a una unidad uniforme de <b>1R por operación</b> para comparar calidad estructural pura (<code>PF</code>, <code>PF ex-Top1</code>, <code>Calmar(R)</code>, <code>t-Stat</code>) con independencia del peso asignado en cartera.",
@@ -372,14 +372,35 @@
       const fan = d.ftmo_mc_fan || {};
       if ((fan.steps_pct || []).length === 0) return null;
       const xSteps = fan.steps_pct;
-      const scaleArr = (arr) => (arr || []).map(v => Number((Number(v) * ftmoMult).toFixed(2)));
+      const toUnderwater = (arr, mult) => {
+        let pk = 0;
+        return (arr || []).map(v => {
+          const val = Number(v) * mult;
+          if (val > pk) pk = val;
+          return Number((val - pk).toFixed(2));
+        });
+      };
+      const ddPaths = (fan.paths || []).map(pth => toUnderwater(pth, ftmoMult));
+      const ddReal = toUnderwater(fan.real_path, ftmoMult);
+      const ddP50 = [];
+      const ddP95 = [];
+      for (let tIdx = 0; tIdx < xSteps.length; tIdx++) {
+        const col = ddPaths.map(p => p[tIdx] ?? 0).sort((a, b) => a - b);
+        if (col.length) {
+          ddP95.push(col[Math.max(0, Math.floor(col.length * 0.05))]);
+          ddP50.push(col[Math.floor(col.length * 0.50)]);
+        } else {
+          ddP95.push(0);
+          ddP50.push(0);
+        }
+      }
       const fanTraces = [];
-      (fan.paths || []).forEach((pth, i) => {
+      ddPaths.forEach((ddPth, i) => {
         const ddEst = Number((fan.path_max_dd_1x || [])[i] || 0) * ftmoMult;
-        const breached = ddEst >= 10.0;
+        const breached = ddEst >= 10.0 || Math.min(...ddPth) <= -10.0;
         fanTraces.push({
           x: xSteps,
-          y: scaleArr(pth),
+          y: ddPth,
           type: "scatter",
           mode: "lines",
           line: { color: breached ? "rgba(239, 68, 68, 0.34)" : "rgba(156, 163, 175, 0.14)", width: 1 },
@@ -387,47 +408,44 @@
           showlegend: false,
         });
       });
-      const yP5 = scaleArr(fan.p5);
-      const yP50 = scaleArr(fan.p50);
-      const yP95 = scaleArr(fan.p95);
-      const yReal = scaleArr(fan.real_path);
       fanTraces.push({
-        x: xSteps, y: yP5, type: "scatter", mode: "lines",
-        name: "P5 (95% Confidence Floor)",
+        x: xSteps, y: ddP50, type: "scatter", mode: "lines",
+        name: "P50 (Median MC Drawdown)",
+        line: { color: "#FFFFFF", width: 1.6 },
+      });
+      fanTraces.push({
+        x: xSteps, y: ddP95, type: "scatter", mode: "lines",
+        name: "P95 Adverse Drawdown Band",
+        fill: "tonexty",
+        fillcolor: "rgba(245, 158, 11, 0.14)",
         line: { color: "#F59E0B", width: 2, dash: "dash" },
       });
       fanTraces.push({
-        x: xSteps, y: yP95, type: "scatter", mode: "lines",
-        name: "P95 Upside (P5–P95 Shaded Band)",
-        fill: "tonexty",
-        fillcolor: "rgba(0, 230, 118, 0.12)",
-        line: { color: "rgba(0, 230, 118, 0.45)", width: 1.2, dash: "dot" },
-      });
-      fanTraces.push({
-        x: xSteps, y: yP50, type: "scatter", mode: "lines",
-        name: "P50 (Median MC Path)",
-        line: { color: "#FFFFFF", width: 1.8 },
-      });
-      fanTraces.push({
-        x: xSteps, y: yReal, type: "scatter", mode: "lines",
-        name: `Real Historical (${ftmoMult.toFixed(2)}x)`,
+        x: xSteps, y: ddReal, type: "scatter", mode: "lines",
+        name: `Real Historical DD (${ftmoMult.toFixed(2)}x)`,
         line: { color: "#00E676", width: 2.5 },
       });
       fanTraces.push({
         x: [xSteps[0], xSteps[xSteps.length - 1]], y: [-10.0, -10.0],
         type: "scatter", mode: "lines",
         name: "FTMO Max Loss (-10%)",
-        line: { color: "#EF4444", width: 1.6, dash: "dash" },
+        line: { color: "#EF4444", width: 2.0, dash: "dash" },
       });
-      const bounds = computeFtmoMcBounds(fan);
+      let minDd2x = -12;
+      (fan.paths || []).forEach(pth => {
+        const d2 = toUnderwater(pth, 2.0);
+        const mn = Math.min(...d2);
+        if (mn < minDd2x) minDd2x = mn;
+      });
+      const yMinFixed = Math.min(-18, Math.floor(minDd2x - 2));
       return {
-        modalTitle: `FTMO Monte Carlo Equity Fan (${ftmoMult.toFixed(2)}x)`,
+        modalTitle: `FTMO Monte Carlo Underwater Drawdown (${ftmoMult.toFixed(2)}x)`,
         traces: fanTraces,
         layout: {
           ...baseLayout,
-          title: { text: `FTMO MONTE CARLO EQUITY FAN (${ftmoMult.toFixed(2)}x) — FIXED 2.0x SCALE (P5–P95 SHADED BAND)`, font: { size: 12, color: "#FFFFFF" }, x: 0.01 },
+          title: { text: `FTMO MONTE CARLO UNDERWATER DRAWDOWN (${ftmoMult.toFixed(2)}x) — FIXED 2.0x SCALE`, font: { size: 12, color: "#FFFFFF" }, x: 0.01 },
           xaxis: { ...baseLayout.xaxis, type: "linear", title: "Trade Sequence Progress (%)", ticksuffix: "%" },
-          yaxis: { ...baseLayout.yaxis, title: "Cumulative Return (%)", ticksuffix: "%", range: [bounds.yMin, bounds.yMax] },
+          yaxis: { ...baseLayout.yaxis, title: "Underwater Drawdown (%)", ticksuffix: "%", range: [yMinFixed, 0.8] },
         },
       };
     }
