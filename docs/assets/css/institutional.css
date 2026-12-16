@@ -722,3 +722,61 @@ html, body {
   white-space: normal;
   pointer-events: none;
 }
+
+/* Phase 1: econometric gate matrix, concurrency, cost wall, rejection anatomy */
+.qrj-gate-table td { vertical-align: middle; }
+.qrj-gate-pill {
+  display: inline-block;
+  min-width: 2.6rem;
+  padding: 0.12rem 0.35rem;
+  border: 1px solid var(--color-border);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.qrj-gate-pill.is-pass { color: #00E676; border-color: rgba(0, 230, 118, 0.5); background: rgba(0, 230, 118, 0.08); }
+.qrj-gate-pill.is-fail { color: #EF4444; border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.08); }
+.qrj-gate-pill.is-na { color: #9CA3AF; border-color: #262B34; background: #0D0F12; }
+.qrj-gate-val {
+  margin-top: 0.2rem;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--color-accent-muted);
+}
+.qrj-conc-kpi {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  padding: 0.55rem 0.75rem;
+  margin: 0.35rem 0 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--color-text-100);
+}
+.qrj-anatomy-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+}
+.qrj-anatomy-card {
+  border: 1px solid var(--color-border);
+  border-top: 2px solid #F59E0B;
+  background: var(--color-surface);
+  padding: 0.9rem 1rem;
+}
+.qrj-anatomy-card h4 {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  color: var(--color-text-100);
+}
+.qrj-anatomy-card p {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--color-mass-neutral);
+}
+@media (max-width: 700px) {
+  .qrj-gate-table th, .qrj-gate-table td { padding: 0.45rem 0.45rem; font-size: 0.72rem; }
+}

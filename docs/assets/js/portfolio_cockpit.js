@@ -62,6 +62,41 @@
       axiExp: "Smaller accounts cannot trade contracts whose minimum lot size would force more than 1.25&times; the engine's target risk budget. Scaling capital unlocks additional uncorrelated engines organically.",
       ssExp: "Finds the highest risk multiplier that maximizes expected CAGR while keeping the 95th-percentile Monte Carlo drawdown (and prop-firm daily/total breach probability below 1% for FTMO) strictly within mandate limits.",
       eq1rExp: "Normalizes every certified engine to a uniform <b>1R unit of risk per trade</b> so standalone structural quality (<code>PF</code>, <code>PF ex-Top1</code>, <code>Calmar(R)</code>, <code>t-Stat</code>) can be compared fairly across asset classes regardless of account allocation weights.",
+      gateTitle: "Econometric Gate Matrix &amp; RULE-007 Cost Survival",
+      gateNote: "Naive Sharpe vs. Deflated Sharpe · 5 CRO gates · measured values only",
+      gateExp: "<b>What each filter proves:</b> <b>Naive Sharpe</b> ignores how many trials were run; <b>DSR(M_real)</b> charges that search cost, with a cut at <code>0.50</code>. <b>t &ge; 3.00</b> rejects data-snooping luck (Harvey–Liu–Zhu). <b>PBO &lt; 0.15</b> checks that the in-sample winner stays above the out-of-sample median. <b>Beta Drift = PASS</b> checks the edge does not come from passive market beta. <b>RULE-007 2.0x &ge; 75%</b> checks the edge survives doubled slippage. <b>N/D</b> means the artifact was not measured; we do not estimate it.",
+      gateDsr: "DSR &gt; 0.50",
+      gateT: "t &ge; 3.00",
+      gatePbo: "PBO &lt; 0.15",
+      gateBeta: "Beta Drift = PASS",
+      gateRet: "RULE-007 2.0x &ge; 75%",
+      gateEngineCol: "Engine",
+      gateChartTitle: "NAIVE SHARPE vs. DEFLATED SHARPE (DSR, M_real)",
+      concTitle: "Live Open-R Concurrency vs. Hard Cap",
+      concNote: "Rebuilt from real trades and the pre-trade gate",
+      concExp: "<b>How to read this:</b> the green line is the open risk in R after the chronological pre-trade gate admits a trade; the red dashed line is the hard cap. A trade that would cross the cap is blocked before execution and counted below. The series uses the same deal tape and risk budget as the private portfolio tearsheet.",
+      concKpi: "{breach}% breach · {n} trades gated · peak {max}R / cap {cap}R",
+      concUnavailable: "Open-R timeline not available for this profile.",
+      costTitle: "Academic Cost Wall: Gross Edge vs. Net (bps)",
+      costNote: "Measured values only · missing legs are n/d",
+      costExp: "<b>Why the cost wall matters:</b> these academic anomalies show a real gross edge of roughly 3–14 bps, but a retail CFD round trip and overnight financing eat most of it. Future/ECN execution keeps the same gross edge with much lower friction. A field shown as <b>n/d</b> was not measured in the source catalogue, so it is not estimated here.",
+      costGross: "Gross Edge (bps)",
+      costSpread: "Spread / Commission (bps)",
+      costSwap: "Swap Drag (bps)",
+      costNetCfd: "Net CFD (bps)",
+      costNetFut: "Net Futures (bps)",
+      costChartTitle: "GROSS EDGE → CFD COSTS → NET EDGE (bps)",
+      costAnomalyCol: "Anomaly",
+      anatomyTitle: "Anatomy of a Rejection",
+      anatomyNote: "Four real, anonymized cases from the audit archive",
+      anatomySwapTitle: "Swap Drag Destructor",
+      anatomySwap: "A long-only commodity trend variant gave back 84.9% of its price alpha to overnight financing (22.76% of gross profit). A slippage stress turned +$1,673.76 net into −$756.24.",
+      anatomyBetaTitle: "Beta Drift Quarantine",
+      anatomyBeta: "A dip-buying variant showed PF 1.85 and t 2.59, but Treynor–Mazuy gamma was −0.680 (t −3.28) and slippage retention was 67.3%. The CRO quarantined it before live.",
+      anatomyRollTitle: "Microstructure Rollover Trap",
+      anatomyRoll: "Seven daily variants were purged as unpatched rollover clones. One had PF 1.99 and t 3.13, yet still failed because it lacked the [Market closed] guard and Model=4 revalidation.",
+      anatomyRegimeTitle: "Secular Regime Fragility",
+      anatomyRegime: "A long-only trend variant lost money in sample (2021–2023, PF 0.54), only worked during the 2024–2025 secular rise, and collapsed in 2026 (PF 0.44, −$9,948.58).",
     },
     es: {
       exportPdf: "Exportar Fact Sheet (PDF)",
@@ -112,6 +147,41 @@
       axiExp: "Las cuentas pequeñas no pueden operar contratos cuyo lote mínimo fuerce más de 1.25&times; el presupuesto de riesgo del motor. Aumentar el capital desbloquea progresivamente más motores descorrelacionados.",
       ssExp: "Calcula el multiplicador de riesgo máximo que optimiza el CAGR esperado manteniendo el drawdown del percentil 95 de Monte Carlo (y la probabilidad de incumplimiento en FTMO por debajo del 1%) dentro de los límites institucionales.",
       eq1rExp: "Normaliza cada motor certificado a una unidad uniforme de <b>1R por operación</b> para comparar calidad estructural pura (<code>PF</code>, <code>PF ex-Top1</code>, <code>Calmar(R)</code>, <code>t-Stat</code>) con independencia del peso asignado en cartera.",
+      gateTitle: "Matriz Econométrica y Supervivencia a Costes (RULE-007)",
+      gateNote: "Sharpe ingenuo vs. Deflated Sharpe · 5 umbrales CRO · solo valores medidos",
+      gateExp: "<b>Qué demuestra cada filtro:</b> el <b>Sharpe ingenuo</b> ignora cuántos ensayos se hicieron; el <b>DSR(M_real)</b> cobra ese coste de búsqueda, con corte en <code>0.50</code>. <b>t &ge; 3.00</b> rechaza la suerte por data-snooping (Harvey–Liu–Zhu). <b>PBO &lt; 0.15</b> comprueba que el ganador in-sample sigue sobre la mediana out-of-sample. <b>Beta Drift = PASS</b> comprueba que la ventaja no viene de beta pasiva de mercado. <b>RULE-007 2.0x &ge; 75%</b> comprueba que la ventaja sobrevive al doble de slippage. <b>N/D</b> significa que el artefacto no se midió; no se estima.",
+      gateDsr: "DSR &gt; 0.50",
+      gateT: "t &ge; 3.00",
+      gatePbo: "PBO &lt; 0.15",
+      gateBeta: "Beta Drift = PASS",
+      gateRet: "RULE-007 2.0x &ge; 75%",
+      gateEngineCol: "Motor",
+      gateChartTitle: "SHARPE INGENUO vs. SHARPE AJUSTADO (DSR, M_real)",
+      concTitle: "Concurrencia Viva Open-R vs. Techo Duro",
+      concNote: "Reconstruida con operaciones reales y la compuerta pre-trade",
+      concExp: "<b>Cómo leerlo:</b> la línea verde es el riesgo abierto en R tras admitir una operación en la compuerta cronológica pre-trade; la línea roja discontinua es el techo duro. Una operación que cruzaría el techo se bloquea antes de ejecutarse y se cuenta abajo. La serie usa el mismo registro de operaciones y presupuesto de riesgo que el tearsheet privado de cartera.",
+      concKpi: "{breach}% de incumplimiento · {n} operaciones filtradas · pico {max}R / techo {cap}R",
+      concUnavailable: "Serie Open-R no disponible para este perfil.",
+      costTitle: "Muro de Costes Académico: Bruto vs. Neto (bps)",
+      costNote: "Solo valores medidos · patas ausentes en n/d",
+      costExp: "<b>Por qué importa el muro de costes:</b> estas anomalías académicas muestran una ventaja bruta real de unos 3–14 bps, pero un ida y vuelta CFD retail y la financiación nocturna se comen la mayor parte. La ejecución en futuros/ECN conserva la misma ventaja bruta con mucha menos fricción. Un campo marcado <b>n/d</b> no se midió en el catálogo fuente, así que no se estima aquí.",
+      costGross: "Ventaja Bruta (bps)",
+      costSpread: "Spread / Comisión (bps)",
+      costSwap: "Swap Drag (bps)",
+      costNetCfd: "Neto CFD (bps)",
+      costNetFut: "Neto Futuros (bps)",
+      costChartTitle: "VENTAJA BRUTA → COSTES CFD → VENTAJA NETA (bps)",
+      costAnomalyCol: "Anomalía",
+      anatomyTitle: "Anatomía de un Rechazo",
+      anatomyNote: "Cuatro casos reales y anonimizados del archivo de auditoría",
+      anatomySwapTitle: "Destructor por Swap Drag",
+      anatomySwap: "Una variante tendencial larga en materias primas devolvió el 84,9% de su alfa de precio a la financiación nocturna (22,76% del beneficio bruto). Un estrés de slippage convirtió +$1.673,76 netos en −$756,24.",
+      anatomyBetaTitle: "Cuarentena por Deriva Beta",
+      anatomyBeta: "Una variante de compra de caídas mostraba PF 1,85 y t 2,59, pero la gamma de Treynor–Mazuy era −0,680 (t −3,28) y la retención de slippage era 67,3%. El CRO la puso en cuarentena antes de operar.",
+      anatomyRollTitle: "Trampa de Rollover Microestructural",
+      anatomyRoll: "Siete variantes diarias se purgaron como clones sin parche de rollover. Una tenía PF 1,99 y t 3,13, pero aun así falló porque le faltaba la guarda [Market closed] y la revalidación Model=4.",
+      anatomyRegimeTitle: "Fragilidad de Régimen Secular",
+      anatomyRegime: "Una variante tendencial larga perdió dinero en muestra (2021–2023, PF 0,54), solo funcionó durante la subida secular de 2024–2025 y colapsó en 2026 (PF 0,44, −$9.948,58).",
     },
   };
 
@@ -146,6 +216,43 @@
     if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
     const n = Number(v);
     return (signed && n > 0 ? "+" : "") + n.toFixed(2) + "%";
+  }
+
+  const PUBLIC_PROFILE_MAP = {
+    FTMO_100k_Accelerated: "evaluation_100k",
+    Axi_100k_Production: "own_capital_100k",
+    Axi_Select_1k: "seed_1k",
+  };
+
+  function publicProfileAlias(p) {
+    return PUBLIC_PROFILE_MAP[p] || p;
+  }
+
+  function gateStatus(value, kind) {
+    if (value === null || value === undefined || value === "NOT_MEASURED") return "na";
+    if (kind === "beta") {
+      if (value === "PASS") return "pass";
+      if (value === "QUARANTINED") return "fail";
+      return "na";
+    }
+    const n = Number(value);
+    if (Number.isNaN(n)) return "na";
+    if (kind === "dsr") return n > 0.50 ? "pass" : "fail";
+    if (kind === "t") return n >= 3.00 ? "pass" : "fail";
+    if (kind === "pbo") return n < 0.15 ? "pass" : "fail";
+    if (kind === "ret") return n >= 75 ? "pass" : "fail";
+    return "na";
+  }
+
+  function gatePill(value, kind, text) {
+    const st = gateStatus(value, kind);
+    const label = st === "pass" ? "PASS" : (st === "fail" ? "FAIL" : "N/D");
+    const sub = text || (value === null || value === undefined || value === "NOT_MEASURED" ? "not measured" : String(value));
+    return `<span class="qrj-gate-pill is-${st}" title="${String(sub).replace(/"/g, "&quot;")}">${label}</span>`;
+  }
+
+  function fmtBps(v) {
+    return v === null || v === undefined ? "n/d" : `${fmtNum(v, 2)} bps`;
   }
 
   function profBtnLabel(p) {
@@ -554,8 +661,108 @@
       }
     }
 
+    if (state.tab === "engines") {
+      const gates = d.econometric_gate_matrix || [];
+      const gateEl = document.getElementById("qrj-plot-gates");
+      if (gateEl && gates.length) {
+        Plotly.newPlot(gateEl, [
+          {
+            x: gates.map(g => g.public_id),
+            y: gates.map(g => g.naive_sharpe),
+            type: "bar",
+            name: "Naive Sharpe",
+            marker: { color: "#6B7280" },
+            hovertemplate: "%{x} Naive Sharpe: %{y:.2f}<extra></extra>",
+          },
+          {
+            x: gates.map(g => g.public_id),
+            y: gates.map(g => g.dsr_m_real),
+            type: "bar",
+            name: "DSR (M_real)",
+            marker: { color: "#00E676" },
+            hovertemplate: "%{x} DSR: %{y:.4f}<extra></extra>",
+          },
+        ], {
+          ...baseLayout,
+          barmode: "group",
+          hovermode: "closest",
+          title: { text: t("gateChartTitle"), font: { size: 12, color: "#FFFFFF" }, x: 0.01 },
+          yaxis: { ...baseLayout.yaxis, title: "Ratio", rangemode: "tozero" },
+          shapes: [{ type: "line", xref: "paper", x0: 0, x1: 1, yref: "y", y0: 0.50, y1: 0.50, line: { color: "#EF4444", width: 1.5, dash: "dash" } }],
+          annotations: [{ xref: "paper", x: 1, y: 0.50, yref: "y", text: "DSR cut 0.50", showarrow: false, xanchor: "right", yanchor: "bottom", font: { size: 10, color: "#EF4444" } }],
+        }, cfg);
+      }
+      const conc = (d.concurrency_timeline || {})[publicProfileAlias(state.profile)];
+      const concEl = document.getElementById("qrj-plot-concurrency");
+      if (concEl) {
+        if (conc && (conc.dates || []).length) {
+          const cap = Number(conc.cap_r || 0);
+          Plotly.newPlot(concEl, [
+            {
+              x: conc.dates,
+              y: conc.open_r,
+              type: "scatter",
+              mode: "lines",
+              name: "Open R (gated)",
+              line: { color: "#00E676", width: 1.5, shape: "hv" },
+              hovertemplate: "%{x}<br>Open R: %{y:.3f}R<extra></extra>",
+            },
+            {
+              x: [conc.dates[0], conc.dates[conc.dates.length - 1]],
+              y: [cap, cap],
+              type: "scatter",
+              mode: "lines",
+              name: `Hard Cap ${fmtNum(cap, 2)}R`,
+              line: { color: "#EF4444", width: 2.0, dash: "dash" },
+              hovertemplate: `Hard Cap: ${cap.toFixed(2)}R<extra></extra>`,
+            },
+          ], {
+            ...baseLayout,
+            hovermode: "closest",
+            title: { text: `${t("concTitle").toUpperCase()} · CAP ${fmtNum(cap, 2)}R`, font: { size: 12, color: "#FFFFFF" }, x: 0.01 },
+            yaxis: { ...baseLayout.yaxis, title: "Open R", rangemode: "tozero" },
+            xaxis: { ...baseLayout.xaxis, type: "date" },
+          }, cfg);
+        } else {
+          concEl.innerHTML = `<div class="qrj-explainer">${t("concUnavailable")}</div>`;
+        }
+      }
+    }
+
     if (state.tab === "orthogonality") {
       const cm = d.correlation_matrix || {};
+      const costRows = d.academic_cost_wall || [];
+      const costEl = document.getElementById("qrj-plot-cost-wall");
+      if (costEl && costRows.length) {
+        const costTrace = (name, key, color) => ({
+          x: costRows.map(r => r.label),
+          y: costRows.map(r => r[key]),
+          type: "bar",
+          name,
+          marker: { color },
+          hovertemplate: `%{x}<br>${name}: %{y} bps<extra></extra>`,
+        });
+        const traces = [
+          costTrace(t("costGross"), "gross_bps", "#00E676"),
+          costTrace(t("costSpread"), "spread_comm_bps", "#F59E0B"),
+        ];
+        if (costRows.some(r => r.swap_drag_bps !== null && r.swap_drag_bps !== undefined)) {
+          traces.push(costTrace(t("costSwap"), "swap_drag_bps", "#EF4444"));
+        }
+        traces.push(costTrace(t("costNetCfd"), "net_cfd_bps", "#60A5FA"));
+        if (costRows.some(r => r.net_futures_bps !== null && r.net_futures_bps !== undefined)) {
+          traces.push(costTrace(t("costNetFut"), "net_futures_bps", "#A78BFA"));
+        }
+        Plotly.newPlot(costEl, traces, {
+          ...baseLayout,
+          barmode: "group",
+          hovermode: "closest",
+          margin: { ...baseLayout.margin, b: 90 },
+          title: { text: t("costChartTitle"), font: { size: 12, color: "#FFFFFF" }, x: 0.01 },
+          yaxis: { ...baseLayout.yaxis, title: "bps", ticksuffix: " bps" },
+          xaxis: { ...baseLayout.xaxis, tickangle: -25 },
+        }, cfg);
+      }
       const corrEl = document.getElementById("qrj-plot-corr");
       if (corrEl && (cm.labels || []).length > 0) {
         Plotly.newPlot(corrEl, [{
@@ -825,6 +1032,17 @@
     const funnelAutopsies = Number(rs.forensic_autopsies_total ?? 0);
     const funnelWidth = (n) => (funnelAudited > 0 ? Math.max((Number(n) / funnelAudited) * 100, Number(n) > 0 ? 3 : 0) : 0).toFixed(1);
     const funnelVars = { r: funnelPurged, h: funnelHolds, a: funnelActive, t: funnelAudited };
+    const gateRows = d.econometric_gate_matrix || [];
+    const costWall = d.academic_cost_wall || [];
+    const conc = (d.concurrency_timeline || {})[publicProfileAlias(state.profile)] || null;
+    const concKpi = conc
+      ? t("concKpi", {
+          breach: fmtNum(conc.pct_breach ?? 0, 2),
+          n: conc.trades_gated_count ?? 0,
+          max: fmtNum(conc.max_open_r ?? 0, 2),
+          cap: fmtNum(conc.cap_r ?? 0, 2),
+        })
+      : "";
 
     root.innerHTML = `
       <div class="qrj-shell">
@@ -1117,6 +1335,48 @@
 
           <div class="qrj-card">
             <div class="qrj-card-head">
+              <span class="qrj-card-title">${t("gateTitle")}</span>
+              <span class="qrj-card-note">${t("gateNote")}</span>
+            </div>
+            <div class="qrj-explainer">${t("gateExp")}</div>
+            <div class="qrj-grid-2">
+              <div>
+                <div id="qrj-plot-gates" class="qrj-plot qrj-plot-tall"></div>
+              </div>
+              <div class="qrj-table-wrap">
+                <table class="qrj-table qrj-gate-table">
+                  <thead>
+                    <tr><th>${t("gateEngineCol")}</th><th>${t("gateDsr")}</th><th>${t("gateT")}</th><th>${t("gatePbo")}</th><th>${t("gateBeta")}</th><th>${t("gateRet")}</th></tr>
+                  </thead>
+                  <tbody>
+                    ${gateRows.map(g => `
+                      <tr>
+                        <td><b>${g.public_id}</b></td>
+                        <td>${gatePill(g.dsr_m_real, "dsr")}<div class="qrj-gate-val">${fmtNum(g.dsr_m_real, 4)}${g.dsr_trials_used ? ` · M=${g.dsr_trials_used}` : ""}</div></td>
+                        <td>${gatePill(g.t_stat, "t")}<div class="qrj-gate-val">${fmtNum(g.t_stat, 2)}</div></td>
+                        <td>${gatePill(g.pbo_cscv, "pbo")}<div class="qrj-gate-val">${g.pbo_cscv === null || g.pbo_cscv === undefined ? "n/d" : fmtNum(g.pbo_cscv, 3)}</div></td>
+                        <td>${gatePill(g.beta_drift_status, "beta")}<div class="qrj-gate-val">${g.beta_drift_status === "NOT_MEASURED" ? "n/d" : (g.beta_drift_status || "n/d")}</div></td>
+                        <td>${gatePill(g.rule007_retention_2_0x_pct, "ret")}<div class="qrj-gate-val">${g.rule007_retention_2_0x_pct === null || g.rule007_retention_2_0x_pct === undefined ? "n/d" : fmtPct(g.rule007_retention_2_0x_pct)}</div></td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="qrj-card">
+            <div class="qrj-card-head">
+              <span class="qrj-card-title">${t("concTitle")}</span>
+              <span class="qrj-card-note">${t("concNote")}</span>
+            </div>
+            <div class="qrj-explainer">${t("concExp")}</div>
+            <div class="qrj-conc-kpi" id="qrj-conc-kpi">${conc ? concKpi : t("concUnavailable")}</div>
+            <div id="qrj-plot-concurrency" class="qrj-plot qrj-plot-tall"></div>
+          </div>
+
+          <div class="qrj-card">
+            <div class="qrj-card-head">
               <span class="qrj-card-title">${t("thesisTitle")}</span>
               <span class="qrj-card-note">High-level institutional thesis per active engine without parameter disclosure</span>
             </div>
@@ -1154,6 +1414,33 @@
                 <span class="qrj-card-note">Risk budgeting balance across active engines</span>
               </div>
               <div id="qrj-plot-rc" class="qrj-plot qrj-plot-tall"></div>
+            </div>
+          </div>
+          <div class="qrj-card">
+            <div class="qrj-card-head">
+              <span class="qrj-card-title">${t("costTitle")}</span>
+              <span class="qrj-card-note">${t("costNote")}</span>
+            </div>
+            <div class="qrj-explainer">${t("costExp")}</div>
+            <div id="qrj-plot-cost-wall" class="qrj-plot qrj-plot-tall"></div>
+            <div class="qrj-table-wrap" style="margin-top:1rem;">
+              <table class="qrj-table">
+                <thead>
+                  <tr><th>${t("costAnomalyCol")}</th><th>${t("costGross")}</th><th>${t("costSpread")}</th><th>${t("costSwap")}</th><th>${t("costNetCfd")}</th><th>${t("costNetFut")}</th></tr>
+                </thead>
+                <tbody>
+                  ${costWall.map(r => `
+                    <tr>
+                      <td><b>${r.label}</b></td>
+                      <td>${fmtBps(r.gross_bps)}</td>
+                      <td>${fmtBps(r.spread_comm_bps)}</td>
+                      <td>${fmtBps(r.swap_drag_bps)}</td>
+                      <td>${fmtBps(r.net_cfd_bps)}</td>
+                      <td>${fmtBps(r.net_futures_bps)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
@@ -1203,6 +1490,18 @@
                 <span class="qrj-card-title">${t("funnelHowTitle")}</span>
               </div>
               <div class="qrj-howto">${t("funnelHow")}</div>
+            </div>
+          </div>
+          <div class="qrj-card">
+            <div class="qrj-card-head">
+              <span class="qrj-card-title">${t("anatomyTitle")}</span>
+              <span class="qrj-card-note">${t("anatomyNote")}</span>
+            </div>
+            <div class="qrj-anatomy-grid">
+              <article class="qrj-anatomy-card"><h4>${t("anatomySwapTitle")}</h4><p>${t("anatomySwap")}</p></article>
+              <article class="qrj-anatomy-card"><h4>${t("anatomyBetaTitle")}</h4><p>${t("anatomyBeta")}</p></article>
+              <article class="qrj-anatomy-card"><h4>${t("anatomyRollTitle")}</h4><p>${t("anatomyRoll")}</p></article>
+              <article class="qrj-anatomy-card"><h4>${t("anatomyRegimeTitle")}</h4><p>${t("anatomyRegime")}</p></article>
             </div>
           </div>
         </div>
