@@ -6,17 +6,17 @@ An independent quantitative research repository documenting institutional portfo
 
 ## Portfolio Overview (Real-Tick Ensemble)
 
-All production strategies are governed by a strict **Single Source of Truth** registry (**86 research tracks audited · 6 active engines certified · 74 purged** — plus 4 suspended and 2 quarantined — under fail-closed CRO rules) and validated exclusively with MetaTrader 5 commercial broker real ticks (`Model=4`) under linear, non-compounding accounting.
+All production strategies are governed by a strict **Single Source of Truth** registry (**87 research tracks audited · 7 active engines certified · 74 purged** — plus 4 suspended and 2 quarantined — under fail-closed CRO rules) and validated exclusively with MetaTrader 5 commercial broker real ticks (`Model=4`) under linear, non-compounding accounting.
 
 | Institutional Metric | Verified Ensemble Range | Acceptance Hurdle |
 | :--- | :--- | :--- |
-| **Certified Active Engines** | `6 Active` (74 Purged of 86 Audited) | Independent economic rationale |
-| **Verified Real-Tick Trades** | `1,671` (Axi) · `674` (FTMO) | $N \ge 1,000$ ensemble trades |
-| **Profit Factor** | `1.67` (Axi) · `1.81` (FTMO) | $\text{PF} \ge 1.25$ |
-| **Annualized Daily Sharpe** | `1.66` – `1.95` | $\text{SR} \ge 1.20$ |
-| **Deflated Sharpe Ratio (DSR)** | `1.0000` (Axi) · `0.9999` (FTMO) | $\text{DSR} > 0.50$ |
-| **Harvey–Liu–Zhu $t$-Statistic** | `6.18` (Axi) · `5.51` (FTMO) | $t \ge 3.00$ |
-| **Maximum Drawdown** | `5.63%` – `7.24%` | Cap $\le 15.0\%$ |
+| **Certified Active Engines** | `7 Active` (74 Purged of 87 Audited) | Independent economic rationale |
+| **Verified Real-Tick Trades** | `1,671` (Axi) · `1,002` gated / `1,085` (FTMO) | $N \ge 1,000$ ensemble trades |
+| **Profit Factor** | `1.67` (Axi) · `1.82` gated (FTMO) | $\text{PF} \ge 1.25$ |
+| **Annualized Daily Sharpe** | `1.84` – `1.95` (`1.94` FTMO gated) | $\text{SR} \ge 1.20$ |
+| **Deflated Sharpe Ratio (DSR)** | `1.0000` (Axi & FTMO ex-ante) | $\text{DSR} > 0.50$ |
+| **Harvey–Liu–Zhu $t$-Statistic** | `6.18` (Axi) · `6.32` (FTMO) | $t \ge 3.00$ |
+| **Maximum Drawdown** | `5.63%` (`5.19%` gated, Axi) · `7.18%` gated (FTMO) | Cap $\le 15.0\%$ |
 | **Mean Pairwise Correlation** | `r = 0.0028` (near-orthogonal) | Target $r < 0.20$ |
 
 [Open Interactive Portfolio Dashboard](portfolio/tearsheet.md){ .md-button .md-button--primary }
