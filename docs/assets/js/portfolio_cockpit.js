@@ -1730,6 +1730,121 @@
     }
 
     renderPlotlyCharts();
+    mountCapitalRiskSimulator();
+  }
+
+  function mountCapitalRiskSimulator() {
+    if (!state.capRiskSim) return;
+    const shell = root.querySelector(".qrj-shell");
+    if (!shell) return;
+    let host = document.getElementById("qrj-cap-risk-sim");
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "qrj-cap-risk-sim";
+      host.className = "qrj-card";
+      shell.appendChild(host);
+    }
+
+    const sim = state.capRiskSim;
+    const tiers = sim.capital_tiers || [];
+    const profKeys = Object.keys(sim.risk_profiles || {});
+    if (!tiers.length || !profKeys.length) return;
+
+    if (state.simCapIdx === undefined) state.simCapIdx = tiers.length - 1;
+    if (state.simRiskIdx === undefined) state.simRiskIdx = 1;
+    if (!state.simWindow) state.simWindow = "unified_start_2021";
+
+    const es = state.lang === "es";
+    const tier = tiers[state.simCapIdx] || tiers[tiers.length - 1];
+    const rKey = profKeys[state.simRiskIdx] || profKeys[0];
+    const rProf = sim.risk_profiles[rKey] || {};
+    const seriesKey = (Number(tier.capital_usd) < 10000 && state.simWindow === "full_universe_2018" && rProf.small_capital_subset_2018)
+      ? "small_capital_subset_2018"
+      : (rProf[state.simWindow] ? state.simWindow : "full_universe_2018");
+    const ser = rProf[seriesKey] || {};
+    const pts = ser.return_index_monthly || [];
+
+    const RISK_LABELS = {
+      conservador_flat: es ? "Conservador Flat (~4% DD)" : "Conservative Flat (~4% DD)",
+      equilibrado_vt8: es ? "Equilibrado VT8 (~6% DD)" : "Balanced VT8 (~6% DD)",
+      base_vt10: "Base VT10 (~8% DD)",
+      crecimiento_vt12: es ? "Crecimiento VT12 (~10% DD)" : "Growth VT12 (~10% DD)",
+      dinamico_vt15: es ? "Dinámico VT15 (~12% DD)" : "Dynamic VT15 (~12% DD)",
+    };
+
+    host.innerHTML = `
+      <div class="qrj-card-head">
+        <span class="qrj-card-title">${es ? "Simulador Interactivo de Capital y Tolerancia de Riesgo" : "Interactive Capital & Risk Tolerance Simulator"}</span>
+        <div class="qrj-card-actions">
+          <div class="qrj-switcher">
+            <button class="qrj-prof-btn qrj-win-btn ${state.simWindow === "unified_start_2021" ? "active" : ""}" data-win="unified_start_2021">${es ? "Inicio Unificado (2021-02)" : "Unified Start (2021-02)"}</button>
+            <button class="qrj-prof-btn qrj-win-btn ${state.simWindow === "full_universe_2018" ? "active" : ""}" data-win="full_universe_2018">${es ? "Histórico Completo (2018-01)" : "Full History (2018-01)"}</button>
+          </div>
+        </div>
+      </div>
+      <div class="qrj-sim-box" style="flex-direction:column;align-items:stretch;gap:0.9rem;margin-bottom:0.9rem;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;">
+          <div class="qrj-sim-ctrl" style="justify-content:space-between;">
+            <span>${es ? "CAPITAL:" : "CAPITAL:"}</span>
+            <input id="qrj-cr-cap" type="range" min="0" max="${tiers.length - 1}" step="1" value="${state.simCapIdx}">
+            <strong class="qrj-pos">${tier.label}</strong>
+          </div>
+          <div class="qrj-sim-ctrl" style="justify-content:space-between;">
+            <span>${es ? "RIESGO / DD:" : "RISK / DD:"}</span>
+            <input id="qrj-cr-risk" type="range" min="0" max="${profKeys.length - 1}" step="1" value="${state.simRiskIdx}">
+            <strong class="qrj-pos">${RISK_LABELS[rKey] || rKey}</strong>
+          </div>
+        </div>
+        <div class="qrj-kpi-strip" style="grid-template-columns:repeat(4,minmax(0,1fr));">
+          <div class="qrj-kpi"><div class="qrj-kpi-label">CAGR</div><div class="qrj-kpi-val qrj-pos">${fmtPct(ser.cagr_pct, true)}</div></div>
+          <div class="qrj-kpi"><div class="qrj-kpi-label">MAX DD</div><div class="qrj-kpi-val qrj-neg">-${fmtPct(Math.abs(Number(ser.max_dd_pct || 0)))}</div></div>
+          <div class="qrj-kpi"><div class="qrj-kpi-label">SHARPE</div><div class="qrj-kpi-val">${fmtNum(ser.sharpe)}</div></div>
+          <div class="qrj-kpi"><div class="qrj-kpi-label">${es ? "SLEEVES ACTIVOS" : "ACTIVE SLEEVES"}</div><div class="qrj-kpi-val">${(tier.eligible_sleeves || []).length}</div></div>
+        </div>
+      </div>
+      <div class="qrj-grid-2" style="align-items:start;">
+        <div id="qrj-plot-cap-risk" class="qrj-plot"></div>
+        <div style="border:1px solid var(--color-border);background:var(--color-surface);padding:1rem;">
+          <div style="font-family:var(--font-mono);font-size:0.78rem;color:var(--color-accent-muted);margin-bottom:0.55rem;">
+            ${es ? "ESTRATEGIAS ACTIVAS POR GRANULARIDAD DE LOTE:" : "ACTIVE SLEEVES BY LOT GRANULARITY:"}
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.75rem;">
+            ${(tier.eligible_sleeves || []).map(s => `<span style="font-family:var(--font-mono);font-size:0.74rem;padding:0.25rem 0.55rem;border:1px solid var(--color-border);background:var(--color-bg);color:var(--color-accent-signal);">${s}</span>`).join("")}
+          </div>
+          <div style="font-family:var(--font-body);font-size:0.82rem;color:var(--color-mass-neutral);line-height:1.45;">${tier.note || ""}</div>
+        </div>
+      </div>
+    `;
+
+    if (typeof Plotly !== "undefined" && pts.length > 0) {
+      Plotly.newPlot(document.getElementById("qrj-plot-cap-risk"), [{
+        x: pts.map(p => p.date),
+        y: pts.map(p => Number(p.index_100)),
+        type: "scatter",
+        mode: "lines",
+        name: `${RISK_LABELS[rKey] || rKey} (${tier.label})`,
+        line: { color: "#00E676", width: 2.4 },
+      }], {
+        ...getBaseLayout(),
+        title: { text: `${es ? "RENTABILIDAD INDEXADA (BASE 100)" : "INDEXED RETURN (BASE 100)"} · ${tier.label} · ${RISK_LABELS[rKey] || rKey}`, font: { size: 11.5, color: "#FFFFFF" }, x: 0.01 },
+        yaxis: { gridcolor: "#1E232A", zerolinecolor: "#262B34", title: { text: "Index (100)", font: { size: 10 } } },
+      }, { responsive: true, displayModeBar: false });
+    }
+
+    document.getElementById("qrj-cr-cap")?.addEventListener("input", (e) => {
+      state.simCapIdx = Number(e.target.value);
+      mountCapitalRiskSimulator();
+    });
+    document.getElementById("qrj-cr-risk")?.addEventListener("input", (e) => {
+      state.simRiskIdx = Number(e.target.value);
+      mountCapitalRiskSimulator();
+    });
+    host.querySelectorAll(".qrj-win-btn[data-win]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.simWindow = btn.getAttribute("data-win");
+        mountCapitalRiskSimulator();
+      });
+    });
   }
 
   function renderModalChartOnly() {
@@ -1742,13 +1857,13 @@
     }
   }
 
-  fetch("../public_metrics.json")
-    .then(r => {
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      return r.json();
-    })
-    .then(json => {
+  Promise.all([
+    fetch("../public_metrics.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }),
+    fetch("../interactive_capital_risk_simulator.json").then(r => r.ok ? r.json() : null).catch(() => null),
+  ])
+    .then(([json, simJson]) => {
       state.data = json;
+      state.capRiskSim = simJson;
       render();
     })
     .catch(err => {
