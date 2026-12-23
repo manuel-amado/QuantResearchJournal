@@ -1,52 +1,51 @@
-# Quant Research Journal: Institutional Performance & Econometric Lab
+# Quant Research Journal — Systematic Trading Research & Validation
 
-[![GitHub Pages](https://img.shields.io/badge/Live%20Dashboard-GitHub%20Pages-blue)](https://manuel-amado.github.io/QuantResearchJournal/)
-[![Validation](https://img.shields.io/badge/Validation-Real%20Ticks%20ECN-success)](https://manuel-amado.github.io/QuantResearchJournal/)
-[![Statistical Rigor](https://img.shields.io/badge/Significance-Harvey%20t%20%E2%89%A5%203.00-darkblue)](https://manuel-amado.github.io/QuantResearchJournal/)
-[![License](https://img.shields.io/badge/License-CC%20BY--NC--ND%204.0-lightgrey)](LICENSE)
+[![Live Site](https://img.shields.io/badge/Live%20Site-GitHub%20Pages-0369A1)](https://manuel-amado.github.io/QuantResearchJournal/)
+[![Validation](https://img.shields.io/badge/Backtest-Real%20Ticks-047857)](https://manuel-amado.github.io/QuantResearchJournal/metodo/)
+[![License](https://img.shields.io/badge/License-CC%20BY--NC--ND%204.0-475569)](LICENSE)
 
-An open quantitative laboratory documenting macroeconomic risk premia metrics, multi-asset portfolio statistics, statistical robustness standards, and research essays.
+An open research journal documenting systematic multi-asset strategy validation, friction and slippage stress tests, portfolio risk simulation, and methodological essays.
+
+> **Scope & Limitations (Read First)**
+> All figures published here come from **historical backtesting with broker real-tick data** across multi-year windows. **This site does not publish an audited live trading track record**, does not guarantee future performance, and does not constitute financial advice or an investment offer.
 
 ---
 
-## 📈 Macro Portfolio High-Level Statistics
+## Live Portal
 
-The multi-asset ensemble operates across uncorrelated asset classes (Equities, Currencies, Precious Metals, and Digital Assets) subjected to commercial ECN broker conditions (floating spreads, commissions, and variable interbank swap rates).
+- **Journal (ES):** https://manuel-amado.github.io/QuantResearchJournal/
+- **Journal (EN):** https://manuel-amado.github.io/QuantResearchJournal/en/
+- **Portfolio & Historical Curves:** [Cartera](https://manuel-amado.github.io/QuantResearchJournal/cartera/) · [Portfolio](https://manuel-amado.github.io/QuantResearchJournal/en/portfolio/)
+- **Stress Tests & Monte Carlo:** [Estrés y MC](https://manuel-amado.github.io/QuantResearchJournal/fan-mc/) · [Stress & MC](https://manuel-amado.github.io/QuantResearchJournal/en/monte-carlo/)
+- **Risk Scenarios:** [Riesgo](https://manuel-amado.github.io/QuantResearchJournal/riesgo/) · [Risk](https://manuel-amado.github.io/QuantResearchJournal/en/risk/)
+- **Validation Method:** [Método](https://manuel-amado.github.io/QuantResearchJournal/metodo/) · [Method](https://manuel-amado.github.io/QuantResearchJournal/en/method/)
 
-| Dimension | Global Cartera Stat | Target / Governance Limit |
+---
+
+## Current Snapshot (`2026-12-23`)
+
+| Dimension | Value | Notes |
 | :--- | :--- | :--- |
-| **Certified Active Engines** | `7 Active` (6 Axi · 5 FTMO, of 87 Audited) | Strict Zero-IP SSOT registry |
-| **Combined Historical Trades** | `1,671` (Axi) / `1,002` gated (`1,085` FTMO) | $N \ge 1,000$ deals required for sample validity |
-| **Aggregate Profit Factor** | `1.67 - 1.82` | Minimum threshold: $PF \ge 1.25$ |
-| **Deflated Sharpe Ratio (DSR)** | `1.0000` (ex-ante) | Statistically significant at $\alpha = 0.05$ ($DSR > 0.50$) |
-| **Annualized Sharpe Ratio** | `1.84 - 1.95` (`1.94` FTMO gated) | Institutional benchmark: $SR \ge 1.20$ |
-| **Harvey t-statistic** | `t = 6.18 - 6.32` | Harvey, Liu & Zhu (2016) threshold $t \ge 3.00$ |
-| **Maximum System Drawdown** | `5.19% - 7.18%` (pre-trade gated) | Circuit Breaker: Emergency halt at $15.0\%$ |
-| **Average Cross-Correlation** | `r = 0.0028` | Orthogonal diversification target: $r < 0.20$ |
+| **Research Funnel** | `1,306+` autopsies → `94` audited → `13` active | Prior discarded hypotheses before governance registry |
+| **Own-Capital Profile (`100k` ref.)** | `11` engines · `N = 1,982` · `163.54%` cumulative (`18.40%` linear/yr) · `Max DD 7.61%` | Historical replay (~8.9 yrs), fixed risk, no compounding |
+| **Evaluation Profile (`100k` ref.)** | `11` engines · `N = 1,575` · `82.52%` cumulative (`9.34%` linear/yr) · `Max DD 5.38%` | Historical replay (~8.9 yrs), fixed risk, no compounding |
+| **Sample Mean Pairwise Correlation** | `r = -0.0051` (range `[-0.142, +0.164]`) | 11 engines / 55 pairs; **not** a claim of tail or drawdown independence |
+| **Zero-IP Sanitization** | Passed | No broker names, tickers, entry/exit hours, or EA parameters |
 
 ---
 
-## 🔬 Econometric & Validation Doctrines
+## Known Methodological Caveats
 
-1. **Harvey, Liu & Zhu (2016) Significance Barrier:**  
-   In automated multi-hypothesis environments, classical thresholds ($t \ge 2.00$, $p \le 0.05$) fail due to the multiple testing curse. All research tracks require $t \ge 3.00$ out-of-sample.
-
-2. **Deflated Sharpe Ratio (Bailey & López de Prado):**  
-   Adjustment of performance metrics accounting for sample length, skewness, kurtosis, and the total number of trial paths evaluated.
-
-3. **Microstructural Realism:**  
-   Rejecting simulated bar-close assumptions. Mandatory testing under commercial ECN liquidity books, overnight swap financing friction, and execution latency stress.
+1. **Backtest ≠ Live Execution:** Historical real-tick simulation models spread, commission, and swap assumptions, but cannot fully replicate live queue position, liquidity voids, or psychological/operational risk.
+2. **Staggered Strategy Inception:** Not all engines have trades starting on the same date (2018–2021). Global trade-order Monte Carlo permutations smooth out early-period lower engine counts and are therefore labeled with an explicit methodological caveat on the Stress & MC page.
+3. **Average vs. Tail Correlation:** Low average daily Pearson correlation (`r = -0.0051`) does not guarantee independence during high-volatility regimes or joint drawdowns. Conditional drawdown correlation is tracked as a future transparency addition.
+4. **Public Metrics Anonymization:** Strategy IDs are anonymized (`EQ-01`, `FX-01`, `CMD-01`, etc.) and broker names are generalized to *Evaluation / Funded Account* and *Own Capital*.
 
 ---
 
-## 📑 Research Sections & Articles
+## Repository Structure
 
-- **[Statistical Validation Standards](docs/methodology/01_statistical_rigor.md)**: Mathematical treatment of data snooping, DSR, and combinatorial cross-validation.
-- **[Microstructure Realities](docs/microstructure/01_retail_friction_realities.md)**: Empirical friction analysis of retail bid-ask spreads and overnight financing impact.
-- **[Interactive Performance Dashboard](https://manuel-amado.github.io/QuantResearchJournal/)**: Visual statistics of portfolio drawdowns, monthly returns, and cross-asset correlation matrices.
-
----
-
-## ⚖️ Intellectual Property & Legal Notice
-
-*All content, research papers, and metrics shared within this repository are for academic and educational purposes only. This repository contains **NO** algorithmic execution source code, trading indicators, entry/exit rules, parameter sets, asset-specific configurations, or proprietary implementation logic.*
+- `site/` — Prebuilt static HTML/CSS/JS/SVG site published to GitHub Pages (100% self-hosted fonts, zero external CDN dependencies).
+- `.github/scripts/zero_ip_gate.py` — Automated CI check blocking credentials, internal paths, broker names, EA filenames, and portfolio-linked tickers.
+- `.github/workflows/deploy-pages.yml` — Runs the Zero-IP gate and deploys `site/` to GitHub Pages on every push to `main`.
+- `docs/` & `mkdocs.yml` — Legacy MkDocs source preserved for history.
