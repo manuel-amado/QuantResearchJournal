@@ -1,11 +1,11 @@
 """
 Zero-IP Security Gate for CI/CD (GitHub Actions).
-Fails the build if any proprietary parameter, credential, exact session hour,
-internal strategy identifier, or portfolio-linked ticker leaks into public docs.
+Scans the deployed static site/ directory (and repository root files) and fails
+if any proprietary parameter, credential, exact session hour, broker name,
+internal strategy identifier, or portfolio-linked ticker leaks into public output.
 """
 import os
 import re
-import sys
 from pathlib import Path
 
 FORBIDDEN_PATTERNS = [
@@ -24,44 +24,60 @@ FORBIDDEN_PATTERNS = [
     (re.compile(r'[A-Za-z]:\\Users\\[^\s"\'<>]+', re.I), "Local filesystem path"),
 ]
 
+BROKER_NAMES = re.compile(r'\b(FTMO|Axi)\b', re.I)
 PORTFOLIO_ONLY_TICKERS = re.compile(
     r'\b(XAUUSD|USDJPY|US500|USTECH|US100|BTCUSD|ETHUSD|AUDJPY|UKOIL|EURUSD|GBPUSD)\b',
     re.I,
 )
+SCRIPT_STYLE_RE = re.compile(r'<(script|style)[^>]*>.*?</\1>', re.I | re.S)
+TAG_RE = re.compile(r'<[^>]+>')
+
 
 def main() -> int:
     root = Path(__file__).resolve().parents[2]
     violations = []
+    files_scanned = 0
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [d for d in dirnames if d not in {'.git', 'site', '.github'}]
+        dirnames[:] = [d for d in dirnames if d not in {'.git', '.github'}]
         for fname in filenames:
             if not fname.endswith(('.md', '.html', '.yml', '.yaml', '.txt', '.json', '.js', '.css')):
                 continue
             fpath = Path(dirpath) / fname
             rel = str(fpath.relative_to(root)).replace('\\', '/')
-            is_portfolio_doc = rel.startswith('docs/portfolio/')
+            is_site = rel.startswith('site/')
             try:
                 text = fpath.read_text(encoding='utf-8')
             except Exception:
                 continue
+            files_scanned += 1
             for idx, line in enumerate(text.splitlines(), 1):
                 for pat, desc in FORBIDDEN_PATTERNS:
                     m = pat.search(line)
                     if m:
                         violations.append((rel, idx, desc, m.group(0)))
-                if is_portfolio_doc:
+                if is_site and rel.endswith('.json'):
                     m_t = PORTFOLIO_ONLY_TICKERS.search(line)
                     if m_t:
-                        violations.append((rel, idx, "Ticker exposed inside portfolio telemetry", m_t.group(0)))
+                        violations.append((rel, idx, "Ticker exposed inside site JSON", m_t.group(0)))
+            if is_site and rel.endswith('.html'):
+                visible = TAG_RE.sub(' ', SCRIPT_STYLE_RE.sub(' ', text))
+                m_b = BROKER_NAMES.search(visible)
+                if m_b:
+                    violations.append((rel, 0, "Broker name visible in HTML", m_b.group(0)))
+            if is_site and rel.endswith('.json'):
+                m_b = BROKER_NAMES.search(text)
+                if m_b:
+                    violations.append((rel, 0, "Broker name exposed in site JSON", m_b.group(0)))
 
     if violations:
-        print(f"[ZERO-IP GATE FAILED] {len(violations)} violation(s) detected:")
+        print(f"[ZERO-IP GATE FAILED] {len(violations)} violation(s) across {files_scanned} files:")
         for p, ln, desc, snippet in violations:
             print(f"  - {p}:{ln} -> {desc} [{snippet}]")
         return 1
 
-    print("[ZERO-IP GATE PASSED] 0 intellectual property leaks detected.")
+    print(f"[ZERO-IP GATE PASSED] 0 intellectual property leaks detected across {files_scanned} files (including site/).")
     return 0
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

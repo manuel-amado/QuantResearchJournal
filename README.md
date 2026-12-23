@@ -30,7 +30,12 @@ An open research journal documenting systematic multi-asset strategy validation,
 | **Own-Capital Profile (`100k` ref.)** | `11` engines · `N = 1,982` · `163.54%` cumulative (`18.40%` linear/yr) · `Max DD 7.61%` | Historical replay (~8.9 yrs), fixed risk, no compounding |
 | **Evaluation Profile (`100k` ref.)** | `11` engines · `N = 1,575` · `82.52%` cumulative (`9.34%` linear/yr) · `Max DD 5.38%` | Historical replay (~8.9 yrs), fixed risk, no compounding |
 | **Sample Mean Pairwise Correlation** | `r = -0.0051` (range `[-0.142, +0.164]`) | 11 engines / 55 pairs; **not** a claim of tail or drawdown independence |
-| **Zero-IP Sanitization** | Passed | No broker names, tickers, entry/exit hours, or EA parameters |
+| **Zero-IP Sanitization** | Passed (CI scans `site/`) | No broker names, tickers, entry/exit hours, or EA parameters |
+
+### Explaining Count Differences (Transparency Note)
+- **11 of 13 engines per 100k profile:** `own_capital_100k` excludes `CMD-02` and `EQ-02`; `evaluation_100k` excludes `EQ-03` and `FX-04` (broker eligibility / product availability).
+- **Profile `N` vs. `1R` table sum:** `engines_equal_risk_1r` aggregates multi-feed deals across all 13 engines (`N = 3,598`). Each 100k profile replays only its native broker feed (`N = 1,982` for own capital, `N = 1,575` for evaluation), which is why the per-profile trade counts are lower than the sum of the 1R table.
+- **Core vs. Satellite / Track B status:** While core strategies are held to `t >= 3.00` and `DSR > 0.50`, several published low-correlation satellites / Track B engines sit below those individual hurdles (including three with `N < 100`: `CMD-01`, `FX-04`, `FX-06`). `PBO (CSCV)` and `Beta-Drift` are not yet uniformly exported across all engines (`NOT_MEASURED` on most rows).
 
 ---
 
@@ -47,5 +52,5 @@ An open research journal documenting systematic multi-asset strategy validation,
 
 - `site/` — Prebuilt static HTML/CSS/JS/SVG site published to GitHub Pages (100% self-hosted fonts, zero external CDN dependencies).
 - `.github/scripts/zero_ip_gate.py` — Automated CI check blocking credentials, internal paths, broker names, EA filenames, and portfolio-linked tickers.
-- `.github/workflows/deploy-pages.yml` — Runs the Zero-IP gate and deploys `site/` to GitHub Pages on every push to `main`.
-- `docs/` & `mkdocs.yml` — Legacy MkDocs source preserved for history.
+- `.github/workflows/deploy-pages.yml` — Runs the Zero-IP gate (scanning `site/`) and deploys `site/` to GitHub Pages on every push to `main`.
+- Legacy MkDocs `docs/` and `mkdocs.yml` were removed from `main` to avoid conflicting historical metrics and stale broker references (full history remains in Git).
