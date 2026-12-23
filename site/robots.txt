@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://manuel-amado.github.io/QuantResearchJournal/sitemap.xml

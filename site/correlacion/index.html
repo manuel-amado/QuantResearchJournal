@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Correlación — QuantStudio Journal</title>
+  <meta name="description" content="Matriz de correlación diaria entre las estrategias del perfil de capital propio incluidas en la exportación pública.">
+  <meta property="og:title" content="Correlación — QuantStudio Journal">
+  <meta property="og:description" content="Matriz de correlación diaria entre las estrategias del perfil de capital propio incluidas en la exportación pública.">
+  <meta property="og:type" content="website">
+  <meta name="color-scheme" content="light dark">
+  <script src="../assets/theme.895af9b5.js"></script>
+  <link rel="stylesheet" href="../assets/tokens.f93bd457.css">
+  <link rel="stylesheet" href="../assets/site.99d5c972.css">
+  <script src="../assets/app.9685c383.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../">
+        <img class="brand-mark" src="../assets/isotipo.2ee15b7a.svg" alt="" width="24" height="24" />
+        <span class="brand-name">QuantStudio <span class="brand-sub">Journal</span></span>
+      </a>
+      <button class="nav-menu-toggle" id="site-menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false">
+        <span class="nav-menu-mark" aria-hidden="true"></span>
+        <span>Menú</span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Navegación principal">
+        <a href="../">Inicio</a><a href="../cartera/">Cartera</a><a href="../riesgo/">Riesgo</a><a href="./" aria-current="page">Correlación</a><a href="../fan-mc/">Estrés y MC</a><a href="../metodo/">Método</a>
+      </nav>
+      <div class="header-actions">
+        <button class="theme-toggle" id="theme-toggle" type="button"
+                data-label-dark="Modo oscuro" data-label-light="Modo claro"
+                data-aria-dark="Activar modo oscuro" data-aria-light="Activar modo claro"
+                aria-pressed="false">
+          <span class="theme-toggle-mark" aria-hidden="true"></span>
+          <span id="theme-toggle-label">Modo oscuro</span>
+        </button>
+        <a class="lang-switch" href="../en/correlation/" hreflang="en" lang="en">EN<span class="sr-only"> Leer esta página en inglés</span></a>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+<section class="hero compact">
+  <div class="hero-copy">
+    <h1>Correlación diaria</h1>
+    <p class="lede">Relación lineal entre las estrategias del perfil Capital propio incluidas en la matriz publicada.</p>
+    <p class="correlation-meta">Correlación media publicada (perfil de capital propio): -0,0051 · Matriz publicada de 11 × 11 estrategias · perfil de capital propio</p>
+  </div>
+</section>
+
+<section aria-labelledby="corr-title">
+  <div class="section-head">
+    <h2 id="corr-title">Matriz de correlación diaria · perfil de capital propio</h2>
+    <p class="note">Coeficientes entre −1 y +1. Una correlación cercana a cero indica poca relación lineal; no elimina el riesgo de cola.</p>
+  </div>
+  <ul class="chart-legend corr-legend"><li><span class="legend-swatch" style="background:rgba(var(--color-danger-rgb),0.35)" aria-hidden="true"></span>−1</li><li><span class="legend-swatch" style="background:var(--color-surface-elevated)" aria-hidden="true"></span>0</li><li><span class="legend-swatch" style="background:rgba(var(--color-positive-rgb),0.35)" aria-hidden="true"></span>+1</li></ul>
+  <div class="table-wrap" role="region" aria-labelledby="corr-title" tabindex="0">
+    <table class="data-table corr-table">
+      <thead><tr><th scope="col"><span class="sr-only">Estrategia</span></th><th scope="col">EQ-01</th><th scope="col">FX-01</th><th scope="col">FX-02</th><th scope="col">EQ-03</th><th scope="col">CMD-01</th><th scope="col">FX-03</th><th scope="col">FX-04</th><th scope="col">EQ-04</th><th scope="col">EQ-05</th><th scope="col">FX-05</th><th scope="col">FX-06</th></tr></thead>
+      <tbody><tr><th scope="row">EQ-01</th><td class="corr-diag" style="background-color:rgba(var(--color-positive-rgb),0.350)">1,000</td><td style="background-color:rgba(var(--color-positive-rgb),0.000)">0,001</td><td style="background-color:rgba(var(--color-positive-rgb),0.008)">0,022</td><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0,003</td><td style="background-color:rgba(var(--color-positive-rgb),0.001)">0,003</td><td style="background-color:rgba(var(--color-positive-rgb),0.057)">0,164</td><td style="background-color:rgba(var(--color-danger-rgb),0.050)">-0,142</td><td style="background-color:rgba(var(--color-danger-rgb),0.021)">-0,060</td><td style="background-color:rgba(var(--color-positive-rgb),0.003)">0,010</td><td style="background-color:rgba(var(--color-positive-rgb),0.000)">0,000</td><td style="background-color:rgba(var(--color-danger-rgb),0.009)">-0,026</td></tr><tr><th scope="row">FX-01</th><td style="background-color:rgba(var(--color-positive-rgb),0.000)">0,001</td><td class="corr-diag" style="background-color:rgba(var(--color-positive-rgb),0.350)">1,000</td><td style="background-color:rgba(var(--color-danger-rgb),0.008)">-0,023</td><td style="background-color:rgba(var(--color-danger-rgb),0.004)">-0,012</td><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0,003</td><td style="background-color:rgba(var(--color-danger-rgb),0.005)">-0,014</td><td style="background-color:rgba(var(--color-positive-rgb),0.007)">0,019</td><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0,002</td><td style="background-color:rgba(var(--color-danger-rgb),0.007)">-0,019</td><td style="background-color:rgba(var(--color-danger-rgb),0.010)">-0,030</td><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0,002</td></tr><tr><th scope="row">FX-02</th><td style="background-color:rgba(var(--color-positive-rgb),0.008)">0,022</td><td style="background-color:rgba(var(--color-danger-rgb),0.008)">-0,023</td><td class="corr-diag" style="background-color:rgba(var(--color-positive-rgb),0.350)">1,000</td><td style="background-color:rgba(var(--color-danger-rgb),0.003)">-0,010</td><td style="background-color:rgba(var(--color-danger-rgb),0.009)">-0,027</td><td style="background-color:rgba(var(--color-danger-rgb),0.011)">-0,031</td><td style="background-color:rgba(var(--color-danger-rgb),0.009)">-0,025</td><td style="background-color:rgba(var(--color-danger-rgb),0.007)">-0,019</td><td style="background-color:rgba(var(--color-danger-rgb),0.006)">-0,018</td><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0,004</td><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0,002</td></tr><tr><th scope="row">EQ-03</th><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0,003</td><td style="background-color:rgba(var(--color-danger-rgb),0.004)">-0,012</td><td style="background-color:rgba(var(--color-danger-rgb),0.003)">-0,010</td><td class="corr-diag" style="background-color:rgba(var(--color-positive-rgb),0.350)">1,000</td><td style="background-color:rgba(var(--color-positive-rgb),0.002)">0,006</td><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0,002</td><td style="background-color:rgba(var(--color-positive-rgb),0.011)">0,032</td><td style="background-color:rgba(var(--color-positive-rgb),0.002)">0,007</td><td style="background-color:rgba(var(--color-positive-rgb),0.007)">0,021</td><td style="background-color:rgba(var(--color-danger-rgb),0.003)">-0,009</td><td style="background-color:rgba(var(--color-positive-rgb),0.003)">0,009</td></tr><tr><th scope="row">CMD-01</th><td style="background-color:rgba(var(--color-positive-rgb),0.001)">0,003</td><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0,003</td><td style="background-color:rgba(var(--color-danger-rgb),0.009)">-0,027</td><td style="background-color:rgba(var(--color-positive-rgb),0.002)">0,006</td><td class="corr-diag" style="background-color:rgba(var(--color-positive-rgb),0.350)">1,000</td><td style="background-color:rgba(var(--color-danger-rgb),0.008)">-0,022</td><td style="background-color:rgba(var(--color-danger-rgb),0.000)">-0,001</td><td style="background-color:rgba(var(--color-positive-rgb),0.003)">0,010</td><td style="background-color:rgba(var(--color-positive-rgb),0.000)">0,001</td><td style="background-color:rgba(var(--color-danger-rgb),0.003)">-0,009</td><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0,003</td></tr><tr><th scope="row">FX-03</th><td style="background-color:rgba(var(--color-positive-rgb),0.057)">0,164</td><td style="background-color:rgba(var(--color-danger-rgb),0.005)">-0,014</td><td style="background-color:rgba(var(--color-danger-rgb),0.011)">-0,031</td><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0,002</td><td style="background-color:rgba(var(--color-danger-rgb),0.008)">-0,022</td><td class="corr-diag" style="background-color:rgba(var(--color-positive-rgb),0.350)">1,000</td><td style="background-color:rgba(var(--color-positive-rgb),0.011)">0,031</td><td style="background-color:rgba(var(--color-positive-rgb),0.005)">0,015</td><td style="background-color:rgba(var(--color-danger-rgb),0.007)">-0,019</td><td style="background-color:rgba(var(--color-danger-rgb),0.014)">-0,041</td><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0,003</td></tr><tr><th scope="row">FX-04</th><td style="background-color:rgba(var(--color-danger-rgb),0.050)">-0,142</td><td style="background-color:rgba(var(--color-positive-rgb),0.007)">0,019</td><td style="background-color:rgba(var(--color-danger-rgb),0.009)">-0,025</td><td style="background-color:rgba(var(--color-positive-rgb),0.011)">0,032</td><td style="background-color:rgba(var(--color-danger-rgb),0.000)">-0,001</td><td style="background-color:rgba(var(--color-positive-rgb),0.011)">0,031</td><td class="corr-diag" style="background-color:rgba(var(--color-positive-rgb),0.350)">1,000</td><td style="background-color:rgba(var(--color-danger-rgb),0.003)">-0,008</td><td style="background-color:rgba(var(--color-danger-rgb),0.016)">-0,045</td><td style="background-color:rgba(var(--color-danger-rgb),0.003)">-0,008</td><td style="background-color:rgba(var(--color-positive-rgb),0.001)">0,002</td></tr><tr><th scope="row">EQ-04</th><td style="background-color:rgba(var(--color-danger-rgb),0.021)">-0,060</td><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0,002</td><td style="background-color:rgba(var(--color-danger-rgb),0.007)">-0,019</td><td style="background-color:rgba(var(--color-positive-rgb),0.002)">0,007</td><td style="background-color:rgba(var(--color-positive-rgb),0.003)">0,010</td><td style="background-color:rgba(var(--color-positive-rgb),0.005)">0,015</td><td style="background-color:rgba(var(--color-danger-rgb),0.003)">-0,008</td><td class="corr-diag" style="background-color:rgba(var(--color-positive-rgb),0.350)">1,000</td><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0,002</td><td style="background-color:rgba(var(--color-danger-rgb),0.011)">-0,031</td><td style="background-color:rgba(var(--color-danger-rgb),0.000)">-0,001</td></tr><tr><th scope="row">EQ-05</th><td style="background-color:rgba(var(--color-positive-rgb),0.003)">0,010</td><td style="background-color:rgba(var(--color-danger-rgb),0.007)">-0,019</td><td style="background-color:rgba(var(--color-danger-rgb),0.006)">-0,018</td><td style="background-color:rgba(var(--color-positive-rgb),0.007)">0,021</td><td style="background-color:rgba(var(--color-positive-rgb),0.000)">0,001</td><td style="background-color:rgba(var(--color-danger-rgb),0.007)">-0,019</td><td style="background-color:rgba(var(--color-danger-rgb),0.016)">-0,045</td><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0,002</td><td class="corr-diag" style="background-color:rgba(var(--color-positive-rgb),0.350)">1,000</td><td style="background-color:rgba(var(--color-positive-rgb),0.002)">0,007</td><td style="background-color:rgba(var(--color-positive-rgb),0.013)">0,036</td></tr><tr><th scope="row">FX-05</th><td style="background-color:rgba(var(--color-positive-rgb),0.000)">0,000</td><td style="background-color:rgba(var(--color-danger-rgb),0.010)">-0,030</td><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0,004</td><td style="background-color:rgba(var(--color-danger-rgb),0.003)">-0,009</td><td style="background-color:rgba(var(--color-danger-rgb),0.003)">-0,009</td><td style="background-color:rgba(var(--color-danger-rgb),0.014)">-0,041</td><td style="background-color:rgba(var(--color-danger-rgb),0.003)">-0,008</td><td style="background-color:rgba(var(--color-danger-rgb),0.011)">-0,031</td><td style="background-color:rgba(var(--color-positive-rgb),0.002)">0,007</td><td class="corr-diag" style="background-color:rgba(var(--color-positive-rgb),0.350)">1,000</td><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0,002</td></tr><tr><th scope="row">FX-06</th><td style="background-color:rgba(var(--color-danger-rgb),0.009)">-0,026</td><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0,002</td><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0,002</td><td style="background-color:rgba(var(--color-positive-rgb),0.003)">0,009</td><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0,003</td><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0,003</td><td style="background-color:rgba(var(--color-positive-rgb),0.001)">0,002</td><td style="background-color:rgba(var(--color-danger-rgb),0.000)">-0,001</td><td style="background-color:rgba(var(--color-positive-rgb),0.013)">0,036</td><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0,002</td><td class="corr-diag" style="background-color:rgba(var(--color-positive-rgb),0.350)">1,000</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>Backtest histórico con datos de ticks reales · datos anonimizados.</p>
+      <p>Datos publicados: 2026-12-23; registro actualizado: 2026-12-22.</p>
+      <p><a href="../aviso-legal/">Aviso legal, privacidad y reutilización de datos</a></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="light dark">
+  <title>Página no encontrada / Page not found — QuantStudio Journal</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      color-scheme: light;
+      --bg: #F1EEE6;
+      --surface: #FAF8F2;
+      --border: #CAC3B6;
+      --text: #172027;
+      --muted: #565F65;
+      --accent: #2A5270;
+      --focus: #315E50;
+      --font-body: 'Segoe UI', Arial, sans-serif;
+      --font-editorial: 'STIX Two Text', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --bg: #111418;
+        --surface: #171C22;
+        --border: #38434E;
+        --text: #F1EEE6;
+        --muted: #A6ADB4;
+        --accent: #88A9C2;
+        --focus: #86B39F;
+      }
+    }
+    html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); }
+    body {
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      padding: 2rem 1.25rem;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      line-height: 1.55;
+    }
+    main { width: min(100%, 40rem); background: var(--surface); border: 1px solid var(--border); padding: 2rem; }
+    .eyebrow {
+      margin: 0 0 0.5rem;
+      color: var(--accent);
+      font-family: var(--font-editorial);
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+    }
+    h1 { margin: 0 0 1rem; color: var(--text); font-family: var(--font-editorial); font-size: clamp(1.8rem, 5vw, 2.4rem); line-height: 1.15; }
+    h2 { margin: 0 0 0.5rem; color: var(--text); font-family: var(--font-editorial); font-size: 1.25rem; line-height: 1.2; }
+    p { margin: 0 0 1rem; }
+    p:last-child { margin-bottom: 0; }
+    .en { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    a:hover { text-decoration-thickness: 2px; }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">404</p>
+    <h1>Página no encontrada</h1>
+    <p>La dirección no existe o cambió. <a href="/" data-home="es">Ir al inicio</a>.</p>
+    <div class="en" lang="en">
+      <h2>Page not found</h2>
+      <p>This address does not exist or has moved. <a href="/en/" data-home="en">Go to the English home</a>.</p>
+    </div>
+  </main>
+  <script>
+    (function () {
+      var path = window.location.pathname || "/";
+      var root = "/";
+      var mounts = ["/journal/", "/QuantResearchJournal/"];
+      for (var i = 0; i < mounts.length; i += 1) {
+        var mount = mounts[i];
+        if (path === mount.slice(0, -1) || path.indexOf(mount) === 0) {
+          root = mount;
+          break;
+        }
+      }
+      var links = document.querySelectorAll("[data-home]");
+      for (var j = 0; j < links.length; j += 1) {
+        links[j].href = root + (links[j].getAttribute("data-home") === "en" ? "en/" : "");
+      }
+    })();
+  </script>
+</body>
+</html>

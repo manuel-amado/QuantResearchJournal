@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rigor estadístico y pruebas múltiples — QuantStudio Journal</title>
+  <meta name="description" content="Ratio de Sharpe deflactado (DSR), probabilidad de sobreajuste del backtest (PBO) y umbral del estadístico t.">
+  <meta property="og:title" content="Rigor estadístico y pruebas múltiples — QuantStudio Journal">
+  <meta property="og:description" content="Ratio de Sharpe deflactado (DSR), probabilidad de sobreajuste del backtest (PBO) y umbral del estadístico t.">
+  <meta property="og:type" content="website">
+  <meta name="color-scheme" content="light dark">
+  <script src="../../assets/theme.895af9b5.js"></script>
+  <link rel="stylesheet" href="../../assets/tokens.f93bd457.css">
+  <link rel="stylesheet" href="../../assets/site.99d5c972.css">
+  <script src="../../assets/app.9685c383.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../">
+        <img class="brand-mark" src="../../assets/isotipo.2ee15b7a.svg" alt="" width="24" height="24" />
+        <span class="brand-name">QuantStudio <span class="brand-sub">Journal</span></span>
+      </a>
+      <button class="nav-menu-toggle" id="site-menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false">
+        <span class="nav-menu-mark" aria-hidden="true"></span>
+        <span>Menú</span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Navegación principal">
+        <a href="../../">Inicio</a><a href="../../cartera/">Cartera</a><a href="../../riesgo/">Riesgo</a><a href="../../correlacion/">Correlación</a><a href="../../fan-mc/">Estrés y MC</a><a href="../../metodo/" aria-current="page">Método</a>
+      </nav>
+      <div class="header-actions">
+        <button class="theme-toggle" id="theme-toggle" type="button"
+                data-label-dark="Modo oscuro" data-label-light="Modo claro"
+                data-aria-dark="Activar modo oscuro" data-aria-light="Activar modo claro"
+                aria-pressed="false">
+          <span class="theme-toggle-mark" aria-hidden="true"></span>
+          <span id="theme-toggle-label">Modo oscuro</span>
+        </button>
+        <a class="lang-switch" href="../../en/methodology/statistical-rigor/" hreflang="en" lang="en">EN<span class="sr-only"> Leer esta página en inglés</span></a>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+<nav class="breadcrumbs" aria-label="Ruta de navegación">
+  <a href="../../metodo/">Volver al método</a>
+  <span aria-hidden="true">/</span>
+  <span>Metodología</span>
+</nav>
+
+<section class="hero compact">
+  <div class="hero-copy">
+    <p class="eyebrow">Metodología</p>
+    <h1>Rigor estadístico y pruebas múltiples</h1>
+    <p class="lede">Por qué Sharpe no basta: el ratio de Sharpe deflactado (DSR) ajusta por pruebas múltiples y la probabilidad de sobreajuste del backtest (PBO) evalúa el riesgo fuera de muestra.</p>
+  </div>
+</section>
+
+<article class="prose essay-body"><h2>1. La maldición de las pruebas múltiples y el sesgo de selección</h2>
+<p>En investigación cuantitativa sistemática, evaluar <code>K</code> variantes candidatas sin ajustar los umbrales de significación garantiza falsos positivos. Con un nivel nominal <code>α = 0,05</code>:</p>
+<p class="formula">Tasa de falsos positivos = 1 − (1 − α)^K → 1,0 cuando K ≫ 100</p>
+<p>Las métricas tradicionales de backtest (Sharpe bruto, factor de beneficio (PF) bruto) se convierten en artefactos estadísticos cuando se prueban cientos o miles de combinaciones de parámetros sobre muestras históricas finitas.</p>
+<hr>
+<h2>2. La barrera del estadístico t de Harvey, Liu y Zhu (<code>t ≥ 3,00</code>)</h2>
+<p>Siguiendo a Harvey, Liu y Zhu (2016), los umbrales clásicos de significación (<code>t ≥ 2,00</code>) fallan cuando se buscan muchas hipótesis a la vez. Las líneas de investigación se contrastan con el umbral público de referencia:</p>
+<p class="formula">t = media(R) / (σ(R) / √N) ≥ 3,00</p>
+<p>Esta barrera controla el uso oportunista de los datos (<strong>data snooping</strong>) a lo largo de los ensayos acumulados. Las decisiones del registro pueden documentar excepciones o certificación conjunta de cesta, que la tabla pública no reconstruye.</p>
+<hr>
+<h2>3. El ratio de Sharpe deflactado (DSR; Bailey y López de Prado)</h2>
+<p>El DSR corrige el Sharpe observado por el número de pruebas (<code>K</code>), la longitud de la muestra (<code>T</code>), la asimetría (<code>γ3</code>) y la curtosis (<code>γ4</code>) de los retornos:</p>
+<p class="formula">DSR = Φ[ (SR − SR*) · √(T − 1) / √(1 − γ3·SR + ((γ4 − 1) / 4)·SR²) ]</p>
+<p><code>SR</code> es el Sharpe observado y <code>SR*</code> es el máximo Sharpe que se espera obtener solo por azar después de <code>K</code> ensayos independientes. El umbral público de referencia es <code>DSR &gt; 0,50</code>. Las decisiones del registro pueden documentar excepciones o certificación conjunta de cesta; la matriz pública compara cada estratégia con el umbral sin reproducir esas decisiones.</p>
+<hr>
+<h2>4. Probabilidad de sobreajuste del backtest (PBO &lt; 0,15)</h2>
+<p>Con <strong>validación cruzada combinatoria simétrica (CSCV)</strong>, las trayectorias de retorno se dividen en <code>S</code> subperiodos disjuntos y se recombinan en <code>binom(S, S/2)</code> particiones de muestra y fuera de muestra. Medimos la fracción de combinaciones en las que la mejor configuración dentro de la muestra rinde menos que la mediana fuera de muestra:</p>
+<ul><li><strong>Umbral de aceptación:</strong> <code>PBO &lt; 0,15</code>.</li><li><strong>Separación tripartita estricta:</strong> las estrategias se evalúan con una partición cronológica <code>65 % en muestra / 23 % fuera de muestra / 12 % reserva ciega</code>, sin poda posterior de parámetros por día u hora de calendario sin una razón económica fijada de antemano.</li></ul></article>
+
+<section class="essay-related" aria-labelledby="essays-more-title">
+  <h2 id="essays-more-title">Más ensayos</h2>
+  <ul class="essay-list"><li class="essay-item"><p class="essay-meta">Metodología</p><h3><a href="../robustez-beta/">Robustez, deriva de beta y ortogonalidad</a></h3><p>Cómo separar una prima estructural de la suerte de cola, la beta pasiva y las variantes correlacionadas.</p></li><li class="essay-item"><p class="essay-meta">Microestructura</p><h3><a href="../../microestructura/fricciones-reales/">Fricciones de ejecución y lastre de swap</a></h3><p>Por qué la simulación sintética sobreestima el resultado y cómo los ticks reales, los swaps y el deslizamiento cambian la validación.</p></li><li class="essay-item"><p class="essay-meta">Microestructura</p><h3><a href="../../microestructura/concurrencia-granularidad/">Crowding, concurrencia y granularidad de capital</a></h3><p>Tres límites reales al escalar una cartera: saturación de la señal, exposición simultánea y tamaño mínimo del contrato.</p></li></ul>
+</section>
+
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>Backtest histórico con datos de ticks reales · datos anonimizados.</p>
+      <p>Datos publicados: 2026-12-23; registro actualizado: 2026-12-22.</p>
+      <p><a href="../../aviso-legal/">Aviso legal, privacidad y reutilización de datos</a></p>
+    </div>
+  </footer>
+</body>
+</html>

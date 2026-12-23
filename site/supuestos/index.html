@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Supuestos y límites — QuantStudio Journal</title>
+  <meta name="description" content="Supuestos de contabilidad, datos, perfiles, ejecución y Monte Carlo utilizados en la publicación.">
+  <meta property="og:title" content="Supuestos y límites — QuantStudio Journal">
+  <meta property="og:description" content="Supuestos de contabilidad, datos, perfiles, ejecución y Monte Carlo utilizados en la publicación.">
+  <meta property="og:type" content="website">
+  <meta name="color-scheme" content="light dark">
+  <script src="../assets/theme.895af9b5.js"></script>
+  <link rel="stylesheet" href="../assets/tokens.f93bd457.css">
+  <link rel="stylesheet" href="../assets/site.99d5c972.css">
+  <script src="../assets/app.9685c383.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../">
+        <img class="brand-mark" src="../assets/isotipo.2ee15b7a.svg" alt="" width="24" height="24" />
+        <span class="brand-name">QuantStudio <span class="brand-sub">Journal</span></span>
+      </a>
+      <button class="nav-menu-toggle" id="site-menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false">
+        <span class="nav-menu-mark" aria-hidden="true"></span>
+        <span>Menú</span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Navegación principal">
+        <a href="../">Inicio</a><a href="../cartera/">Cartera</a><a href="../riesgo/">Riesgo</a><a href="../correlacion/">Correlación</a><a href="../fan-mc/">Estrés y MC</a><a href="../metodo/">Método</a>
+      </nav>
+      <div class="header-actions">
+        <button class="theme-toggle" id="theme-toggle" type="button"
+                data-label-dark="Modo oscuro" data-label-light="Modo claro"
+                data-aria-dark="Activar modo oscuro" data-aria-light="Activar modo claro"
+                aria-pressed="false">
+          <span class="theme-toggle-mark" aria-hidden="true"></span>
+          <span id="theme-toggle-label">Modo oscuro</span>
+        </button>
+        <a class="lang-switch" href="../en/assumptions/" hreflang="en" lang="en">EN<span class="sr-only"> Leer esta página en inglés</span></a>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+<section class="hero compact">
+  <div class="hero-copy">
+    <h1>Supuestos y límites</h1>
+    <p class="lede">Qué supone la publicación y qué no puede afirmar.</p>
+  </div>
+</section>
+
+<article class="prose"><h2>Contabilidad y comparación</h2>
+<ul><li>Las cifras usan contabilidad lineal, sin reinversión de beneficios.</li><li>Las rentabilidades netas descuentan comisiones y deslizamiento estimado.</li><li>Los perfiles usan escenarios, reglas y composiciones de estrategias distintos. No deben compararse por importe absoluto.</li><li>El perfil “capital propio” no representa una cuenta real ni una recomendación de asignación.</li></ul>
+<h2>Histórico y composición</h2>
+<ul><li>La cartera histórica no tuvo todas las estrategias desde el inicio.</li><li>Las estrategias incluidas en la publicación pueden tener ventanas, fuentes y modelos de ejecución distintos.</li><li>El registro de gobernanza define el estado de cada estrategia; la publicación define qué evidencia se muestra.</li></ul>
+<h2>Ejecución y datos</h2>
+<ul><li><code>Model=4</code> indica una validación con ticks reales cuando el informe dispone de esa evidencia.</li><li>“Cobertura declarada” describe el campo publicado; no sustituye la revisión del informe individual.</li><li>Los datos públicos están agregados y anonimizados. No incluyen reglas de entrada y salida, credenciales, cuentas, brókeres comerciales ni rutas.</li></ul>
+<h2>Monte Carlo</h2>
+<ul><li>Las permutaciones reordenan las operaciones pasadas. No crean escenarios nuevos ni predicen el futuro.</li><li>La rentabilidad final coincide en todas las permutaciones; la lectura relevante es el riesgo de trayectoria.</li><li>La frontera de escenarios y la simulación de trayectoria parten del mismo perfil de referencia; la frontera añade multiplicadores de riesgo y la simulación muestra la trayectoria de las permutaciones.</li></ul>
+<h2>Qué no establece esta publicación</h2>
+<ul><li>No acredita una cuenta auditada en vivo.</li><li>No demuestra protección del capital ni resultados futuros.</li><li>No convierte un umbral público en una garantía de rendimiento.</li><li>No reemplaza la revisión del informe, el registro y el método de cada estrategia.</li></ul>
+<blockquote><p>Última revisión del texto: 2026-12-23.</p></blockquote></article>
+
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>Backtest histórico con datos de ticks reales · datos anonimizados.</p>
+      <p>Datos publicados: 2026-12-23; registro actualizado: 2026-12-22.</p>
+      <p><a href="../aviso-legal/">Aviso legal, privacidad y reutilización de datos</a></p>
+    </div>
+  </footer>
+</body>
+</html>

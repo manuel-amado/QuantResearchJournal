@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Statistical rigor and multiple testing — QuantStudio Journal</title>
+  <meta name="description" content="Deflated Sharpe ratio (DSR), probability of backtest overfitting (PBO) and the t-statistic hurdle.">
+  <meta property="og:title" content="Statistical rigor and multiple testing — QuantStudio Journal">
+  <meta property="og:description" content="Deflated Sharpe ratio (DSR), probability of backtest overfitting (PBO) and the t-statistic hurdle.">
+  <meta property="og:type" content="website">
+  <meta name="color-scheme" content="light dark">
+  <script src="../../../assets/theme.895af9b5.js"></script>
+  <link rel="stylesheet" href="../../../assets/tokens.f93bd457.css">
+  <link rel="stylesheet" href="../../../assets/site.99d5c972.css">
+  <script src="../../../assets/app.9685c383.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../">
+        <img class="brand-mark" src="../../../assets/isotipo.2ee15b7a.svg" alt="" width="24" height="24" />
+        <span class="brand-name">QuantStudio <span class="brand-sub">Journal</span></span>
+      </a>
+      <button class="nav-menu-toggle" id="site-menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false">
+        <span class="nav-menu-mark" aria-hidden="true"></span>
+        <span>Menu</span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+        <a href="../../">Home</a><a href="../../portfolio/">Portfolio</a><a href="../../risk/">Risk</a><a href="../../correlation/">Correlation</a><a href="../../monte-carlo/">Stress &amp; MC</a><a href="../../method/" aria-current="page">Method</a>
+      </nav>
+      <div class="header-actions">
+        <button class="theme-toggle" id="theme-toggle" type="button"
+                data-label-dark="Dark mode" data-label-light="Light mode"
+                data-aria-dark="Enable dark mode" data-aria-light="Enable light mode"
+                aria-pressed="false">
+          <span class="theme-toggle-mark" aria-hidden="true"></span>
+          <span id="theme-toggle-label">Dark mode</span>
+        </button>
+        <a class="lang-switch" href="../../../metodologia/rigor-estadistico/" hreflang="es" lang="es">ES<span class="sr-only"> Read this page in Spanish</span></a>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../../method/">Back to method</a>
+  <span aria-hidden="true">/</span>
+  <span>Methodology</span>
+</nav>
+
+<section class="hero compact">
+  <div class="hero-copy">
+    <p class="eyebrow">Methodology</p>
+    <h1>Statistical rigor and multiple testing</h1>
+    <p class="lede">Why Sharpe alone is not enough: the Deflated Sharpe ratio (DSR) adjusts for multiple testing, while probability of backtest overfitting (PBO) estimates out-of-sample risk.</p>
+  </div>
+</section>
+
+<article class="prose essay-body"><h2>1. The multiple testing curse and selection bias</h2>
+<p>In systematic quantitative research, evaluating <code>K</code> candidate variations without adjusting the significance thresholds guarantees false positives. At a nominal level of <code>α = 0.05</code>:</p>
+<p class="formula">False discovery rate = 1 − (1 − α)^K → 1.0 when K ≫ 100</p>
+<p>Traditional backtest metrics (gross Sharpe ratio, raw Profit Factor) become statistical artifacts when hundreds or thousands of parameter combinations are tested on finite historical samples.</p>
+<hr>
+<h2>2. The Harvey, Liu and Zhu significance hurdle (<code>t ≥ 3.00</code>)</h2>
+<p>Following Harvey, Liu and Zhu (2016), classical significance thresholds (<code>t ≥ 2.00</code>) fail when many hypotheses are searched at once. Research lines are checked against the public reference hurdle:</p>
+<p class="formula">t = mean(R) / (σ(R) / √N) ≥ 3.00</p>
+<p>This hurdle controls data snooping across cumulative research trials. Registry decisions may document exceptions or joint sleeve certification, which the public table does not reconstruct.</p>
+<hr>
+<h2>3. The Deflated Sharpe Ratio (Bailey and López de Prado)</h2>
+<p>The Deflated Sharpe Ratio (<code>DSR</code>) corrects the observed Sharpe ratio for the number of trials (<code>K</code>), sample length (<code>T</code>), skewness (<code>γ3</code>) and kurtosis (<code>γ4</code>) of returns:</p>
+<p class="formula">DSR = Φ[ (SR − SR*) · √(T − 1) / √(1 − γ3·SR + ((γ4 − 1) / 4)·SR²) ]</p>
+<p><code>SR</code> is the observed Sharpe ratio and <code>SR*</code> is the maximum Sharpe ratio expected from chance alone after <code>K</code> independent trials. The public reference hurdle is <code>DSR &gt; 0.50</code>. Registry decisions may document exceptions or joint sleeve certification; the public matrix compares each strategy with the hurdle without reconstructing those decisions.</p>
+<hr>
+<h2>4. Probability of backtest overfitting (<code>PBO &lt; 0.15</code>)</h2>
+<p>With <strong>combinatorially symmetric cross-validation (CSCV)</strong>, return paths are split into <code>S</code> disjoint sub-periods and recombined across <code>binom(S, S/2)</code> in-sample and out-of-sample splits. We measure the fraction of combinations in which the best in-sample configuration underperforms the out-of-sample median:</p>
+<ul><li><strong>Acceptance threshold:</strong> <code>PBO &lt; 0.15</code>.</li><li><strong>Strict tripartite segregation:</strong> strategies are evaluated under a chronological <code>65% in-sample / 23% out-of-sample / 12% blind holdout</code> partition, with no post-hoc parameter pruning by calendar day or hour without an economic rationale fixed in advance.</li></ul></article>
+
+<section class="essay-related" aria-labelledby="essays-more-title">
+  <h2 id="essays-more-title">More essays</h2>
+  <ul class="essay-list"><li class="essay-item"><p class="essay-meta">Methodology</p><h3><a href="../robustness-beta/">Robustness, beta drift and orthogonality</a></h3><p>How to separate a structural premium from tail luck, passive beta and correlated variants.</p></li><li class="essay-item"><p class="essay-meta">Microstructure</p><h3><a href="../../microstructure/retail-friction/">Execution frictions and swap drag</a></h3><p>Why synthetic simulation overstates results, and how real ticks, swaps and slippage change validation.</p></li><li class="essay-item"><p class="essay-meta">Microstructure</p><h3><a href="../../microstructure/crowding-concurrency/">Crowding, concurrency and capital granularity</a></h3><p>Three real limits when scaling a portfolio: signal saturation, simultaneous exposure and minimum contract size.</p></li></ul>
+</section>
+
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>Historical backtest with real-tick data · anonymized public cut.</p>
+      <p>Data published: 2026-12-23; registry updated: 2026-12-22.</p>
+      <p><a href="../../legal/">Legal notice, privacy and data reuse</a></p>
+    </div>
+  </footer>
+</body>
+</html>

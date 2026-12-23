@@ -1,0 +1,721 @@
+/* Mejora progresiva del Journal: filtro, selector de Series y descargas SVG/PNG. */
+(function () {
+  "use strict";
+  document.documentElement.classList.add("js");
+
+  function bindFilter(input) {
+    var grid = document.querySelector(input.dataset.filterTarget || "");
+    if (!grid) return;
+    var items = Array.from(grid.querySelectorAll("[data-filter-item]"));
+    var countEl = document.getElementById(input.dataset.filterCount || "");
+    var template = input.dataset.template || "{shown} / {total}";
+    function update() {
+      var q = (input.value || "").toLowerCase().trim();
+      var shown = 0;
+      items.forEach(function (el) {
+        var haystack = (el.dataset.search || el.textContent || "").toLowerCase();
+        var hit = !q || haystack.indexOf(q) !== -1;
+        el.hidden = !hit;
+        if (hit) shown += 1;
+      });
+      if (countEl) {
+        countEl.textContent = template
+          .replace("{shown}", String(shown))
+          .replace("{total}", String(items.length));
+      }
+    }
+    input.addEventListener("input", update);
+    update();
+  }
+
+  function escXml(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function fmtNum(value, decimals, lang) {
+    var num = Number(value);
+    if (!isFinite(num)) return "";
+    if (Math.abs(num) < 0.5 * Math.pow(10, -decimals)) num = 0;
+    try {
+      return num.toLocaleString(lang === "es" ? "es-ES" : "en-US", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    } catch (_) {
+      return num.toFixed(decimals);
+    }
+  }
+
+  function buildSeriesSvg(profile, lang, ariaLabel, compact) {
+    var points = (profile.points || []).map(function (pt) {
+      return [pt[0], Number(pt[1])];
+    });
+    if (!points.length) return "";
+    var xs = points.map(function (pt) { return pt[0]; });
+    var ys = points.map(function (pt) { return pt[1]; });
+    if (!xs.length) return "";
+
+    var W = compact ? 460 : 900;
+    var H = compact ? 300 : 360;
+    var ml = compact ? 48 : 64;
+    var mr = compact ? 12 : 20;
+    var mt = 16;
+    var mb = compact ? 36 : 42;
+    var yTicks = compact ? 4 : 5;
+    var xTicks = compact ? 3 : 5;
+    var pw = W - ml - mr, ph = H - mt - mb;
+    var xMin = Math.min.apply(null, xs);
+    var xMax = Math.max.apply(null, xs);
+    if (xMax <= xMin) xMax = xMin + 1;
+    var yLo = Math.min(0, Math.min.apply(null, ys));
+    var yHi = Math.max(0, Math.max.apply(null, ys));
+    var yPad = (yHi - yLo) * 0.06 || 1;
+    yLo -= yPad;
+    yHi += yPad;
+
+    function px(v) { return ml + (v - xMin) / (xMax - xMin) * pw; }
+    function py(v) { return mt + (yHi - v) / (yHi - yLo) * ph; }
+    function monthLabel(ord) {
+      var d = new Date((ord - 719163) * 86400000);
+      var m = String(d.getUTCMonth() + 1).padStart(2, "0");
+      return d.getUTCFullYear() + "-" + m;
+    }
+
+    var textAttrs = ' fill="var(--color-muted)" font-family="Segoe UI, Arial, sans-serif" font-size="14"';
+    var out = [
+      '<svg xmlns="http://www.w3.org/2000/svg" class="chart-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + escXml(ariaLabel) + '">',
+      "<title>" + escXml(ariaLabel) + "</title>"
+    ];
+    var i;
+    for (i = 0; i < yTicks; i++) {
+      var val = yLo + (yHi - yLo) * i / (yTicks - 1);
+      var y = py(val);
+      out.push('<line class="chart-grid" stroke="var(--color-border)" stroke-width="1" x1="' + ml + '" y1="' + y.toFixed(1) +
+        '" x2="' + (W - mr) + '" y2="' + y.toFixed(1) + '"/>');
+      out.push('<text class="chart-text"' + textAttrs + ' x="' + (ml - 8) + '" y="' + (y + 4).toFixed(1) +
+        '" text-anchor="end">' + escXml(fmtNum(val, 1, lang)) + " %</text>");
+    }
+    for (i = 0; i < xTicks; i++) {
+      var xv = xMin + (xMax - xMin) * i / (xTicks - 1);
+      var x = px(xv);
+      out.push('<line class="chart-grid" stroke="var(--color-border)" stroke-width="1" x1="' + x.toFixed(1) + '" y1="' + mt +
+        '" x2="' + x.toFixed(1) + '" y2="' + (H - mb) + '"/>');
+      var anchor = x < ml + 12 ? "start" : (x > W - mr - 12 ? "end" : "middle");
+      out.push('<text class="chart-text"' + textAttrs + ' x="' + x.toFixed(1) + '" y="' + (H - mb + 24) +
+        '" text-anchor="' + anchor + '">' + escXml(monthLabel(xv)) + "</text>");
+    }
+    var d = "M" + points.map(function (pt) {
+      return px(pt[0]).toFixed(1) + "," + py(pt[1]).toFixed(1);
+    }).join(" L");
+    out.push('<path d="' + d + '" fill="none" stroke="' + profile.color +
+      '" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>');
+    out.push("</svg>");
+    return out.join("");
+  }
+
+  function initSeriesChart() {
+    var dataEl = document.getElementById("series-data");
+    var host = document.getElementById("series-chart");
+    if (!dataEl || !host) return;
+    var payload;
+    try {
+      payload = JSON.parse(dataEl.textContent);
+    } catch (_) {
+      return;
+    }
+    var profileSel = document.getElementById("series-profile");
+    var balanceInput = document.getElementById("series-balance");
+    var balanceLabel = document.getElementById("series-balance-label");
+    var balanceOutput = document.getElementById("series-balance-output");
+    var legendEl = document.getElementById("series-legend");
+    var statusEl = document.getElementById("series-status");
+    var netPnlEl = document.getElementById("series-net-pnl");
+    var finalBalanceEl = document.getElementById("series-final-balance");
+    var returnEl = document.getElementById("series-return");
+    var annualReturnEl = document.getElementById("series-annual-return");
+    var tradesEl = document.getElementById("series-trades");
+    var enginesEl = document.getElementById("series-engines");
+    var timeline = document.getElementById("series-timeline");
+    if (!profileSel || !balanceInput || !payload || !payload.profiles) return;
+    var lastCompact = null;
+
+    function findProfile(key) {
+      for (var i = 0; i < payload.profiles.length; i++) {
+        if (payload.profiles[i].key === key) return payload.profiles[i];
+      }
+      return payload.profiles[0];
+    }
+
+    function formatUsd(value) {
+      return fmtNum(value, 2, payload.lang) + " USD";
+    }
+
+    function render() {
+      var profile = findProfile(profileSel.value);
+      var selectedStep = null;
+      var selectedProfile = profile;
+      var balance = Number(profile.base_capital) || Number(payload.fixedCapital) || 100000;
+      var tradeCount = profile.trade_count;
+      var activeEngineCount = profile.active_engine_count;
+      var capitalSteps = profile.capital_steps || [];
+      if (capitalSteps.length) {
+        var index = Math.max(0, Math.min(
+          Number(balanceInput.value) || 0,
+          capitalSteps.length - 1
+        ));
+        balanceInput.min = "0";
+        balanceInput.max = String(capitalSteps.length - 1);
+        balanceInput.step = "1";
+        balanceInput.disabled = false;
+        balanceInput.value = String(index);
+        selectedStep = capitalSteps[index];
+        selectedProfile = Object.assign({}, profile, { points: selectedStep.points });
+        balance = Number(selectedStep.capital) || balance;
+        tradeCount = selectedStep.trade_count;
+        activeEngineCount = selectedStep.active_engine_count;
+      } else {
+        balanceInput.disabled = true;
+      }
+      var capitalText = fmtNum(balance, 0, payload.lang);
+      if (balanceLabel) {
+        balanceLabel.textContent = selectedStep
+          ? payload.labels.axiCapital
+          : payload.labels.ftmoCapital;
+      }
+      var aria = payload.labels.aria
+        .replace("{profile}", profile.label)
+        .replace("{capital}", capitalText)
+        .replace("{engines}", fmtNum(activeEngineCount, 0, payload.lang));
+      var compact = (host.clientWidth || 900) < 560;
+      lastCompact = compact;
+      var svg = buildSeriesSvg(selectedProfile, payload.lang, aria, compact);
+      if (svg) host.innerHTML = svg;
+      host.setAttribute("aria-label", aria);
+      if (legendEl) {
+        legendEl.innerHTML = '<li><span class="legend-swatch" style="background:' +
+          profile.color + '" aria-hidden="true"></span>' + escXml(profile.label) + "</li>";
+      }
+      var finalReturnPct = Number(profile.points[profile.points.length - 1][1]);
+      var activePoints = profile.points;
+      if (selectedStep && selectedStep.points.length) {
+        finalReturnPct = Number(selectedStep.points[selectedStep.points.length - 1][1]);
+        activePoints = selectedStep.points;
+      }
+      var yearsSpan = 0;
+      if (activePoints && activePoints.length >= 2) {
+        yearsSpan = Math.max(0.01, (Number(activePoints[activePoints.length - 1][0]) - Number(activePoints[0][0])) / 365.25);
+      }
+      var annualReturnPct = yearsSpan > 0 ? finalReturnPct / yearsSpan : 0;
+      var finalPnl = balance * finalReturnPct / 100;
+      if (balanceOutput) balanceOutput.textContent = capitalText + " USD";
+      balanceInput.setAttribute("aria-valuetext", capitalText + " USD");
+      if (netPnlEl) netPnlEl.textContent = formatUsd(finalPnl);
+      if (returnEl) returnEl.textContent = fmtNum(finalReturnPct, 2, payload.lang) + " %";
+      if (annualReturnEl) annualReturnEl.textContent = fmtNum(annualReturnPct, 2, payload.lang) + " % / " + (payload.lang === "es" ? "año" : "yr");
+      if (finalBalanceEl) finalBalanceEl.textContent = formatUsd(balance + finalPnl);
+      if (tradesEl) tradesEl.textContent = fmtNum(tradeCount, 0, payload.lang);
+      if (enginesEl) enginesEl.textContent = fmtNum(activeEngineCount, 0, payload.lang);
+      if (timeline) {
+        Array.from(timeline.querySelectorAll("[data-timeline-profile]")).forEach(function (group) {
+          var correctProfile = group.dataset.timelineProfile === profile.key;
+          var correctCapital = selectedStep
+            ? group.dataset.timelineCapital === String(balance)
+            : !group.dataset.timelineCapital;
+          group.hidden = !(correctProfile && correctCapital);
+        });
+      }
+      if (statusEl) {
+        statusEl.textContent = payload.labels.status
+          .replace("{profile}", profile.label)
+          .replace("{capital}", capitalText)
+          .replace("{engines}", fmtNum(activeEngineCount, 0, payload.lang));
+      }
+    }
+
+    profileSel.addEventListener("change", render);
+    balanceInput.addEventListener("input", render);
+    var resizeTimer = null;
+    window.addEventListener("resize", function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        if (((host.clientWidth || 900) < 560) !== lastCompact) render();
+      }, 120);
+    });
+    render();
+  }
+
+  function initSimulator() {
+    var dataEl = document.getElementById("sim-data");
+    if (!dataEl) return;
+    var payload;
+    try {
+      payload = JSON.parse(dataEl.textContent);
+    } catch (_) {
+      return;
+    }
+    var profileSel = document.getElementById("sim-profile");
+    var multInput = document.getElementById("sim-mult");
+    var riskWrap = document.getElementById("sim-risk-wrap");
+    var capitalInput = document.getElementById("sim-capital");
+    var capitalWrap = document.getElementById("sim-capital-wrap");
+    var capitalOut = document.getElementById("sim-capital-value");
+    var multOut = document.getElementById("sim-mult-value");
+    var sweetBadge = document.getElementById("sim-sweet");
+    var noteEl = document.getElementById("sim-note");
+    var toggle = document.getElementById("sim-toggle");
+    var simBar = document.getElementById("sim-bar");
+    var simRoot = simBar ? simBar.closest(".sim-bar") : null;
+    var ddItem = document.getElementById("sim-dd-item");
+    var out = {
+      cagr: document.getElementById("sim-cagr"),
+      dd: document.getElementById("sim-dd"),
+      mcDd: document.getElementById("sim-mc-dd"),
+      breach: document.getElementById("sim-breach")
+    };
+    var labels = {
+      mcDd: document.getElementById("sim-mc-label"),
+      breach: document.getElementById("sim-breach-label")
+    };
+    if (!profileSel || !multInput || !payload || !payload.profiles) return;
+    var lang = payload.lang === "es" ? "es" : "en";
+
+    function fmtNum(value, decimals) {
+      var num = Number(value);
+      if (!isFinite(num)) return "—";
+      try {
+        return num.toLocaleString(lang === "es" ? "es-ES" : "en-US", {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+      } catch (_) {
+        return num.toFixed(decimals);
+      }
+    }
+
+    function pct(value) {
+      return value === null || value === undefined || !isFinite(Number(value))
+        ? "—"
+        : fmtNum(value, 2) + " %";
+    }
+
+    function findProfile(key) {
+      for (var i = 0; i < payload.profiles.length; i++) {
+        if (payload.profiles[i].key === key) return payload.profiles[i];
+      }
+      return payload.profiles[0];
+    }
+
+    // Cada perfil es una lista de puntos publicados: la frontera con varios
+    // El perfil con un solo punto usa su referencia de riesgo como valor fijo.
+    function sweetOf(points) {
+      for (var i = 0; i < points.length; i++) {
+        if (points[i].sweet) return points[i];
+      }
+      return null;
+    }
+
+    function clamp(value, lo, hi) {
+      return Math.min(hi, Math.max(lo, value));
+    }
+
+    function interpolate(points, m) {
+      if (m <= points[0].mult) return points[0];
+      var last = points[points.length - 1];
+      if (m >= last.mult) return last;
+      for (var i = 1; i < points.length; i++) {
+        var a = points[i - 1];
+        var b = points[i];
+        if (m <= b.mult) {
+          var span = b.mult - a.mult;
+          var t = span > 0 ? (m - a.mult) / span : 0;
+          return {
+            mult: m,
+            cagr: a.cagr + (b.cagr - a.cagr) * t,
+            dd: a.dd + (b.dd - a.dd) * t,
+            mcDd: a.mcDd + (b.mcDd - a.mcDd) * t,
+            breach: a.breach + (b.breach - a.breach) * t
+          };
+        }
+      }
+      return last;
+    }
+
+    function setText(el, text) {
+      if (el) el.textContent = text;
+    }
+
+    function show(el, visible) {
+      if (el) el.hidden = !visible;
+    }
+
+    function applyRange(profile, resetValue) {
+      var points = profile.points || [];
+      if (points.length > 1) {
+        var lo = points[0].mult;
+        var hi = points[points.length - 1].mult;
+        multInput.min = String(lo);
+        multInput.max = String(hi);
+        var current = Number(multInput.value);
+        if (resetValue || !isFinite(current) || current < lo || current > hi) {
+          var sweet = sweetOf(points);
+          multInput.value = String(clamp(sweet ? sweet.mult : 1, lo, hi));
+        }
+      } else {
+        multInput.min = "";
+        multInput.max = "";
+      }
+    }
+
+    function render() {
+      var profile = findProfile(profileSel.value);
+      var points = profile.points || [];
+      var isCapital = profile.kind === "capital";
+      if (isCapital) {
+        multInput.min = "";
+        multInput.max = "";
+        var index = clamp(Number(capitalInput.value) || 0, 0, points.length - 1);
+        var point = points[index] || {};
+        capitalInput.value = String(index);
+        var capitalText = fmtNum(point.capital, 0) + " USD";
+        capitalOut.textContent = capitalText;
+        capitalInput.setAttribute("aria-valuetext", capitalText);
+        setText(out.cagr, pct(point.cagr));
+        setText(out.dd, pct(point.dd));
+        setText(out.mcDd, fmtNum(point.trades, 0));
+        setText(out.breach, fmtNum(point.engines, 0) + " / " + fmtNum(point.nativeTotal, 0));
+        setText(labels.mcDd, payload.lang === "es" ? "Operaciones históricas" : "Historical trades");
+        setText(labels.breach, payload.lang === "es" ? "Estrategias incluidas" : "Included strategies");
+        show(sweetBadge, false);
+      } else if (points.length > 1) {
+        applyRange(profile, false);
+        var m = Number(multInput.value);
+        var active = interpolate(points, m);
+        setText(out.cagr, pct(active.cagr));
+        setText(out.dd, pct(active.dd));
+        setText(out.mcDd, pct(active.mcDd));
+        setText(out.breach, pct(active.breach));
+        setText(multOut, fmtNum(m, 2) + " ×");
+        var sweet = sweetOf(points);
+        show(sweetBadge, Boolean(sweet && Math.abs(m - sweet.mult) < 0.03));
+      } else {
+        var point = points[0] || {};
+        setText(out.cagr, pct(point.cagr));
+        setText(out.dd, pct(point.dd));
+        setText(out.mcDd, pct(point.mcDd));
+        setText(out.breach, pct(point.breach));
+        show(sweetBadge, false);
+      }
+      if (!isCapital) {
+        setText(labels.mcDd, payload.lang === "es"
+          ? "Drawdown simulado p95 · frontera"
+          : "Simulated drawdown p95 · frontier");
+        setText(labels.breach, payload.lang === "es"
+          ? "Prob. de superar algún límite · frontera"
+          : "Any-limit breach probability · frontier");
+      }
+      if (noteEl) {
+        noteEl.textContent = isCapital ? payload.axiNote : payload.noFrontierNote;
+      }
+      show(riskWrap, !isCapital && points.length > 1);
+      show(capitalWrap, isCapital && points.length > 0);
+      show(ddItem, points.length > 0);
+      show(noteEl, isCapital || points.length <= 1);
+    }
+
+    if (toggle && simRoot) {
+      var mobileQuery = window.matchMedia("(max-width: 760px)");
+      var mobileMode = mobileQuery.matches;
+      function setCollapsed(collapsed) {
+        if (collapsed) simRoot.classList.add("is-collapsed");
+        else simRoot.classList.remove("is-collapsed");
+        toggle.setAttribute("aria-expanded", collapsed ? "false" : "true");
+        toggle.textContent = collapsed
+          ? (payload.lang === "es" ? "Mostrar escenario" : "Show scenario")
+          : (payload.lang === "es" ? "Ocultar escenario" : "Hide scenario");
+      }
+      setCollapsed(mobileMode);
+      toggle.addEventListener("click", function () {
+        setCollapsed(!simRoot.classList.contains("is-collapsed"));
+      });
+      window.addEventListener("resize", function () {
+        var nextMobileMode = window.matchMedia("(max-width: 760px)").matches;
+        if (nextMobileMode !== mobileMode) {
+          mobileMode = nextMobileMode;
+          setCollapsed(mobileMode);
+        }
+      });
+    }
+
+    profileSel.addEventListener("change", function () {
+      var profile = findProfile(profileSel.value);
+      if (profile.kind === "capital" && capitalInput) capitalInput.value = "0";
+      else applyRange(profile, true);
+      render();
+    });
+    multInput.addEventListener("input", render);
+    if (capitalInput) capitalInput.addEventListener("input", render);
+    render();
+  }
+
+  function downloadBlob(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function serializeSvg(svg) {
+    var clone = svg.cloneNode(true);
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    var rootStyle = window.getComputedStyle(document.documentElement);
+    for (var i = 0; i < rootStyle.length; i++) {
+      var property = rootStyle[i];
+      if (property.indexOf("--color-") === 0) {
+        var value = rootStyle.getPropertyValue(property).trim();
+        if (value) clone.style.setProperty(property, value);
+      }
+    }
+    var box = svg.viewBox && svg.viewBox.baseVal;
+    var width = box && box.width ? box.width : 900;
+    var height = box && box.height ? box.height : 360;
+    clone.setAttribute("width", String(width));
+    clone.setAttribute("height", String(height));
+    return {
+      text: new XMLSerializer().serializeToString(clone),
+      width: width,
+      height: height
+    };
+  }
+
+  function downloadChart(btn) {
+    var figure = btn.closest("figure");
+    var svg = figure && figure.querySelector("svg.chart-svg");
+    if (!svg) return;
+    var base = btn.dataset.fileBase || "quantstudio-chart";
+    var out = serializeSvg(svg);
+    if (btn.dataset.downloadChart === "svg") {
+      downloadBlob(new Blob([out.text], { type: "image/svg+xml;charset=utf-8" }), base + ".svg");
+      return;
+    }
+    var img = new Image();
+    var url = URL.createObjectURL(new Blob([out.text], { type: "image/svg+xml;charset=utf-8" }));
+    img.onload = function () {
+      var scale = 2;
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.round(out.width * scale);
+      canvas.height = Math.round(out.height * scale);
+      var ctx = canvas.getContext("2d");
+      if (!ctx) {
+        URL.revokeObjectURL(url);
+        return;
+      }
+      ctx.fillStyle = window.getComputedStyle(document.documentElement)
+        .getPropertyValue("--color-bg").trim() || "#F1EEE6";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(function (blob) {
+        if (blob) downloadBlob(blob, base + ".png");
+      }, "image/png");
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); };
+    img.src = url;
+  }
+
+  function bindDownloads() {
+    document.querySelectorAll("[data-download-chart]").forEach(function (btn) {
+      btn.addEventListener("click", function () { downloadChart(btn); });
+    });
+  }
+
+  function initMobileMenu() {
+    var toggle = document.getElementById("site-menu-toggle");
+    var nav = document.getElementById("site-nav");
+    var header = toggle ? toggle.closest(".site-header") : null;
+    if (!toggle || !nav || !header) return;
+    function setOpen(open) {
+      header.classList.toggle("menu-open", open);
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    toggle.addEventListener("click", function () {
+      setOpen(!header.classList.contains("menu-open"));
+    });
+    nav.addEventListener("click", function (event) {
+      if (event.target.closest("a")) setOpen(false);
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && header.classList.contains("menu-open")) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    document.addEventListener("click", function (event) {
+      if (header.classList.contains("menu-open") && !header.contains(event.target)) setOpen(false);
+    });
+    var desktop = window.matchMedia("(min-width: 621px)");
+    function closeOnDesktop() { if (desktop.matches) setOpen(false); }
+    if (desktop.addEventListener) desktop.addEventListener("change", closeOnDesktop);
+    else if (desktop.addListener) desktop.addListener(closeOnDesktop);
+  }
+
+  function initLanding() {
+    if (typeof document.querySelector !== "function") return;
+    var landing = document.querySelector(".landing");
+    if (!landing) return;
+    var reduce = false;
+    try {
+      reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    } catch (_) {}
+    if (reduce) return;
+    var supportsView = false;
+    try {
+      supportsView = !!(window.CSS && CSS.supports && CSS.supports("(animation-timeline: view()) and (animation-range: entry)"));
+    } catch (_) {}
+    if (!supportsView && "IntersectionObserver" in window) {
+      landing.classList.add("landing-fallback");
+      var revealObserver = new IntersectionObserver(function (entries, obs) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-visible");
+          obs.unobserve(entry.target);
+        });
+      }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+      Array.prototype.forEach.call(landing.querySelectorAll(".reveal, .reading-paths"), function (el) {
+        revealObserver.observe(el);
+      });
+    }
+    var hero = landing.querySelector(".landing-hero");
+    if (hero && hero.addEventListener && window.matchMedia &&
+        window.matchMedia("(hover: hover) and (pointer: fine)").matches && window.requestAnimationFrame) {
+      var tiltQueued = false;
+      var lastPointer = null;
+      function applyTilt() {
+        tiltQueued = false;
+        if (!lastPointer) return;
+        var rect = hero.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        var nx = Math.max(-1, Math.min(1, ((lastPointer.clientX - rect.left) / rect.width - 0.5) * 2));
+        var ny = Math.max(-1, Math.min(1, ((lastPointer.clientY - rect.top) / rect.height - 0.5) * 2));
+        hero.style.setProperty("--hero-tilt-x", (nx * 5).toFixed(2) + "px");
+        hero.style.setProperty("--hero-tilt-y", (ny * 4).toFixed(2) + "px");
+      }
+      hero.addEventListener("pointermove", function (event) {
+        lastPointer = event;
+        if (!tiltQueued) {
+          tiltQueued = true;
+          window.requestAnimationFrame(applyTilt);
+        }
+      });
+      hero.addEventListener("pointerleave", function () {
+        lastPointer = null;
+        hero.style.removeProperty("--hero-tilt-x");
+        hero.style.removeProperty("--hero-tilt-y");
+      });
+    }
+
+    var counters = landing.querySelectorAll("[data-count-to]");
+    if (!counters.length || !("IntersectionObserver" in window) || !window.requestAnimationFrame) return;
+    var lang = (document.documentElement.lang || "es").toLowerCase().indexOf("en") === 0 ? "en" : "es";
+
+    function formatCount(value, decimals, suffix) {
+      var num = Number(value);
+      if (!isFinite(num)) return "";
+      var text;
+      try {
+        text = num.toLocaleString(lang === "es" ? "es-ES" : "en-US", {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+      } catch (_) {
+        text = num.toFixed(decimals);
+      }
+      return text + suffix;
+    }
+
+    function countUp(el) {
+      var target = Number(el.getAttribute("data-count-to"));
+      var decimals = parseInt(el.getAttribute("data-count-decimals") || "0", 10) || 0;
+      var suffix = el.getAttribute("data-count-suffix") || "";
+      if (!isFinite(target)) return;
+      var duration = 900;
+      var startTime = null;
+      function step(now) {
+        if (startTime === null) startTime = now;
+        var progress = Math.min(1, (now - startTime) / duration);
+        var eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = formatCount(target * eased, decimals, suffix);
+        if (progress < 1) requestAnimationFrame(step);
+        else el.textContent = formatCount(target, decimals, suffix);
+      }
+      el.textContent = formatCount(0, decimals, suffix);
+      requestAnimationFrame(step);
+    }
+
+    var countObserver = new IntersectionObserver(function (entries, obs) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        countUp(entry.target);
+        obs.unobserve(entry.target);
+      });
+    }, { threshold: 0.5 });
+    Array.prototype.forEach.call(counters, function (el) {
+      countObserver.observe(el);
+    });
+  }
+
+  function initHeroSignature() {
+    var root = document.getElementById("hero-signature");
+    if (!root) return;
+    var tabs = Array.prototype.slice.call(root.querySelectorAll("[data-hero-profile]"));
+    var panels = Array.prototype.slice.call(root.querySelectorAll("[data-hero-panel]"));
+    if (!tabs.length || !panels.length) return;
+
+    function activate(profileKey, focusTab) {
+      tabs.forEach(function (tab) {
+        var on = tab.getAttribute("data-hero-profile") === profileKey;
+        tab.setAttribute("aria-selected", on ? "true" : "false");
+        tab.classList.toggle("is-active", on);
+        tab.tabIndex = on ? 0 : -1;
+        if (on && focusTab) tab.focus();
+      });
+      panels.forEach(function (panel) {
+        var on = panel.getAttribute("data-hero-panel") === profileKey;
+        panel.hidden = !on;
+      });
+    }
+
+    tabs.forEach(function (tab, index) {
+      tab.addEventListener("click", function () {
+        activate(tab.getAttribute("data-hero-profile"), false);
+      });
+      tab.addEventListener("keydown", function (event) {
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight" && event.key !== "Home" && event.key !== "End") return;
+        event.preventDefault();
+        var next = index;
+        if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+        else if (event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === "Home") next = 0;
+        else if (event.key === "End") next = tabs.length - 1;
+        activate(tabs[next].getAttribute("data-hero-profile"), true);
+      });
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    initMobileMenu();
+    document.querySelectorAll("[data-filter-target]").forEach(bindFilter);
+    bindDownloads();
+    initSeriesChart();
+    initSimulator();
+    initHeroSignature();
+    initLanding();
+  });
+})();

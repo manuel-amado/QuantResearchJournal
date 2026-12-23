@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Execution frictions and swap drag — QuantStudio Journal</title>
+  <meta name="description" content="Bar close versus real ticks, cross-broker swap drag and adverse slippage stress.">
+  <meta property="og:title" content="Execution frictions and swap drag — QuantStudio Journal">
+  <meta property="og:description" content="Bar close versus real ticks, cross-broker swap drag and adverse slippage stress.">
+  <meta property="og:type" content="website">
+  <meta name="color-scheme" content="light dark">
+  <script src="../../../assets/theme.895af9b5.js"></script>
+  <link rel="stylesheet" href="../../../assets/tokens.f93bd457.css">
+  <link rel="stylesheet" href="../../../assets/site.99d5c972.css">
+  <script src="../../../assets/app.9685c383.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../">
+        <img class="brand-mark" src="../../../assets/isotipo.2ee15b7a.svg" alt="" width="24" height="24" />
+        <span class="brand-name">QuantStudio <span class="brand-sub">Journal</span></span>
+      </a>
+      <button class="nav-menu-toggle" id="site-menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false">
+        <span class="nav-menu-mark" aria-hidden="true"></span>
+        <span>Menu</span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+        <a href="../../">Home</a><a href="../../portfolio/">Portfolio</a><a href="../../risk/">Risk</a><a href="../../correlation/">Correlation</a><a href="../../monte-carlo/">Stress &amp; MC</a><a href="../../method/" aria-current="page">Method</a>
+      </nav>
+      <div class="header-actions">
+        <button class="theme-toggle" id="theme-toggle" type="button"
+                data-label-dark="Dark mode" data-label-light="Light mode"
+                data-aria-dark="Enable dark mode" data-aria-light="Enable light mode"
+                aria-pressed="false">
+          <span class="theme-toggle-mark" aria-hidden="true"></span>
+          <span id="theme-toggle-label">Dark mode</span>
+        </button>
+        <a class="lang-switch" href="../../../microestructura/fricciones-reales/" hreflang="es" lang="es">ES<span class="sr-only"> Read this page in Spanish</span></a>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../../method/">Back to method</a>
+  <span aria-hidden="true">/</span>
+  <span>Microstructure</span>
+</nav>
+
+<section class="hero compact">
+  <div class="hero-copy">
+    <p class="eyebrow">Microstructure</p>
+    <h1>Execution frictions and swap drag</h1>
+    <p class="lede">Why synthetic simulation overstates results, and how real ticks, swaps and slippage change validation.</p>
+  </div>
+</section>
+
+<article class="prose essay-body"><h2>1. Bar-close illusion versus real-tick (<code>Model=4</code>) execution</h2>
+<p>Backtests computed only on OHLC closing prices systematically overstate expectancy and understate tail risk. In live commercial execution:</p>
+<ul><li><strong>Intra-bar path dependency:</strong> liquidity voids occur inside volatile bars; stop-loss orders execute before take-profit targets are ever reached when path order is modeled tick by tick.</li><li><strong>Stop-level and freeze-zone constraints:</strong> brokers enforce minimum stop distances and spread buffers that invalidate tight mean-reversion triggers modeled at mid-price.</li><li><strong>Rollover widening:</strong> bid-ask spreads expand non-linearly during the daily interbank rollover transition, turning paper profits into realized slippage losses.</li></ul>
+<p>Therefore, all validation in this program mandates real historical commercial broker ticks (<code>Model=4</code>) under native broker routing, never synthetic open-price or mid-quote approximations.</p>
+<hr>
+<h2>2. Overnight financing and cross-broker swap drag</h2>
+<p>In multi-day positions across FX, indices, commodities and digital assets, cumulative interbank financing costs (swaps) often rival or exceed gross algorithmic alpha:</p>
+<ul><li><strong>Triple-swap concentration:</strong> mid-week settlement rollovers apply <code>3×</code> overnight financing charges and create sharp discontinuities for medium-horizon holds.</li><li><strong>Cross-broker asymmetry:</strong> long and short swap schedules vary widely between liquidity providers, so an anomaly viable at one commercial venue can turn negative at another.</li><li><strong>Zero-swap baseline audits:</strong> separating gross structural edge from financing drag confirms whether alpha stems from genuine order-flow imbalance or hidden carry sensitivity.</li></ul>
+<hr>
+<h2>3. Adverse slippage retention stress (<code>≥ 75%</code>)</h2>
+<p>To make sure a strategy is not an artifact of the zero-friction assumption, every candidate is stressed under severe artificial execution degradation (<code>1.5×–2.0×</code> spread and slippage penalties, plus gap-open shocks). Only strategies that retain <strong>at least <code>75%</code> of baseline net profit</strong> under adverse friction qualify for portfolio certification.</p></article>
+
+<section class="essay-related" aria-labelledby="essays-more-title">
+  <h2 id="essays-more-title">More essays</h2>
+  <ul class="essay-list"><li class="essay-item"><p class="essay-meta">Methodology</p><h3><a href="../../methodology/statistical-rigor/">Statistical rigor and multiple testing</a></h3><p>Why Sharpe alone is not enough: the Deflated Sharpe ratio (DSR) adjusts for multiple testing, while probability of backtest overfitting (PBO) estimates out-of-sample risk.</p></li><li class="essay-item"><p class="essay-meta">Methodology</p><h3><a href="../../methodology/robustness-beta/">Robustness, beta drift and orthogonality</a></h3><p>How to separate a structural premium from tail luck, passive beta and correlated variants.</p></li><li class="essay-item"><p class="essay-meta">Microstructure</p><h3><a href="../crowding-concurrency/">Crowding, concurrency and capital granularity</a></h3><p>Three real limits when scaling a portfolio: signal saturation, simultaneous exposure and minimum contract size.</p></li></ul>
+</section>
+
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>Historical backtest with real-tick data · anonymized public cut.</p>
+      <p>Data published: 2026-12-23; registry updated: 2026-12-22.</p>
+      <p><a href="../../legal/">Legal notice, privacy and data reuse</a></p>
+    </div>
+  </footer>
+</body>
+</html>

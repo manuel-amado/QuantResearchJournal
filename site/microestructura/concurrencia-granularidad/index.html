@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crowding, concurrencia y granularidad de capital — QuantStudio Journal</title>
+  <meta name="description" content="Decaimiento de alfa por crowding, concurrencia viva con sweep-line y lote mínimo por perfil.">
+  <meta property="og:title" content="Crowding, concurrencia y granularidad de capital — QuantStudio Journal">
+  <meta property="og:description" content="Decaimiento de alfa por crowding, concurrencia viva con sweep-line y lote mínimo por perfil.">
+  <meta property="og:type" content="website">
+  <meta name="color-scheme" content="light dark">
+  <script src="../../assets/theme.895af9b5.js"></script>
+  <link rel="stylesheet" href="../../assets/tokens.f93bd457.css">
+  <link rel="stylesheet" href="../../assets/site.99d5c972.css">
+  <script src="../../assets/app.9685c383.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../">
+        <img class="brand-mark" src="../../assets/isotipo.2ee15b7a.svg" alt="" width="24" height="24" />
+        <span class="brand-name">QuantStudio <span class="brand-sub">Journal</span></span>
+      </a>
+      <button class="nav-menu-toggle" id="site-menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false">
+        <span class="nav-menu-mark" aria-hidden="true"></span>
+        <span>Menú</span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Navegación principal">
+        <a href="../../">Inicio</a><a href="../../cartera/">Cartera</a><a href="../../riesgo/">Riesgo</a><a href="../../correlacion/">Correlación</a><a href="../../fan-mc/">Estrés y MC</a><a href="../../metodo/" aria-current="page">Método</a>
+      </nav>
+      <div class="header-actions">
+        <button class="theme-toggle" id="theme-toggle" type="button"
+                data-label-dark="Modo oscuro" data-label-light="Modo claro"
+                data-aria-dark="Activar modo oscuro" data-aria-light="Activar modo claro"
+                aria-pressed="false">
+          <span class="theme-toggle-mark" aria-hidden="true"></span>
+          <span id="theme-toggle-label">Modo oscuro</span>
+        </button>
+        <a class="lang-switch" href="../../en/microstructure/crowding-concurrency/" hreflang="en" lang="en">EN<span class="sr-only"> Leer esta página en inglés</span></a>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+<nav class="breadcrumbs" aria-label="Ruta de navegación">
+  <a href="../../metodo/">Volver al método</a>
+  <span aria-hidden="true">/</span>
+  <span>Microestructura</span>
+</nav>
+
+<section class="hero compact">
+  <div class="hero-copy">
+    <p class="eyebrow">Microestructura</p>
+    <h1>Crowding, concurrencia y granularidad de capital</h1>
+    <p class="lede">Tres límites reales al escalar una cartera: saturación de la señal, exposición simultánea y tamaño mínimo del contrato.</p>
+  </div>
+</section>
+
+<article class="prose essay-body"><h2>1. Crowding y decaimiento de alfa (Chordia, Subrahmanyam y Tong)</h2>
+<p>La literatura empírica de microestructura muestra que las anomalías técnicas simples y muy publicadas sufren un <strong>decaimiento progresivo de alfa</strong> cuando el capital institucional y el minorista se agolpa en las mismas bolsas de liquidez:</p>
+<ul><li>Al caer los costes de transacción y comoditizarse la ejecución algorítmica de osciladores diarios y rupturas clásicas, los estadísticos <code>t</code> fuera de muestra se comprimen hacia cero.</li><li>Las ventajas sostenibles persisten sobre todo en <strong>restricciones institucionales estructurales</strong>: rebalanceos obligatorios de índices, flujos de liquidez de calendario, transiciones de régimen de volatilidad y asimetrías de transferencia de riesgo entre activos en las que la contraparte es insensible al precio.</li></ul>
+<hr>
+<h2>2. Concurrencia viva frente al sesgo de agregación por fecha de cierre</h2>
+<p>Evaluar una cartera multi-estrategia solo por las marcas de tiempo de las operaciones cerradas (<code>out_date</code>) deja puntos ciegos peligrosos:</p>
+<ul><li><strong>Exposición máxima oculta:</strong> varias estrategias pueden cerrar en días distintos y haber estado abiertos a la vez durante el mismo shock macro. El drawdown realizado de la cartera puede romper los límites de riesgo aunque las estadísticas por fecha de cierre parezcan benignas.</li><li><strong>Auditoría de concurrencia con barrido de intervalos:</strong> una contabilidad exacta de intervalos abiertos mide la exposición máxima simultánea en <code>R</code> tick a tick en todo el conjunto y aplica topes estrictos de concurrencia (por ejemplo, <code>≤ 3,5R–5,0R</code> según el mandato de la cuenta) antes de asignar capital.</li></ul>
+<hr>
+<h2>3. Granularidad del lote mínimo y factibilidad de capital</h2>
+<p>Los pesos teóricos de paridad de volatilidad fallan en cuentas finitas sujetas a tamaños mínimos de contrato en bolsa o CFD (<code>0,01</code> lotes o incrementos de contrato):</p>
+<ul><li><strong>Distorsión por redondeo:</strong> en cuentas pequeñas, redondear hacia arriba o hacia abajo presupuestos fraccionarios de riesgo hasta el paso mínimo negociable rompe la asignación de riesgo igualado y concentra la varianza de la cartera en instrumentos de alto valor por tick.</li><li><strong>Elegibilidad por perfil:</strong> en vez de forzar una cartera teórica única sobre bases de capital incompatibles, se audita la factibilidad física del lote en cada nivel de cuenta y se deshabilitan los vehículos no elegibles en lugar de distorsionar el riesgo de la posición.</li></ul></article>
+
+<section class="essay-related" aria-labelledby="essays-more-title">
+  <h2 id="essays-more-title">Más ensayos</h2>
+  <ul class="essay-list"><li class="essay-item"><p class="essay-meta">Metodología</p><h3><a href="../../metodologia/rigor-estadistico/">Rigor estadístico y pruebas múltiples</a></h3><p>Por qué Sharpe no basta: el ratio de Sharpe deflactado (DSR) ajusta por pruebas múltiples y la probabilidad de sobreajuste del backtest (PBO) evalúa el riesgo fuera de muestra.</p></li><li class="essay-item"><p class="essay-meta">Metodología</p><h3><a href="../../metodologia/robustez-beta/">Robustez, deriva de beta y ortogonalidad</a></h3><p>Cómo separar una prima estructural de la suerte de cola, la beta pasiva y las variantes correlacionadas.</p></li><li class="essay-item"><p class="essay-meta">Microestructura</p><h3><a href="../fricciones-reales/">Fricciones de ejecución y lastre de swap</a></h3><p>Por qué la simulación sintética sobreestima el resultado y cómo los ticks reales, los swaps y el deslizamiento cambian la validación.</p></li></ul>
+</section>
+
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>Backtest histórico con datos de ticks reales · datos anonimizados.</p>
+      <p>Datos publicados: 2026-12-23; registro actualizado: 2026-12-22.</p>
+      <p><a href="../../aviso-legal/">Aviso legal, privacidad y reutilización de datos</a></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assumptions and limits — QuantStudio Journal</title>
+  <meta name="description" content="Accounting, data, profile, execution and Monte Carlo assumptions used in the public cut.">
+  <meta property="og:title" content="Assumptions and limits — QuantStudio Journal">
+  <meta property="og:description" content="Accounting, data, profile, execution and Monte Carlo assumptions used in the public cut.">
+  <meta property="og:type" content="website">
+  <meta name="color-scheme" content="light dark">
+  <script src="../../assets/theme.895af9b5.js"></script>
+  <link rel="stylesheet" href="../../assets/tokens.f93bd457.css">
+  <link rel="stylesheet" href="../../assets/site.99d5c972.css">
+  <script src="../../assets/app.9685c383.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../">
+        <img class="brand-mark" src="../../assets/isotipo.2ee15b7a.svg" alt="" width="24" height="24" />
+        <span class="brand-name">QuantStudio <span class="brand-sub">Journal</span></span>
+      </a>
+      <button class="nav-menu-toggle" id="site-menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false">
+        <span class="nav-menu-mark" aria-hidden="true"></span>
+        <span>Menu</span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+        <a href="../">Home</a><a href="../portfolio/">Portfolio</a><a href="../risk/">Risk</a><a href="../correlation/">Correlation</a><a href="../monte-carlo/">Stress &amp; MC</a><a href="../method/">Method</a>
+      </nav>
+      <div class="header-actions">
+        <button class="theme-toggle" id="theme-toggle" type="button"
+                data-label-dark="Dark mode" data-label-light="Light mode"
+                data-aria-dark="Enable dark mode" data-aria-light="Enable light mode"
+                aria-pressed="false">
+          <span class="theme-toggle-mark" aria-hidden="true"></span>
+          <span id="theme-toggle-label">Dark mode</span>
+        </button>
+        <a class="lang-switch" href="../../supuestos/" hreflang="es" lang="es">ES<span class="sr-only"> Read this page in Spanish</span></a>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+<section class="hero compact">
+  <div class="hero-copy">
+    <h1>Assumptions and limits</h1>
+    <p class="lede">What the public cut assumes and what it cannot establish.</p>
+  </div>
+</section>
+
+<article class="prose"><h2>Accounting and comparison</h2>
+<ul><li>Figures use linear accounting without reinvesting profits.</li><li>Net returns deduct fees and estimated slippage.</li><li>Profiles use different scenarios, rules and strategy sets. They must not be compared by absolute amount.</li><li>The “own capital” profile does not represent a real account or an allocation recommendation.</li></ul>
+<h2>History and composition</h2>
+<ul><li>The historical portfolio did not have every strategy from the start.</li><li>Strategies included in the public cut may have different windows, sources and execution models.</li><li>The governance registry defines strategy status; the public cut defines which evidence is shown.</li></ul>
+<h2>Execution and data</h2>
+<ul><li><code>Model=4</code> indicates real-tick validation when the report contains that evidence.</li><li>“Declared coverage” describes the published field; it does not replace review of the individual report.</li><li>Public data is aggregated and anonymized. It contains no entry or exit rules, credentials, accounts, commercial broker names or paths.</li></ul>
+<h2>Monte Carlo</h2>
+<ul><li>Permutations reorder past trades. They do not create new scenarios or predict the future.</li><li>Final return is the same across permutations; the relevant reading is path risk.</li><li>The scenario frontier and path simulation start from the same reference profile; the frontier adds risk multipliers and the simulation shows the permutation path.</li></ul>
+<h2>What the cut does not establish</h2>
+<ul><li>It does not demonstrate an audited live account.</li><li>It does not prove capital protection or future results.</li><li>It does not turn a public hurdle into a performance guarantee.</li><li>It does not replace review of each strategy&#x27;s report, registry record and method.</li></ul>
+<blockquote><p>Text last reviewed: 2026-12-23.</p></blockquote></article>
+
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>Historical backtest with real-tick data · anonymized public cut.</p>
+      <p>Data published: 2026-12-23; registry updated: 2026-12-22.</p>
+      <p><a href="../legal/">Legal notice, privacy and data reuse</a></p>
+    </div>
+  </footer>
+</body>
+</html>
