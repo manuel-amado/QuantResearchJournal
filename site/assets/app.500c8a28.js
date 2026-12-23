@@ -267,6 +267,9 @@
     var sweetBadge = document.getElementById("sim-sweet");
     var noteEl = document.getElementById("sim-note");
     var toggle = document.getElementById("sim-toggle");
+    var statusEl = document.getElementById("sim-status");
+    var presetWrap = document.getElementById("sim-presets");
+    var presetBtns = document.querySelectorAll ? Array.prototype.slice.call(document.querySelectorAll("[data-sim-preset]")) : [];
     var simBar = document.getElementById("sim-bar");
     var simRoot = simBar ? simBar.closest(".sim-bar") : null;
     var ddItem = document.getElementById("sim-dd-item");
@@ -282,6 +285,60 @@
     };
     if (!profileSel || !multInput || !payload || !payload.profiles) return;
     var lang = payload.lang === "es" ? "es" : "en";
+
+    function hasProfile(key) {
+      for (var i = 0; i < payload.profiles.length; i++) {
+        if (payload.profiles[i].key === key) return true;
+      }
+      return false;
+    }
+
+    function readUrlState() {
+      if (typeof window === "undefined" || !window.location || typeof URLSearchParams === "undefined") return;
+      var params;
+      try {
+        params = new URLSearchParams(window.location.search || "");
+      } catch (_) {
+        return;
+      }
+      var profileKey = params.get("perfil") || params.get("profile");
+      if (profileKey && hasProfile(profileKey)) profileSel.value = profileKey;
+      var profile = findProfile(profileSel.value);
+      if (profile.kind === "capital" && params.get("capital") && capitalInput) {
+        var capital = Number(params.get("capital"));
+        var capitalPoints = profile.points || [];
+        for (var i = 0; i < capitalPoints.length; i++) {
+          if (Number(capitalPoints[i].capital) === capital) {
+            capitalInput.value = String(i);
+            break;
+          }
+        }
+      } else if (params.get("mult")) {
+        var parsed = Number(params.get("mult"));
+        var points = profile.points || [];
+        if (isFinite(parsed) && points.length > 1) {
+          var lo = points[0].mult;
+          var hi = points[points.length - 1].mult;
+          if (parsed >= lo && parsed <= hi) multInput.value = String(parsed);
+        }
+      }
+    }
+
+    function writeUrlState(profile, value) {
+      if (typeof window === "undefined" || !window.history || typeof window.history.replaceState !== "function") return;
+      if (typeof URLSearchParams === "undefined" || !window.location) return;
+      try {
+        var params = new URLSearchParams(window.location.search || "");
+        params.set("perfil", profile.key);
+        params.delete("mult");
+        params.delete("capital");
+        if (profile.kind === "capital" && value !== null) params.set("capital", String(value));
+        else if (profile.kind !== "capital" && value !== null) params.set("mult", String(value));
+        var query = params.toString();
+        var next = window.location.pathname + (query ? "?" + query : "") + window.location.hash;
+        window.history.replaceState(null, "", next);
+      } catch (_) {}
+    }
 
     function fmtNum(value, decimals) {
       var num = Number(value);
@@ -374,6 +431,7 @@
       var profile = findProfile(profileSel.value);
       var points = profile.points || [];
       var isCapital = profile.kind === "capital";
+      var urlValue = null;
       if (isCapital) {
         multInput.min = "";
         multInput.max = "";
@@ -390,6 +448,7 @@
         setText(labels.mcDd, payload.lang === "es" ? "Operaciones históricas" : "Historical trades");
         setText(labels.breach, payload.lang === "es" ? "Estrategias incluidas" : "Included strategies");
         show(sweetBadge, false);
+        urlValue = point.capital !== undefined ? point.capital : null;
       } else if (points.length > 1) {
         applyRange(profile, false);
         var m = Number(multInput.value);
@@ -401,6 +460,7 @@
         setText(multOut, fmtNum(m, 2) + " ×");
         var sweet = sweetOf(points);
         show(sweetBadge, Boolean(sweet && Math.abs(m - sweet.mult) < 0.03));
+        urlValue = m;
       } else {
         var point = points[0] || {};
         setText(out.cagr, pct(point.cagr));
@@ -422,8 +482,25 @@
       }
       show(riskWrap, !isCapital && points.length > 1);
       show(capitalWrap, isCapital && points.length > 0);
+      show(presetWrap, !isCapital && points.length > 1);
       show(ddItem, points.length > 0);
       show(noteEl, isCapital || points.length <= 1);
+      presetBtns.forEach(function (btn) {
+        var on = !isCapital && points.length > 1 && Math.abs(Number(btn.dataset.simMult) - Number(multInput.value)) < 0.03;
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      if (statusEl) {
+        var parts = [
+          (lang === "es" ? "Perfil " : "Profile ") + profile.label,
+          urlValue !== null && !isCapital ? fmtNum(Number(multInput.value), 2) + " ×" : "",
+          "CAGR " + (out.cagr ? out.cagr.textContent : "—"),
+          (lang === "es" ? "Drawdown " : "Drawdown ") + (out.dd ? out.dd.textContent : "—"),
+          (lang === "es" ? "Prob. límite " : "Breach prob. ") + (out.breach ? out.breach.textContent : "—"),
+          (isCapital ? (lang === "es" ? "Operaciones " : "Trades ") : (lang === "es" ? "DD simulado p95 " : "Simulated DD p95 ")) + (out.mcDd ? out.mcDd.textContent : "—")
+        ].filter(Boolean);
+        setText(statusEl, parts.join(" · ") + ".");
+      }
+      writeUrlState(profile, urlValue);
     }
 
     if (toggle && simRoot) {
@@ -458,6 +535,14 @@
     });
     multInput.addEventListener("input", render);
     if (capitalInput) capitalInput.addEventListener("input", render);
+    presetBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (btn.dataset.simMult === undefined) return;
+        multInput.value = String(btn.dataset.simMult);
+        render();
+      });
+    });
+    readUrlState();
     render();
   }
 
@@ -497,7 +582,14 @@
 
   function downloadChart(btn) {
     var figure = btn.closest("figure");
-    var svg = figure && figure.querySelector("svg.chart-svg");
+    var svg = null;
+    if (figure) {
+      var svgs = Array.prototype.slice.call(figure.querySelectorAll("svg.chart-svg"));
+      for (var i = 0; i < svgs.length; i++) {
+        if (window.getComputedStyle(svgs[i]).display !== "none") { svg = svgs[i]; break; }
+      }
+      if (!svg && svgs.length) svg = svgs[0];
+    }
     if (!svg) return;
     var base = btn.dataset.fileBase || "quantstudio-chart";
     var out = serializeSvg(svg);
@@ -709,8 +801,34 @@
     });
   }
 
+  function initPageIndex() {
+    var main = document.getElementById("main");
+    if (!main || main.querySelector(".landing-hero, .page-index")) return;
+    var heads = Array.prototype.slice.call(main.querySelectorAll("h2[id]")).filter(function (h) {
+      return !h.closest(".page-index");
+    });
+    if (heads.length < 2 || !document.createElement) return;
+    var details = document.createElement("details");
+    details.className = "page-index";
+    var summary = document.createElement("summary");
+    summary.textContent = document.documentElement.lang === "en" ? "Page index" : "Índice de la página";
+    details.appendChild(summary);
+    var list = document.createElement("ol");
+    heads.forEach(function (h) {
+      var li = document.createElement("li");
+      var a = document.createElement("a");
+      a.href = "#" + h.id;
+      a.textContent = h.textContent;
+      li.appendChild(a);
+      list.appendChild(li);
+    });
+    details.appendChild(list);
+    main.insertBefore(details, main.firstChild);
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initMobileMenu();
+    initPageIndex();
     document.querySelectorAll("[data-filter-target]").forEach(bindFilter);
     bindDownloads();
     initSeriesChart();
