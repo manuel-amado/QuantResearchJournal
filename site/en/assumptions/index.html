@@ -5,14 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Assumptions and limits — QuantStudio Journal</title>
   <meta name="description" content="Accounting, data, profile, execution and Monte Carlo assumptions used in the public cut.">
+  <link rel="canonical" href="https://manuel-amado.github.io/QuantResearchJournal/en/assumptions/">
+  <link rel="alternate" hreflang="en" href="https://manuel-amado.github.io/QuantResearchJournal/en/assumptions/">
+  <link rel="alternate" hreflang="es" href="https://manuel-amado.github.io/QuantResearchJournal/supuestos/">
+  <link rel="alternate" hreflang="x-default" href="https://manuel-amado.github.io/QuantResearchJournal/supuestos/">
   <meta property="og:title" content="Assumptions and limits — QuantStudio Journal">
   <meta property="og:description" content="Accounting, data, profile, execution and Monte Carlo assumptions used in the public cut.">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://manuel-amado.github.io/QuantResearchJournal/en/assumptions/">
+  <meta property="og:image" content="https://manuel-amado.github.io/QuantResearchJournal/assets/social-card.be45de70.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Assumptions and limits — QuantStudio Journal">
+  <meta name="twitter:description" content="Accounting, data, profile, execution and Monte Carlo assumptions used in the public cut.">
+  <meta name="twitter:image" content="https://manuel-amado.github.io/QuantResearchJournal/assets/social-card.be45de70.png">
   <meta name="color-scheme" content="light dark">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Assumptions and limits — QuantStudio Journal","description":"Accounting, data, profile, execution and Monte Carlo assumptions used in the public cut.","url":"https://manuel-amado.github.io/QuantResearchJournal/en/assumptions/","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"QuantStudio Journal","url":"https://manuel-amado.github.io/QuantResearchJournal/"}}</script>
   <script src="../../assets/theme.895af9b5.js"></script>
   <link rel="stylesheet" href="../../assets/tokens.f93bd457.css">
-  <link rel="stylesheet" href="../../assets/site.0321e991.css">
-  <script src="../../assets/app.544240c6.js" defer></script>
+  <link rel="stylesheet" href="../../assets/site.20de9f36.css">
+  <script src="../../assets/app.967e72f1.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -60,7 +75,17 @@
 <ul><li>Permutations reorder past trades. They do not create new scenarios or predict the future.</li><li>Final return is the same across permutations; the relevant reading is path risk.</li><li>The scenario frontier and path simulation start from the same reference profile; the frontier adds risk multipliers and the simulation shows the permutation path.</li></ul>
 <h2>What the cut does not establish</h2>
 <ul><li>It does not demonstrate an audited live account.</li><li>It does not prove capital protection or future results.</li><li>It does not turn a public hurdle into a performance guarantee.</li><li>It does not replace review of each strategy&#x27;s report, registry record and method.</li></ul>
-<blockquote><p>Text last reviewed: 2026-12-24.</p></blockquote></article>
+<blockquote><p>Text last reviewed: 2026-12-24.</p></blockquote>
+<section class="live-parity" aria-labelledby="live-parity-title">
+<div class="section-head">
+<h2 id="live-parity-title">Live versus backtest parity</h2>
+<p class="note">Out-of-sample evidence from closed live fills, aggregated and anonymized.</p>
+</div>
+<p class="note live-parity-coverage">Strategies with sufficient sample: 0 of 13. Closed fills observed in active engines: 23.</p>
+<p class="note live-parity-pending">No strategy has yet reached the minimum of 30 closed fills; 13 engines remain withheld for insufficient sample.</p>
+<p class="note">Publication rule: a strategy is shown only with at least 30 closed fills. ON_TRACK if live PF ≥ 1.00 and swap drag &lt; 22%; DRIFT_ALERT if live PF &lt; 1.00 or swap drag ≥ 22%.</p>
+<p class="note live-parity-meta">Read-only audit; data cut: 2026-12-24. Dataset version: f77988364408. <a class="text-link" href="../../data/public_metrics.json">Download public data (JSON)</a></p>
+</section></article>
 
   </main>
   <footer class="site-footer">

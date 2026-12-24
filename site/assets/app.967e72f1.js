@@ -1001,6 +1001,57 @@
     start();
   }
 
+  function initChronologicalTimeline() {
+    var figure = document.getElementById("is-oos-timeline-figure");
+    if (!figure) return;
+    var note = document.getElementById("is-oos-timeline-note");
+    var steps = Array.prototype.slice.call(figure.querySelectorAll("[data-timeline-step]"));
+    var toggle = document.getElementById("is-oos-timeline-toggle");
+    function selectStep(step) {
+      figure.setAttribute("data-active-step", step);
+      steps.forEach(function (btn) {
+        var active = btn.getAttribute("data-timeline-step") === step;
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      if (note) {
+        var text = figure.getAttribute("data-note-" + step);
+        if (text) note.textContent = text;
+      }
+    }
+    steps.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        selectStep(btn.getAttribute("data-timeline-step"));
+      });
+    });
+    if (toggle) {
+      toggle.addEventListener("click", function () {
+        var paused = figure.classList.toggle("is-paused");
+        toggle.setAttribute("aria-pressed", paused ? "true" : "false");
+        var label = paused ? toggle.getAttribute("data-play-label") : toggle.getAttribute("data-pause-label");
+        if (label) toggle.textContent = label;
+      });
+    }
+  }
+
+  function initChronologicalDumbbell() {
+    var figure = document.getElementById("is-oos-dumbbell-figure");
+    if (!figure) return;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !("IntersectionObserver" in window)) {
+      figure.classList.add("is-inview");
+      return;
+    }
+    var observer = new IntersectionObserver(function (entries, obs) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          figure.classList.add("is-inview");
+          obs.unobserve(figure);
+        }
+      });
+    }, { rootMargin: "0px 0px -10% 0px", threshold: 0.15 });
+    observer.observe(figure);
+  }
+
   function initPageIndex() {
     var main = document.getElementById("main");
     if (!main || main.querySelector(".landing-hero, .page-index")) return;
@@ -1035,5 +1086,7 @@
     initSimulator();
     initLanding();
     initHeroFusion();
+    initChronologicalTimeline();
+    initChronologicalDumbbell();
   });
 })();
