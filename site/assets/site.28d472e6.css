@@ -70,6 +70,17 @@ body {
   inset-block: 0;
   background: var(--color-accent-signal);
 }
+.series-timeline-track > span.series-timeline-eval {
+  background: color-mix(in srgb, var(--color-accent-signal) 26%, transparent);
+}
+.series-timeline-track > span.series-timeline-active {
+  background: var(--color-accent-signal);
+}
+.series-timeline-track > span.series-timeline-marker {
+  width: 2px;
+  inset-block: -2px;
+  background: var(--color-text-100);
+}
 .series-timeline-dates {
   color: var(--color-muted);
   font-size: var(--size-label);
