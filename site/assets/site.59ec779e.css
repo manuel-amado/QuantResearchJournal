@@ -1536,6 +1536,13 @@ button.btn { cursor: pointer; }
   }
 }
 
+@media (max-width: 560px) {
+  .series-timeline-axis span:nth-child(2),
+  .series-timeline-axis span:nth-child(4) {
+    display: none;
+  }
+}
+
 @media (max-width: 480px) {
   .risk-table tr { grid-template-columns: minmax(0, 1fr); }
   .risk-table th[scope="row"] { grid-column: 1; }
@@ -4807,6 +4814,7 @@ main:not(:has(.landing)) > section.panel::before {
     font-size: 13px;
   }
 }
+
 @media (max-width: 480px) {
   .brand-sub {
     display: none;
