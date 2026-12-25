@@ -61,7 +61,7 @@
 
     var W = compact ? 460 : 900;
     var H = compact ? 300 : 360;
-    var ml = compact ? 48 : 64;
+    var ml = compact ? 62 : 68;
     var mr = compact ? 12 : 20;
     var mt = 16;
     var mb = compact ? 36 : 42;
@@ -85,7 +85,7 @@
       return d.getUTCFullYear() + "-" + m;
     }
 
-    var textAttrs = ' fill="var(--color-muted)" font-family="Segoe UI, Arial, sans-serif" font-size="14"';
+    var textAttrs = ' fill="var(--color-muted)" font-family="var(--font-mono)" font-size="' + (compact ? "11.5" : "12.5") + '"';
     var out = [
       '<svg xmlns="http://www.w3.org/2000/svg" class="chart-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + escXml(ariaLabel) + '">',
       "<title>" + escXml(ariaLabel) + "</title>"
@@ -737,17 +737,18 @@
       var decimals = parseInt(el.getAttribute("data-count-decimals") || "0", 10) || 0;
       var suffix = el.getAttribute("data-count-suffix") || "";
       if (!isFinite(target)) return;
-      var duration = 900;
+      var duration = 420;
+      var startVal = target * 0.8;
       var startTime = null;
       function step(now) {
         if (startTime === null) startTime = now;
         var progress = Math.min(1, (now - startTime) / duration);
         var eased = 1 - Math.pow(1 - progress, 3);
-        el.textContent = formatCount(target * eased, decimals, suffix);
+        el.textContent = formatCount(startVal + (target - startVal) * eased, decimals, suffix);
         if (progress < 1) requestAnimationFrame(step);
         else el.textContent = formatCount(target, decimals, suffix);
       }
-      el.textContent = formatCount(0, decimals, suffix);
+      el.textContent = formatCount(startVal, decimals, suffix);
       requestAnimationFrame(step);
     }
 
@@ -759,6 +760,7 @@
       });
     }, { threshold: 0.5 });
     Array.prototype.forEach.call(counters, function (el) {
+      if (el.closest && el.closest(".hero-fusion-main")) return;
       countObserver.observe(el);
     });
   }
@@ -1054,27 +1056,53 @@
 
   function initPageIndex() {
     var main = document.getElementById("main");
-    if (!main || main.querySelector(".landing-hero, .page-index")) return;
+    if (!main || typeof main.querySelector !== "function" || main.querySelector(".landing-hero, .page-index")) return;
     var heads = Array.prototype.slice.call(main.querySelectorAll("h2[id]")).filter(function (h) {
       return !h.closest(".page-index");
     });
     if (heads.length < 2 || !document.createElement) return;
     var details = document.createElement("details");
     details.className = "page-index";
+    if (window.matchMedia && window.matchMedia("(min-width: 761px)").matches) {
+      details.open = true;
+    }
     var summary = document.createElement("summary");
-    summary.textContent = document.documentElement.lang === "en" ? "Page index" : "Índice de la página";
+    summary.textContent = document.documentElement.lang === "en" ? "On this page" : "En esta página";
     details.appendChild(summary);
     var list = document.createElement("ol");
+    var linksById = {};
     heads.forEach(function (h) {
       var li = document.createElement("li");
       var a = document.createElement("a");
       a.href = "#" + h.id;
       a.textContent = h.textContent;
+      linksById[h.id] = a;
       li.appendChild(a);
       list.appendChild(li);
     });
     details.appendChild(list);
-    main.insertBefore(details, main.firstChild);
+    var hero = main.querySelector(".hero.compact, .hero");
+    if (hero && hero.parentNode === main && hero.nextSibling) {
+      main.insertBefore(details, hero.nextSibling);
+    } else if (hero && hero.parentNode === main) {
+      main.appendChild(details);
+    } else {
+      main.insertBefore(details, main.firstChild);
+    }
+    if ("IntersectionObserver" in window) {
+      var activeId = null;
+      var spy = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          var id = entry.target.id;
+          if (!id || !linksById[id] || id === activeId) return;
+          if (activeId && linksById[activeId]) linksById[activeId].removeAttribute("aria-current");
+          linksById[id].setAttribute("aria-current", "location");
+          activeId = id;
+        });
+      }, { rootMargin: "-18% 0px -68% 0px", threshold: 0 });
+      heads.forEach(function (h) { spy.observe(h); });
+    }
   }
 
   document.addEventListener("DOMContentLoaded", function () {

@@ -9,27 +9,39 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     :root {
-      color-scheme: light;
-      --bg: #F1EEE6;
-      --surface: #FAF8F2;
-      --border: #CAC3B6;
-      --text: #172027;
-      --muted: #565F65;
-      --accent: #2A5270;
-      --focus: #315E50;
-      --font-body: 'Segoe UI', Arial, sans-serif;
-      --font-editorial: 'STIX Two Text', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+      color-scheme: dark light;
+      --bg: #090C10;
+      --surface: #11161F;
+      --border: #222B3B;
+      --text: #F1F5F9;
+      --muted: #8B9BB4;
+      --accent: #38BDF8;
+      --focus: #38BDF8;
+      --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-display: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        color-scheme: light;
+        --bg: #F8FAFC;
+        --surface: #FFFFFF;
+        --border: #DCE3EC;
+        --text: #0F172A;
+        --muted: #475569;
+        --accent: #0369A1;
+        --focus: #0369A1;
+      }
     }
     @media (prefers-color-scheme: dark) {
       :root {
         color-scheme: dark;
-        --bg: #111418;
-        --surface: #171C22;
-        --border: #38434E;
-        --text: #F1EEE6;
-        --muted: #A6ADB4;
-        --accent: #88A9C2;
-        --focus: #86B39F;
+        --bg: #090C10;
+        --surface: #11161F;
+        --border: #222B3B;
+        --text: #F1F5F9;
+        --muted: #8B9BB4;
+        --accent: #38BDF8;
+        --focus: #38BDF8;
       }
     }
     html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); }
@@ -42,27 +54,34 @@
       font-size: 1rem;
       line-height: 1.55;
     }
-    main { width: min(100%, 40rem); background: var(--surface); border: 1px solid var(--border); padding: 2rem; }
-    .eyebrow {
-      margin: 0 0 0.5rem;
-      color: var(--accent);
-      font-family: var(--font-editorial);
-      font-size: 0.75rem;
-      letter-spacing: 0.08em;
+    main {
+      width: min(100%, 40rem);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2rem 2.25rem;
     }
-    h1 { margin: 0 0 1rem; color: var(--text); font-family: var(--font-editorial); font-size: clamp(1.8rem, 5vw, 2.4rem); line-height: 1.15; }
-    h2 { margin: 0 0 0.5rem; color: var(--text); font-family: var(--font-editorial); font-size: 1.25rem; line-height: 1.2; }
-    p { margin: 0 0 1rem; }
+    .code {
+      margin: 0 0 0.75rem;
+      color: var(--accent);
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    h1 { margin: 0 0 0.75rem; color: var(--text); font-family: var(--font-display); font-size: clamp(1.75rem, 4.5vw, 2.3rem); font-weight: 600; line-height: 1.12; letter-spacing: -0.025em; }
+    h2 { margin: 0 0 0.5rem; color: var(--text); font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; }
+    p { margin: 0 0 1rem; color: var(--muted); }
     p:last-child { margin-bottom: 0; }
     .en { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
-    a { color: var(--accent); text-underline-offset: 3px; }
+    a { color: var(--accent); font-weight: 600; text-underline-offset: 4px; }
     a:hover { text-decoration-thickness: 2px; }
-    :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
   </style>
 </head>
 <body>
   <main>
-    <p class="eyebrow">404</p>
+    <p class="code">404</p>
     <h1>Página no encontrada</h1>
     <p>La dirección no existe o cambió. <a href="/" data-home="es">Ir al inicio</a>.</p>
     <div class="en" lang="en">
