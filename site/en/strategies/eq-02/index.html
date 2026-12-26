@@ -23,10 +23,11 @@
   <meta name="twitter:description" content="Public results for strategy EQ-02 (US equities): return, drawdown, annual table, method notes and governance status.">
   <meta name="twitter:image" content="https://manuel-amado.github.io/QuantResearchJournal/assets/social-card.be45de70.png">
   <meta name="color-scheme" content="light dark">
+  
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","name":"EQ-02 · QuantStudio Journal","description":"Public results for strategy EQ-02 (US equities): return, drawdown, annual table, method notes and governance status.","url":"https://manuel-amado.github.io/QuantResearchJournal/en/strategies/eq-02/","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"QuantStudio Journal","url":"https://manuel-amado.github.io/QuantResearchJournal/"},"headline":"EQ-02 · QuantStudio Journal","mainEntityOfPage":"https://manuel-amado.github.io/QuantResearchJournal/en/strategies/eq-02/"}</script>
-  <script src="../../../assets/theme.895af9b5.js"></script>
-  <link rel="stylesheet" href="../../../assets/tokens.36c501a1.css">
-  <link rel="stylesheet" href="../../../assets/site.59ec779e.css">
+  <script src="../../../assets/theme.59dd9d80.js"></script>
+  <link rel="stylesheet" href="../../../assets/tokens.c78ad248.css">
+  <link rel="stylesheet" href="../../../assets/site.2d8a8aef.css">
   <script src="../../../assets/app.109f45c4.js" defer></script>
 </head>
 <body>
@@ -58,6 +59,12 @@
     </div>
     <div class="reading-progress" aria-hidden="true"></div>
   </header>
+  <div class="scope-banner" role="note">
+    <div class="wrap scope-banner-inner">
+      <span class="scope-banner-mark" aria-hidden="true"></span>
+      <span>Backtest · linear accounting, no compounding · not real returns</span>
+    </div>
+  </div>
   <main id="main" class="wrap" tabindex="-1">
 <nav class="breadcrumbs" aria-label="Breadcrumb">
   <a href="../../portfolio/">Back to Portfolio</a>
@@ -68,7 +75,7 @@
 <section class="hero compact page-hero">
   <div class="hero-copy">
     <h1>Strategy EQ-02</h1>
-    <p class="lede">Verified public results for strategy EQ-02 (US equities) inside the equal-risk portfolio. No replicable operational detail.</p>
+    <p class="lede">Backtest results (simulated history, not third-party audited) for strategy EQ-02 (US equities) inside the equal-risk portfolio. No replicable operational detail.</p>
     <div class="page-meta-row">
       <span class="chapter-tag">Strategy dossier</span>
       <p class="data-stamp" data-stamp="generated">Data updated: 2026-12-26</p>
@@ -78,7 +85,7 @@
 
 <section aria-labelledby="strategy-kpi-title">
   <div class="section-head">
-    <h2 id="strategy-kpi-title">Verified results</h2>
+    <h2 id="strategy-kpi-title">Backtest results</h2>
     <p class="note">Series for EQ-02 normalized to 1R per trade.</p>
   </div>
   <dl class="metric-ledger"><div><dt>Total result (R)</dt><dd>28.72 R</dd><small>Historical sum in risk units</small></div><div><dt>Annualized return (R)</dt><dd>4.14 R / yr</dd><small>Yearly average over the published window</small></div><div><dt>Maximum drawdown (DD)</dt><dd>6.31 R</dd><small>Largest fall from a previous peak</small></div><div><dt>Calmar ratio</dt><dd>4.55</dd><small>Annualized return / maximum drawdown</small></div><div><dt>Trades (N)</dt><dd>459</dd><small>Closed trades in the series</small></div><div><dt>Profit factor (PF)</dt><dd>1.64</dd><small>Gross profit / gross loss</small></div><div><dt>Win rate</dt><dd>71.02 %</dd><small>Share of trades with positive net profit</small></div><div><dt>t statistic (t-stat)</dt><dd>4.01</dd><small>Statistical significance of expectancy</small></div></dl>
@@ -113,7 +120,7 @@
   <div class="table-wrap" role="region" aria-labelledby="strategy-gov-title" tabindex="0">
     <table class="data-table strategy-facts">
       <caption class="sr-only">Governance status</caption>
-      <tbody><tr><th scope="row">Governance status</th><td>Conformant</td></tr><tr><th scope="row">Execution model</th><td>MT5 Model=4 Real Ticks</td></tr><tr><th scope="row">Real-tick coverage</th><td>82 %</td></tr><tr><th scope="row">Audit hash</th><td>22d057e0b8b6</td></tr><tr><th scope="row">Data window</th><td>2020-01-09 → 2026-12-14</td></tr><tr><th scope="row">Ex-ante DSR (real M)</th><td>0.9562</td></tr><tr><th scope="row">Naive Sharpe</th><td>1.24</td></tr><tr><th scope="row">t-stat</th><td>4.01</td></tr><tr><th scope="row">Retention at 1.5× slippage</th><td>86.30 %</td></tr><tr><th scope="row">Retention at 2.0× slippage</th><td>81.73 %</td></tr><tr><th scope="row">Beta drift status</th><td>Not published</td></tr><tr><th scope="row">Portfolio variance share</th><td>—</td></tr><tr><th scope="row">Net P&amp;L share</th><td>—</td></tr></tbody>
+      <tbody><tr><th scope="row">Governance status</th><td>Compliant (partial coverage)</td></tr><tr><th scope="row">Execution model</th><td>MT5 Model=4 Real Ticks</td></tr><tr><th scope="row">Real-tick coverage (weighted · minimum)</th><td>82.2 % · 63.0 %</td></tr><tr><th scope="row">Audit hash</th><td>22d057e0b8b6</td></tr><tr><th scope="row">Data window</th><td>2020-01-09 → 2026-12-14</td></tr><tr><th scope="row">Ex-ante DSR (real M)</th><td>0.9562</td></tr><tr><th scope="row">Naive Sharpe</th><td>1.24</td></tr><tr><th scope="row">t-stat</th><td>4.01</td></tr><tr><th scope="row">Retention at 1.5× slippage</th><td>86.30 %</td></tr><tr><th scope="row">Retention at 2.0× slippage</th><td>81.73 %</td></tr><tr><th scope="row">Beta drift status</th><td>Not published</td></tr><tr><th scope="row">Portfolio variance share</th><td>—</td></tr><tr><th scope="row">Net P&amp;L share</th><td>—</td></tr></tbody>
     </table>
   </div>
 </section>

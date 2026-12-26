@@ -2,19 +2,31 @@
 (function () {
   "use strict";
 
-  var storageKey = "qs-theme";
+  var storageKey = "qs_theme";
+  var legacyKey = "qs-theme";
   var root = document.documentElement;
-
-  function systemTheme() {
-    return "dark";
-  }
 
   function savedTheme() {
     try {
       var value = window.localStorage.getItem(storageKey);
-      return value === "dark" || value === "light" ? value : null;
+      if (value === "dark" || value === "light") return value;
+      var legacy = window.localStorage.getItem(legacyKey);
+      if (legacy === "dark" || legacy === "light") {
+        window.localStorage.setItem(storageKey, legacy);
+        try {
+          window.localStorage.removeItem(legacyKey);
+        } catch (_) {}
+        return legacy;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function systemTheme() {
+    try {
+      return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
     } catch (_) {
-      return null;
+      return "dark";
     }
   }
 
@@ -55,10 +67,23 @@
       apply(next);
       try {
         window.localStorage.setItem(storageKey, next);
+        try {
+          window.localStorage.removeItem(legacyKey);
+        } catch (_) {}
       } catch (_) {
         // The theme still works for this page when storage is unavailable.
       }
       update();
+    });
+
+    window.addEventListener("storage", function (event) {
+      if (
+        (event.key === storageKey || event.key === legacyKey) &&
+        (event.newValue === "dark" || event.newValue === "light")
+      ) {
+        apply(event.newValue);
+        update();
+      }
     });
 
     update();

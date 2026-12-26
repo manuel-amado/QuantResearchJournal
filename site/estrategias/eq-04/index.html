@@ -23,10 +23,11 @@
   <meta name="twitter:description" content="Resultados públicos de la estrategia EQ-04 (Índices de acciones): retorno, drawdown, tabla anual, notas de método y gobernanza.">
   <meta name="twitter:image" content="https://manuel-amado.github.io/QuantResearchJournal/assets/social-card.be45de70.png">
   <meta name="color-scheme" content="light dark">
+  
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","name":"EQ-04 · QuantStudio Journal","description":"Resultados públicos de la estrategia EQ-04 (Índices de acciones): retorno, drawdown, tabla anual, notas de método y gobernanza.","url":"https://manuel-amado.github.io/QuantResearchJournal/estrategias/eq-04/","inLanguage":"es","isPartOf":{"@type":"WebSite","name":"QuantStudio Journal","url":"https://manuel-amado.github.io/QuantResearchJournal/"},"headline":"EQ-04 · QuantStudio Journal","mainEntityOfPage":"https://manuel-amado.github.io/QuantResearchJournal/estrategias/eq-04/"}</script>
-  <script src="../../assets/theme.895af9b5.js"></script>
-  <link rel="stylesheet" href="../../assets/tokens.36c501a1.css">
-  <link rel="stylesheet" href="../../assets/site.59ec779e.css">
+  <script src="../../assets/theme.59dd9d80.js"></script>
+  <link rel="stylesheet" href="../../assets/tokens.c78ad248.css">
+  <link rel="stylesheet" href="../../assets/site.2d8a8aef.css">
   <script src="../../assets/app.109f45c4.js" defer></script>
 </head>
 <body>
@@ -58,6 +59,12 @@
     </div>
     <div class="reading-progress" aria-hidden="true"></div>
   </header>
+  <div class="scope-banner" role="note">
+    <div class="wrap scope-banner-inner">
+      <span class="scope-banner-mark" aria-hidden="true"></span>
+      <span>Backtest · contabilidad lineal sin reinversión · no es rentabilidad real</span>
+    </div>
+  </div>
   <main id="main" class="wrap" tabindex="-1">
 <nav class="breadcrumbs" aria-label="Ruta de navegación">
   <a href="../../cartera/">Volver a Cartera</a>
@@ -68,7 +75,7 @@
 <section class="hero compact page-hero">
   <div class="hero-copy">
     <h1>Estrategia EQ-04</h1>
-    <p class="lede">Resultados públicos verificados de la estrategia EQ-04 (Índices de acciones) dentro de la cartera de riesgo igualado. Sin detalle operativo replicable.</p>
+    <p class="lede">Resultados de backtest (histórico simulado, no auditado por terceros) de la estrategia EQ-04 (Índices de acciones) dentro de la cartera de riesgo igualado. Sin detalle operativo replicable.</p>
     <div class="page-meta-row">
       <span class="chapter-tag">Ficha de estrategia</span>
       <p class="data-stamp" data-stamp="generated">Datos actualizados: 2026-12-26</p>
@@ -78,7 +85,7 @@
 
 <section aria-labelledby="strategy-kpi-title">
   <div class="section-head">
-    <h2 id="strategy-kpi-title">Resultados verificados</h2>
+    <h2 id="strategy-kpi-title">Resultados de backtest</h2>
     <p class="note">Serie de EQ-04 normalizada a 1R por operación.</p>
   </div>
   <dl class="metric-ledger"><div><dt>Resultado total (R)</dt><dd>28,19 R</dd><small>Suma histórica en unidades de riesgo</small></div><div><dt>Retorno anualizado (R)</dt><dd>5,03 R / año</dd><small>Media anual sobre la ventana publicada</small></div><div><dt>Caída máxima (DD)</dt><dd>4,76 R</dd><small>Mayor caída desde un máximo previo</small></div><div><dt>Ratio de Calmar</dt><dd>5,92</dd><small>Retorno anualizado / drawdown máximo</small></div><div><dt>Operaciones (N)</dt><dd>141</dd><small>Operaciones cerradas en la serie</small></div><div><dt>Factor de beneficio (PF)</dt><dd>1,71</dd><small>Beneficio bruto / pérdida bruta</small></div><div><dt>Tasa de acierto</dt><dd>56,03 %</dd><small>Porcentaje de operaciones con beneficio neto positivo</small></div><div><dt>Estadístico t (t-stat)</dt><dd>2,44</dd><small>Significancia estadística de la expectativa</small></div></dl>
@@ -113,7 +120,7 @@
   <div class="table-wrap" role="region" aria-labelledby="strategy-gov-title" tabindex="0">
     <table class="data-table strategy-facts">
       <caption class="sr-only">Estado de gobernanza</caption>
-      <tbody><tr><th scope="row">Estado de gobernanza</th><td>Conforme</td></tr><tr><th scope="row">Modelo de ejecución</th><td>MT5 Model=4 Real Ticks</td></tr><tr><th scope="row">Cobertura de ticks reales</th><td>82 %</td></tr><tr><th scope="row">Hash de auditoría</th><td>22d057e0b8b6</td></tr><tr><th scope="row">Ventana de datos</th><td>2021-05-12 → 2026-12-21</td></tr><tr><th scope="row">DSR ex-ante (M real)</th><td>0,1013</td></tr><tr><th scope="row">Sharpe ingenuo</th><td>0,45</td></tr><tr><th scope="row">t-stat</th><td>2,44</td></tr><tr><th scope="row">Retención con 1,5× slippage</th><td>82,62 %</td></tr><tr><th scope="row">Retención con 2,0× slippage</th><td>76,82 %</td></tr><tr><th scope="row">Estado de deriva beta</th><td>No publicado</td></tr><tr><th scope="row">Peso en la varianza de cartera</th><td>2,22 %</td></tr><tr><th scope="row">Peso en el resultado neto</th><td>2,48 %</td></tr></tbody>
+      <tbody><tr><th scope="row">Estado de gobernanza</th><td>Conforme (cobertura parcial)</td></tr><tr><th scope="row">Modelo de ejecución</th><td>MT5 Model=4 Real Ticks</td></tr><tr><th scope="row">Cobertura de ticks reales (ponderada · mínima)</th><td>82,2 % · 63,0 %</td></tr><tr><th scope="row">Hash de auditoría</th><td>22d057e0b8b6</td></tr><tr><th scope="row">Ventana de datos</th><td>2021-05-12 → 2026-12-21</td></tr><tr><th scope="row">DSR ex-ante (M real)</th><td>0,1013</td></tr><tr><th scope="row">Sharpe ingenuo</th><td>0,45</td></tr><tr><th scope="row">t-stat</th><td>2,44</td></tr><tr><th scope="row">Retención con 1,5× slippage</th><td>82,62 %</td></tr><tr><th scope="row">Retención con 2,0× slippage</th><td>76,82 %</td></tr><tr><th scope="row">Estado de deriva beta</th><td>No publicado</td></tr><tr><th scope="row">Peso en la varianza de cartera</th><td>2,22 %</td></tr><tr><th scope="row">Peso en el resultado neto</th><td>2,48 %</td></tr></tbody>
     </table>
   </div>
 </section>
