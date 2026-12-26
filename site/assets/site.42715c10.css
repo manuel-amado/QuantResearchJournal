@@ -1541,6 +1541,20 @@ button.btn { cursor: pointer; }
   .series-timeline-axis span:nth-child(4) {
     display: none;
   }
+  .sim-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+  .sim-field {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-1);
+    width: 100%;
+  }
+  #sim-profile {
+    width: 100%;
+    padding-inline: 8px;
+  }
 }
 
 @media (max-width: 480px) {
