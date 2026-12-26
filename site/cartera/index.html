@@ -27,7 +27,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Cartera publicada — QuantStudio Journal","description":"Composición pública de la cartera: estrategias anonimizadas, métricas por perfil y comparación de escenarios.","url":"https://manuel-amado.github.io/QuantResearchJournal/cartera/","inLanguage":"es","isPartOf":{"@type":"WebSite","name":"QuantStudio Journal","url":"https://manuel-amado.github.io/QuantResearchJournal/"}}</script>
   <script src="../assets/theme.59dd9d80.js"></script>
   <link rel="stylesheet" href="../assets/tokens.c78ad248.css">
-  <link rel="stylesheet" href="../assets/site.42715c10.css">
+  <link rel="stylesheet" href="../assets/site.df408d19.css">
   <script src="../assets/app.109f45c4.js" defer></script>
 </head>
 <body>
@@ -44,7 +44,7 @@
         <span>Menú</span>
       </button>
       <nav class="site-nav" id="site-nav" aria-label="Navegación principal">
-        <a href="../">Inicio</a><a href="./" aria-current="page">Cartera</a><a href="../riesgo/">Riesgo</a><a href="../correlacion/">Correlación</a><a href="../fan-mc/">Estrés y MC</a><a href="../metodo/">Método</a>
+        <a href="../">Inicio</a><a href="../metodo/">Método</a><a href="./" aria-current="page">Cartera</a><a href="../riesgo/">Riesgo</a><a href="../correlacion/">Correlación</a><a href="../fan-mc/">Estrés y MC</a>
       </nav>
       <div class="header-actions">
         <button class="theme-toggle" id="theme-toggle" type="button"
@@ -173,7 +173,7 @@
 
 <section class="capital-feasibility" aria-labelledby="capital-feasibility-title"><h2 id="capital-feasibility-title">Capital mínimo y operabilidad por estrategia</h2><p>El plan toma 1.000 USD como mínimo operativo de referencia para una configuración núcleo reducida de 3 estrategias —dos de divisas y una de índices—. La escalera de capital muestra en qué nivel de capital se añade cada estrategia; no es el umbral a partir del cual toda la cartera resulta operable.</p><dl class="capital-risk-budgets"><div><dt>Presupuesto por operación al 1 %</dt><dd>10,00 USD</dd></div><div><dt>Presupuesto por operación al 1,5 %</dt><dd>15,00 USD</dd></div></dl><ul class="capital-feasibility-examples"><li><strong>Estrategias núcleo de divisas</strong><span>2,44–3,45 USD · La mediana cabe en ambos presupuestos; no implica riesgo cero.</span></li><li><strong>Estrategia de índice amplio</strong><span>8,33 USD · La mediana cabe en ambos presupuestos; no implica riesgo cero.</span></li><li><strong>Estrategia de índice tecnológico</strong><span>83,33 USD · La mediana supera ambos presupuestos.</span></li><li><strong>Estrategia sobre oro</strong><span>166,67 USD · La mediana supera ambos presupuestos.</span></li></ul><p class="note">La granularidad del lote mínimo, el contrato del activo y la distancia al stop hacen que el riesgo avance en saltos. El escalado proporcional no permite enviar fracciones inferiores al mínimo. Cuando el lote mínimo obliga a un riesgo efectivo mayor que el presupuesto proporcional, la rentabilidad porcentual de un nivel puede superar a la del nivel siguiente. Son medianas históricas: no prueban ejecución Live ni garantizan que cada operación individual quepa en el presupuesto; la cuenta Live revisada no tenía fondos ni actividad operativa.</p><p class="note">La escalera de capital usa el perfil Capital propio. Las estrategias de la cesta Track B solo están incluidas en el perfil cuenta de fondeo.</p></section>
 
-<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a class="chapter-nav-card is-prev" href="../"><span class="chapter-nav-dir">Capítulo anterior</span><strong class="chapter-nav-title">Inicio</strong></a><a class="chapter-nav-card is-next" href="../riesgo/"><span class="chapter-nav-dir">Siguiente capítulo</span><strong class="chapter-nav-title">Riesgo y escalado</strong><span class="chapter-nav-bridge">Revisa cómo se reparte el riesgo, qué capital habilita cada estrategia y los escenarios de multiplicador.</span></a></nav>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a class="chapter-nav-card is-prev" href="../metodo/"><span class="chapter-nav-dir">Capítulo anterior</span><strong class="chapter-nav-title">Método de validación</strong></a><a class="chapter-nav-card is-next" href="../riesgo/"><span class="chapter-nav-dir">Siguiente capítulo</span><strong class="chapter-nav-title">Riesgo y escalado</strong><span class="chapter-nav-bridge">Revisa cómo se reparte el riesgo, qué capital habilita cada estrategia y los escenarios de multiplicador.</span></a></nav>
 
   </main>
   <footer class="site-footer">
