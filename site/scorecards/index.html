@@ -9,7 +9,7 @@
   <meta name="color-scheme" content="light dark">
   <script src="../assets/theme.59dd9d80.js"></script>
   <link rel="stylesheet" href="../assets/tokens.c78ad248.css">
-  <link rel="stylesheet" href="../assets/site.68b63e0c.css">
+  <link rel="stylesheet" href="../assets/site.8e13feef.css">
   <script src="../assets/app.a8d1fcbf.js" defer></script>
   <style>
     .sc-page { display: flex; flex-direction: column; gap: 2rem; padding: 2rem 0 3.5rem; }
@@ -281,7 +281,7 @@
           const dd = Math.abs(Number(p.backtest_reference_max_dd_pct || 0));
           const posW = Math.min(60, (cagr / maxScale) * 60);
           const negW = Math.min(40, (dd / maxScale) * 40);
-          const label = p.profile_id === "Profile_A_FundedStyle" ? "Perfil A (Cap " + p.concurrency_cap_r + "R)" : "Perfil B (Cap " + p.concurrency_cap_r + "R)";
+          const label = p.profile_id === "Profile_A_FundedStyle" ? "Fondeada (Cap " + p.concurrency_cap_r + "R)" : "Capital propio (Cap " + p.concurrency_cap_r + "R)";
           return '' +
             '<div class="sc-div-row">' +
               '<div><strong>' + label + '</strong><div style="font-size:0.72rem;opacity:0.65">' + p.active_sleeves_count + ' sleeves · Sharpe ' + p.backtest_reference_sharpe + '</div></div>' +
@@ -312,7 +312,7 @@
 
         document.getElementById("sc-sleeves-body").innerHTML = (doc.anonymized_sleeves || []).map(function (s) {
           const profLabels = (s.active_in_profiles || []).map(function (pid) {
-            return pid === "Profile_A_FundedStyle" ? "Perfil A" : "Perfil B";
+            return pid === "Profile_A_FundedStyle" ? "Fondeada" : "Capital propio";
           }).join(", ");
           const excBadge = s.has_scoped_exception
             ? '<span class="sc-pill sc-pill-warn">ACOTADA</span>'
