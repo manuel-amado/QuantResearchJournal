@@ -27,7 +27,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Validation method — QuantStudio Journal","description":"How a strategy is evaluated at QuantStudio: pre-registration, statistical controls, real-tick execution and stress testing.","url":"https://manuel-amado.github.io/QuantResearchJournal/en/method/","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"QuantStudio Journal","url":"https://manuel-amado.github.io/QuantResearchJournal/"}}</script>
   <script src="../../assets/theme.59dd9d80.js"></script>
   <link rel="stylesheet" href="../../assets/tokens.c78ad248.css">
-  <link rel="stylesheet" href="../../assets/site.8e13feef.css">
+  <link rel="stylesheet" href="../../assets/site.5cdbbb72.css">
   <script src="../../assets/app.a8d1fcbf.js" defer></script>
 </head>
 <body>
@@ -79,7 +79,7 @@
 
 <section aria-labelledby="conf-title">
   <h2 id="conf-title">Publication status</h2>
-  <dl class="conf-grid"><div><dt>Conformance</dt><dd>Compliant where measured · partial tick coverage</dd></div><div><dt>Execution model</dt><dd>MT5 Model=4 Real Ticks</dd></div><div><dt>Real-tick coverage (weighted · median · minimum)</dt><dd>82.2 % weighted · 81.0 % median · 63.0 % minimum</dd></div><div><dt>Deflated Sharpe ratio (DSR) hurdle</dt><dd>DSR &gt; 0.50</dd></div><div><dt>Retention hurdle</dt><dd>75.0 %</dd></div></dl>
+  <dl class="conf-grid"><div><dt>Conformance</dt><dd>Real-tick coverage (partial)</dd></div><div><dt>Execution model</dt><dd>MT5 Model=4 Real Ticks</dd></div><div><dt>Real-tick coverage</dt><dd>82.2 % weighted · 81.0 % median · 63.0 % minimum</dd></div><div><dt>Deflated Sharpe ratio (DSR) hurdle</dt><dd>DSR &gt; 0.50</dd></div><div><dt>Retention hurdle</dt><dd>75.0 %</dd></div></dl>
 </section>
 
 <details class="metric-guide"><summary>Definitions of statistical controls</summary><dl class="metric-guide-list"><div><dt>t statistic (t-stat)</dt><dd>Mean R per trade divided by its estimated standard error; it is not a probability and does not by itself correct for selection across multiple tests.</dd></div><div><dt>Deflated Sharpe ratio (DSR)</dt><dd>Sharpe ratio adjusted for the number of variants tested (M); M is the trial count shown next to the value.</dd></div><div><dt>Backtest overfitting probability (PBO)</dt><dd>Estimate of whether a configuration selected for its in-sample result loses rank out of sample; CSCV is the method used.</dd></div><div><dt>Change in market exposure (beta drift)</dt><dd>Change in a strategy&#x27;s sensitivity to market movements; it helps identify dependence on a particular regime.</dd></div><div><dt>Retention 1.5×</dt><dd>Percentage of baseline net profit retained under the stated slippage stress.</dd></div><div><dt>Profit factor without the best trade (PF ex-Top1)</dt><dd>Profit factor recalculated after excluding the trade with the largest gain.</dd></div></dl></details>

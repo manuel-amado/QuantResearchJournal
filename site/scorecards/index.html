@@ -9,7 +9,7 @@
   <meta name="color-scheme" content="light dark">
   <script src="../assets/theme.59dd9d80.js"></script>
   <link rel="stylesheet" href="../assets/tokens.c78ad248.css">
-  <link rel="stylesheet" href="../assets/site.8e13feef.css">
+  <link rel="stylesheet" href="../assets/site.5cdbbb72.css">
   <script src="../assets/app.a8d1fcbf.js" defer></script>
   <style>
     .sc-page { display: flex; flex-direction: column; gap: 2rem; padding: 2rem 0 3.5rem; }
@@ -104,7 +104,7 @@
       <a class="brand" href="../">
         <img class="brand-mark" src="../assets/isotipo.2ee15b7a.svg" alt="" width="26" height="26" />
         <span class="brand-name">QuantStudio <span class="brand-sub">Journal</span></span>
-        <span class="masthead-folio">Scorecards · Lock before open</span>
+        <span class="masthead-folio">Scorecards · Seguimiento trimestral</span>
       </a>
       <button class="nav-menu-toggle" id="site-menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false">
         <span class="nav-menu-mark" aria-hidden="true"></span>
@@ -137,14 +137,14 @@
     <section class="sc-hero" aria-labelledby="sc-title">
       <div>
         <p class="hero-kicker">Rendición de cuentas verificable</p>
-        <h1 id="sc-title">Compromisos que <span class="sc-highlight">se sellan antes</span> de abrir el trimestre.</h1>
+        <h1 id="sc-title">Compromisos que se sellan antes de abrir el trimestre.</h1>
         <p class="lede">Antes de la primera sesión de cada trimestre publicamos el digest criptográfico SHA-256 del registro privado y la tabla anonimizada de <em>sleeves</em>. Al cierre se anexa el resultado real sin editar jamás el sello previo.</p>
       </div>
 
       <aside class="sc-card" aria-label="Scoreboard divergente del trimestre">
         <div class="sc-card-head">
           <div>
-            <span class="sc-q-badge" id="sc-quarter-badge">2027-Q1 · LOCKED_BEFORE_OPEN</span>
+            <span class="sc-q-badge" id="sc-quarter-badge">2027-Q1 · Sellado</span>
             <div style="font-size:0.78rem;opacity:0.7;margin-top:0.35rem" id="sc-window">2027-01-01 → 2027-03-31</div>
           </div>
           <div class="sc-switcher" aria-label="Cambiar trimestre">
@@ -152,8 +152,9 @@
             <button type="button" id="sc-next" aria-label="Trimestre siguiente" disabled>&gt;</button>
           </div>
         </div>
-        <div style="font-size:0.78rem;opacity:0.72;margin-bottom:0.5rem">
-          Referencia anualizada pre-apertura (CAGR lineal positivo vs MaxDD histórico negativo)
+        <div style="display:flex;justify-content:space-between;gap:0.75rem;font-size:0.76rem;opacity:0.75;margin-bottom:0.5rem">
+          <span>Referencia anual previa a la apertura</span>
+          <span><span class="sc-neg">■</span> Caída máx. &nbsp; <span class="sc-pos">■</span> Anualizado</span>
         </div>
         <div id="sc-diverging-bars"></div>
         <p class="sc-disclaimer" id="sc-score-status">
@@ -259,7 +260,7 @@
       }
 
       function render(doc) {
-        document.getElementById("sc-quarter-badge").textContent = doc.quarter_id + " · " + doc.status;
+        document.getElementById("sc-quarter-badge").textContent = doc.quarter_id + " · Sellado";
         document.getElementById("sc-window").textContent = doc.quarter_start_date + " → " + doc.quarter_end_date;
 
         const rc = doc.registry_counts || {};
