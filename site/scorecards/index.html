@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scorecards trimestrales sellados — QuantStudio Journal</title>
+  <meta name="description" content="Archivo público inmutable de compromisos pre-trimestre sellados con SHA-256 (Lock before open, score after close) y datos estrictamente anonimizados.">
+  <link rel="canonical" href="https://manuel-amado.github.io/QuantResearchJournal/scorecards/">
+  <meta name="color-scheme" content="light dark">
+  <script src="../assets/theme.59dd9d80.js"></script>
+  <link rel="stylesheet" href="../assets/tokens.c78ad248.css">
+  <link rel="stylesheet" href="../assets/site.68b63e0c.css">
+  <script src="../assets/app.a8d1fcbf.js" defer></script>
+  <style>
+    .sc-page { display: flex; flex-direction: column; gap: 2rem; padding: 2rem 0 3.5rem; }
+    .sc-hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 2rem; align-items: start; }
+    @media (max-width: 900px) { .sc-hero { grid-template-columns: 1fr; } }
+    .sc-highlight { background: linear-gradient(transparent 58%, rgba(47, 79, 168, 0.16) 58%); padding: 0 0.08em; }
+    .sc-card {
+      background: var(--surface, #ffffff);
+      border: 1px solid var(--border, #e3e6eb);
+      border-radius: 10px;
+      padding: 1.25rem 1.35rem;
+    }
+    .sc-card-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+      margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border, #e3e6eb);
+    }
+    .sc-q-badge {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      font-family: "JetBrains Mono", monospace; font-size: 0.75rem; font-weight: 600;
+      color: #2f4fa8; background: #eef1f8; padding: 0.25rem 0.55rem; border-radius: 999px;
+    }
+    [data-theme="dark"] .sc-q-badge { color: #9db4f2; background: rgba(47, 79, 168, 0.24); }
+    .sc-switcher { display: inline-flex; gap: 0.35rem; }
+    .sc-switcher button {
+      width: 28px; height: 28px; border-radius: 6px;
+      border: 1px solid var(--border, #e3e6eb); background: transparent; color: inherit;
+      cursor: pointer; font-weight: 600;
+    }
+    .sc-switcher button:disabled { opacity: 0.35; cursor: default; }
+
+    /* Grouped KPI Strip */
+    .sc-kpi-strip {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+      border: 1px solid var(--border, #e3e6eb); border-radius: 10px; overflow: hidden;
+      background: var(--surface, #ffffff);
+    }
+    @media (max-width: 820px) { .sc-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .sc-kpi-cell { padding: 1rem 1.1rem; border-right: 1px solid var(--border, #e3e6eb); }
+    .sc-kpi-cell:last-child { border-right: 0; }
+    .sc-kpi-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.7; }
+    .sc-kpi-val {
+      font-family: "Space Grotesk", "Inter", sans-serif;
+      font-size: 1.55rem; font-weight: 700; margin-top: 0.2rem; line-height: 1.15;
+    }
+    .sc-kpi-sub { font-size: 0.76rem; opacity: 0.68; margin-top: 0.2rem; }
+
+    /* Diverging Bar Scoreboard */
+    .sc-div-row { display: grid; grid-template-columns: 150px 1fr 78px; gap: 0.75rem; align-items: center; margin: 0.7rem 0; font-size: 0.86rem; }
+    .sc-div-track { position: relative; height: 22px; background: rgba(138, 147, 163, 0.14); border-radius: 4px; overflow: hidden; }
+    .sc-div-zero { position: absolute; left: 40%; top: 0; bottom: 0; width: 1.5px; background: rgba(11, 18, 32, 0.35); }
+    [data-theme="dark"] .sc-div-zero { background: rgba(255, 255, 255, 0.4); }
+    .sc-div-bar-pos { position: absolute; left: 40%; top: 3px; bottom: 3px; background: #2f4fa8; border-radius: 0 3px 3px 0; }
+    .sc-div-bar-neg { position: absolute; right: 60%; top: 3px; bottom: 3px; background: #b42318; border-radius: 3px 0 0 3px; }
+    .sc-div-num { font-family: "JetBrains Mono", monospace; font-size: 0.8rem; text-align: right; }
+    .sc-pos { color: #2f4fa8; font-weight: 600; }
+    [data-theme="dark"] .sc-pos { color: #9db4f2; }
+    .sc-neg { color: #b42318; font-weight: 600; }
+
+    /* Hash Ledger */
+    .sc-hash-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
+    @media (max-width: 780px) { .sc-hash-grid { grid-template-columns: 1fr; } }
+    .sc-hash-item { padding: 0.7rem 0.85rem; border-radius: 8px; border: 1px solid var(--border, #e3e6eb); background: rgba(138, 147, 163, 0.06); }
+    .sc-hash-item small { display: block; font-size: 0.72rem; opacity: 0.68; margin-bottom: 0.25rem; }
+    .sc-hash-item code { font-family: "JetBrains Mono", monospace; font-size: 0.72rem; word-break: break-all; }
+
+    /* Rank/State Shaded Table */
+    .sc-table-wrap { overflow-x: auto; border: 1px solid var(--border, #e3e6eb); border-radius: 10px; }
+    .sc-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .sc-table th, .sc-table td { padding: 0.68rem 0.85rem; border-bottom: 1px solid var(--border, #e3e6eb); text-align: left; }
+    .sc-table tr:last-child td { border-bottom: 0; }
+    .sc-pill {
+      display: inline-block; padding: 0.16rem 0.5rem; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 600; font-family: "JetBrains Mono", monospace;
+    }
+    .sc-pill-ok { background: rgba(47, 79, 168, 0.12); color: #2f4fa8; }
+    [data-theme="dark"] .sc-pill-ok { background: rgba(157, 180, 242, 0.18); color: #9db4f2; }
+    .sc-pill-warn { background: rgba(180, 35, 24, 0.12); color: #b42318; }
+    .sc-pill-muted { background: rgba(138, 147, 163, 0.18); color: inherit; opacity: 0.85; }
+    .sc-disclaimer {
+      font-size: 0.83rem; line-height: 1.55; opacity: 0.78;
+      border-left: 3px solid #2f4fa8; padding: 0.55rem 0.9rem; background: rgba(47, 79, 168, 0.05);
+      border-radius: 0 6px 6px 0; margin-top: 0.75rem;
+    }
+    .sc-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+    @media (max-width: 780px) { .sc-steps { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../">
+        <img class="brand-mark" src="../assets/isotipo.2ee15b7a.svg" alt="" width="26" height="26" />
+        <span class="brand-name">QuantStudio <span class="brand-sub">Journal</span></span>
+        <span class="masthead-folio">Scorecards · Lock before open</span>
+      </a>
+      <button class="nav-menu-toggle" id="site-menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false">
+        <span class="nav-menu-mark" aria-hidden="true"></span>
+        <span>Menú</span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Navegación principal">
+        <a href="../">Inicio</a><a href="../metodo/">Método</a><a href="../cartera/">Cartera</a><a href="../riesgo/">Riesgo</a><a href="../correlacion/">Correlación</a><a href="../fan-mc/">Estrés y MC</a><a href="./" aria-current="page">Scorecards</a>
+      </nav>
+      <div class="header-actions">
+        <button class="theme-toggle" id="theme-toggle" type="button"
+                data-label-dark="Modo oscuro" data-label-light="Modo claro"
+                data-aria-dark="Activar modo oscuro" data-aria-light="Activar modo claro"
+                aria-pressed="false">
+          <span class="theme-toggle-mark" aria-hidden="true"></span>
+          <span id="theme-toggle-label">Modo oscuro</span>
+        </button>
+      </div>
+    </div>
+    <div class="reading-progress" aria-hidden="true"></div>
+  </header>
+
+  <div class="scope-banner" role="note">
+    <div class="wrap scope-banner-inner">
+      <span class="scope-banner-mark" aria-hidden="true"></span>
+      <span>Archivo público inmutable · compromiso SHA-256 pre-trimestre · aduana Zero-IP verificada</span>
+    </div>
+  </div>
+
+  <main id="main" class="wrap sc-page" tabindex="-1">
+    <section class="sc-hero" aria-labelledby="sc-title">
+      <div>
+        <p class="hero-kicker">Rendición de cuentas verificable</p>
+        <h1 id="sc-title">Compromisos que <span class="sc-highlight">se sellan antes</span> de abrir el trimestre.</h1>
+        <p class="lede">Antes de la primera sesión de cada trimestre publicamos el digest criptográfico SHA-256 del registro privado y la tabla anonimizada de <em>sleeves</em>. Al cierre se anexa el resultado real sin editar jamás el sello previo.</p>
+      </div>
+
+      <aside class="sc-card" aria-label="Scoreboard divergente del trimestre">
+        <div class="sc-card-head">
+          <div>
+            <span class="sc-q-badge" id="sc-quarter-badge">2027-Q1 · LOCKED_BEFORE_OPEN</span>
+            <div style="font-size:0.78rem;opacity:0.7;margin-top:0.35rem" id="sc-window">2027-01-01 → 2027-03-31</div>
+          </div>
+          <div class="sc-switcher" aria-label="Cambiar trimestre">
+            <button type="button" id="sc-prev" aria-label="Trimestre anterior" disabled>&lt;</button>
+            <button type="button" id="sc-next" aria-label="Trimestre siguiente" disabled>&gt;</button>
+          </div>
+        </div>
+        <div style="font-size:0.78rem;opacity:0.72;margin-bottom:0.5rem">
+          Referencia anualizada pre-apertura (CAGR lineal positivo vs MaxDD histórico negativo)
+        </div>
+        <div id="sc-diverging-bars"></div>
+        <p class="sc-disclaimer" id="sc-score-status">
+          <strong>Puntuación post-trimestre pendiente:</strong> <code>post_quarter_score = null</code> hasta el cierre del <code>2027-03-31</code>. Las barras muestran únicamente la referencia histórica sellada antes de abrir.
+        </p>
+      </aside>
+    </section>
+
+    <section aria-label="Resumen del registro sellado">
+      <div class="sc-kpi-strip" id="sc-kpi-strip"></div>
+    </section>
+
+    <section class="sc-steps" aria-label="Ciclo trimestral">
+      <article class="sc-card">
+        <div class="sc-q-badge">1 · Sellado (T-1)</div>
+        <h2 style="font-size:1.1rem;margin:0.7rem 0 0.35rem">Lock before open</h2>
+        <p style="font-size:0.88rem;opacity:0.82">Se calcula el SHA-256 canónico del registro, perfiles de riesgo y ledger de ensayos antes de que abra el trimestre.</p>
+      </article>
+      <article class="sc-card">
+        <div class="sc-q-badge">2 · Seguimiento</div>
+        <h2 style="font-size:1.1rem;margin:0.7rem 0 0.35rem">Aduana Zero-IP</h2>
+        <p style="font-size:0.88rem;opacity:0.82">Solo se publican métricas agregadas y etiquetas anónimas (<code>Sleeve_01..11</code>). Sin reglas, horarios, magics ni nombres de bróker.</p>
+      </article>
+      <article class="sc-card">
+        <div class="sc-q-badge">3 · Cierre</div>
+        <h2 style="font-size:1.1rem;margin:0.7rem 0 0.35rem">Score after close</h2>
+        <p style="font-size:0.88rem;opacity:0.82">Al finalizar el trimestre se anexa el rendimiento realizado frente al hash previo, manteniendo intactos trimestres buenos y malos.</p>
+      </article>
+    </section>
+
+    <section class="sc-card" aria-labelledby="sc-hash-title">
+      <div class="sc-card-head">
+        <h2 id="sc-hash-title" style="font-size:1.15rem;margin:0">Compromiso criptográfico (SHA-256)</h2>
+        <a href="../data/scorecards/2027-Q1_lock.json" style="font-size:0.82rem;font-family:'JetBrains Mono',monospace">Ver JSON sellado ↗</a>
+      </div>
+      <div class="sc-hash-grid" id="sc-hash-grid"></div>
+      <p class="sc-disclaimer" id="sc-lock-meta"></p>
+    </section>
+
+    <section aria-labelledby="sc-sleeves-title">
+      <h2 id="sc-sleeves-title" style="font-size:1.25rem;margin:0 0 0.75rem">Composición anonimizada de <em>sleeves</em> activos</h2>
+      <div class="sc-table-wrap">
+        <table class="sc-table">
+          <thead>
+            <tr>
+              <th>ID público</th>
+              <th>Clase de activo</th>
+              <th>Perfiles activos</th>
+              <th>Estado</th>
+              <th>Excepción CRO</th>
+              <th>Muestra viva</th>
+            </tr>
+          </thead>
+          <tbody id="sc-sleeves-body"></tbody>
+        </table>
+      </div>
+      <p class="sc-disclaimer">
+        <strong>Nota metodológica:</strong> un único trimestre en progreso no constituye prueba estadística de <em>alpha</em> persistente. Los gates del laboratorio exigen muestra suficiente (<code>N ≥ 50</code> en motores Core / <code>≥ 30</code> fills vivos por revisión), <code>DSR &gt; 0.50</code>, <code>t ≥ 3.0</code>, <code>PBO &lt; 0.15</code> y retención <code>≥ 75%</code> bajo estrés severo de slippage.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <a class="brand brand--footer" href="../">
+          <img class="brand-mark" src="../assets/isotipo.2ee15b7a.svg" alt="" width="22" height="22" />
+          <span class="brand-name">QuantStudio <span class="brand-sub">Journal</span></span>
+        </a>
+        <p>Archivo trimestral sellado · datos estrictamente anonimizados.</p>
+      </div>
+      <nav class="footer-col" aria-label="Capítulos">
+        <h2 class="footer-heading">Capítulos</h2>
+        <ul>
+          <li><a href="../cartera/">Cartera</a></li>
+          <li><a href="../riesgo/">Riesgo</a></li>
+          <li><a href="../correlacion/">Correlación</a></li>
+          <li><a href="../fan-mc/">Estrés y MC</a></li>
+          <li><a href="../metodo/">Método</a></li>
+          <li><a href="./">Scorecards</a></li>
+        </ul>
+      </nav>
+      <nav class="footer-col" aria-label="Referencia">
+        <h2 class="footer-heading">Referencia</h2>
+        <ul>
+          <li><a href="../inversores/">Guía para inversores</a></li>
+          <li><a href="../supuestos/">Supuestos y límites</a></li>
+          <li><a href="../data/scorecards/2027-Q1_lock.json">Scorecard 2027-Q1 (JSON)</a></li>
+          <li><a href="../data/public_metrics.json">Datos públicos (JSON)</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const SCORECARDS = ["../data/scorecards/2027-Q1_lock.json"];
+      let idx = 0;
+
+      function fmtPct(v) {
+        if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
+        const n = Number(v);
+        return (n > 0 ? "+" : "") + n.toFixed(2) + "%";
+      }
+
+      function render(doc) {
+        document.getElementById("sc-quarter-badge").textContent = doc.quarter_id + " · " + doc.status;
+        document.getElementById("sc-window").textContent = doc.quarter_start_date + " → " + doc.quarter_end_date;
+
+        const rc = doc.registry_counts || {};
+        const kpis = [
+          ["Trimestres sellados", String(SCORECARDS.length), "Archivo acumulativo"],
+          ["Líneas auditadas", String(rc.total_entries ?? "—"), "Registro completo"],
+          ["Sleeves activos", String(rc.active ?? "—"), "Anonimizados"],
+          ["Purgadas / Descartadas", String(rc.purged_total ?? "—"), "Filtro adversario"],
+          ["Estado", "SELLADO", "Previo a apertura"]
+        ];
+        document.getElementById("sc-kpi-strip").innerHTML = kpis.map(function (k) {
+          return '<div class="sc-kpi-cell"><div class="sc-kpi-label">' + k[0] + '</div><div class="sc-kpi-val">' + k[1] + '</div><div class="sc-kpi-sub">' + k[2] + '</div></div>';
+        }).join("");
+
+        const maxScale = 30;
+        const bars = (doc.profile_commitments || []).map(function (p) {
+          const cagr = Number(p.backtest_reference_cagr_pct || 0);
+          const dd = Math.abs(Number(p.backtest_reference_max_dd_pct || 0));
+          const posW = Math.min(60, (cagr / maxScale) * 60);
+          const negW = Math.min(40, (dd / maxScale) * 40);
+          const label = p.profile_id === "Profile_A_FundedStyle" ? "Perfil A (Cap " + p.concurrency_cap_r + "R)" : "Perfil B (Cap " + p.concurrency_cap_r + "R)";
+          return '' +
+            '<div class="sc-div-row">' +
+              '<div><strong>' + label + '</strong><div style="font-size:0.72rem;opacity:0.65">' + p.active_sleeves_count + ' sleeves · Sharpe ' + p.backtest_reference_sharpe + '</div></div>' +
+              '<div class="sc-div-track" title="CAGR ref ' + fmtPct(cagr) + ' | MaxDD ref -' + dd.toFixed(2) + '%">' +
+                '<div class="sc-div-bar-neg" style="width:' + negW.toFixed(2) + '%"></div>' +
+                '<div class="sc-div-bar-pos" style="width:' + posW.toFixed(2) + '%"></div>' +
+                '<div class="sc-div-zero"></div>' +
+              '</div>' +
+              '<div class="sc-div-num"><span class="sc-pos">' + fmtPct(cagr) + '</span><br><span class="sc-neg">-' + dd.toFixed(2) + '%</span></div>' +
+            '</div>';
+        }).join("");
+        document.getElementById("sc-diverging-bars").innerHTML = bars;
+
+        const cc = doc.cryptographic_commitment || {};
+        const hashes = [
+          ["Digest combinado del trimestre", cc.combined_manifest_sha256],
+          ["Registro de estrategias (privado)", cc.registry_sha256],
+          ["Perfiles de riesgo (privado)", cc.risk_profiles_sha256],
+          ["Ledger de ensayos (privado)", cc.ledger_sha256]
+        ];
+        document.getElementById("sc-hash-grid").innerHTML = hashes.map(function (h) {
+          return '<div class="sc-hash-item"><small>' + h[0] + '</small><code>' + (h[1] || "—") + '</code></div>';
+        }).join("");
+        document.getElementById("sc-lock-meta").innerHTML =
+          '<strong>Sellado UTC:</strong> <code>' + doc.lock_timestamp_utc + '</code> · ' +
+          '<strong>Canonicalización:</strong> <code>' + (cc.canonicalization || "json_utf8_sorted_keys") + '</code> · ' +
+          '<strong>Aduana Zero-IP:</strong> aprobada (<code>0</code> filtraciones).';
+
+        document.getElementById("sc-sleeves-body").innerHTML = (doc.anonymized_sleeves || []).map(function (s) {
+          const profLabels = (s.active_in_profiles || []).map(function (pid) {
+            return pid === "Profile_A_FundedStyle" ? "Perfil A" : "Perfil B";
+          }).join(", ");
+          const excBadge = s.has_scoped_exception
+            ? '<span class="sc-pill sc-pill-warn">ACOTADA</span>'
+            : '<span class="sc-pill sc-pill-muted">NINGUNA</span>';
+          return '<tr>' +
+            '<td><code>' + s.public_id + '</code></td>' +
+            '<td>' + s.asset_class + '</td>' +
+            '<td>' + profLabels + '</td>' +
+            '<td><span class="sc-pill sc-pill-ok">' + s.status + '</span></td>' +
+            '<td>' + excBadge + '</td>' +
+            '<td><code>' + s.live_sample_gate + '</code></td>' +
+          '</tr>';
+        }).join("");
+
+        document.getElementById("sc-prev").disabled = idx <= 0;
+        document.getElementById("sc-next").disabled = idx >= SCORECARDS.length - 1;
+      }
+
+      fetch(SCORECARDS[idx])
+        .then(function (r) { return r.json(); })
+        .then(render)
+        .catch(function (err) {
+          document.getElementById("sc-diverging-bars").textContent = "No se pudo cargar el scorecard JSON (" + err + ").";
+        });
+    })();
+  </script>
+</body>
+</html>
