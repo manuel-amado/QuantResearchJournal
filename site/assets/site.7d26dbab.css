@@ -2251,7 +2251,7 @@ button.btn { cursor: pointer; }
 .hero-fusion-sticky {
   position: relative;
   margin: 0;
-  padding: clamp(1rem, 2vw, 1.5rem) clamp(1rem, 2vw, 1.6rem) 1rem;
+  padding: clamp(0.85rem, 1.6vw, 1.25rem) clamp(0.95rem, 1.8vw, 1.4rem) 0.85rem;
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-panel);
   background:
@@ -2299,7 +2299,7 @@ button.btn { cursor: pointer; }
   gap: 6px 20px;
   margin-top: 12px;
 }
-.hero-fusion-main { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.hero-fusion-main { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
 .hero-fusion-value-label {
   color: var(--color-muted);
   font-family: var(--font-body);
@@ -2308,7 +2308,7 @@ button.btn { cursor: pointer; }
 .hero-fusion-number {
   color: var(--color-text-100);
   font-family: var(--font-editorial);
-  font-size: clamp(2.25rem, 4.2vw, 3.25rem);
+  font-size: clamp(1.95rem, 3.2vw, 2.65rem);
   font-weight: 500;
   line-height: 0.95;
   letter-spacing: -0.035em;
@@ -2319,7 +2319,7 @@ button.btn { cursor: pointer; }
 .hero-fusion-alt strong {
   color: var(--color-positive);
   font-family: var(--font-mono);
-  font-size: var(--size-body);
+  font-size: var(--size-floor);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -2331,7 +2331,7 @@ button.btn { cursor: pointer; }
   font-size: var(--size-label);
   font-variant-numeric: tabular-nums;
 }
-.hero-fusion-frame { margin-top: 10px; }
+.hero-fusion-frame { margin-top: 6px; }
 .hero-fusion-static { display: block; width: 100%; height: auto; }
 .hero-fusion-svg { display: none; width: 100%; height: auto; }
 .hero-fusion-frame text {
