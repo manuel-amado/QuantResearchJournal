@@ -1,0 +1,185 @@
+{
+  "schema_version": "1.0.0",
+  "quarter_id": "2027-Q1",
+  "status": "LOCKED_BEFORE_OPEN",
+  "methodology": "LOCK_BEFORE_OPEN_SCORE_AFTER_CLOSE",
+  "quarter_start_date": "2027-01-01",
+  "quarter_end_date": "2027-03-31",
+  "lock_timestamp_utc": "2026-12-28T14:17:13Z",
+  "cryptographic_commitment": {
+    "algorithm": "SHA-256",
+    "canonicalization": "json_utf8_sorted_keys_compact",
+    "registry_sha256": "71dc79821823add6712d5f6728a37ddd2a5e5356342fd053756d99a3f141fc72",
+    "risk_profiles_sha256": "71515daa2820fd5119c4c2156d5afc24423ba3b5e3d6ac86db372297ac83d734",
+    "ledger_sha256": "e44b3685ae42869235edfbc693db5b7220203a6b8b1c906561b5fb2723a0d729",
+    "combined_manifest_sha256": "3bf9717278fcc7e2798dbf4192f7358fdc22640af0a47115c630d235a3b8f41d"
+  },
+  "registry_counts": {
+    "total_entries": 94,
+    "active": 11,
+    "purged_total": 74,
+    "suspended": 4,
+    "quarantined": 2,
+    "reserve": 1,
+    "parked_regime": 2
+  },
+  "governance_gates": {
+    "dsr_min": 0.5,
+    "t_stat_min": 3.0,
+    "pbo_max": 0.15,
+    "slippage_retention_min_pct": 75.0,
+    "min_live_fills_for_review": 30
+  },
+  "profile_commitments": [
+    {
+      "profile_id": "Profile_A_FundedStyle",
+      "concurrency_cap_r": 4.15,
+      "max_loss_reference_pct": 10.0,
+      "active_sleeves_count": 10,
+      "accounting_mode": "FIXED_RISK_LINEAR",
+      "backtest_reference_cagr_pct": 16.85,
+      "backtest_reference_max_dd_pct": 5.78,
+      "backtest_reference_sharpe": 2.36,
+      "backtest_reference_max_open_r": 4.11
+    },
+    {
+      "profile_id": "Profile_B_OwnCapital",
+      "concurrency_cap_r": 6.15,
+      "max_loss_reference_pct": 20.0,
+      "active_sleeves_count": 9,
+      "accounting_mode": "EQUITY_PERCENT_COMPOUNDING",
+      "backtest_reference_cagr_pct": 24.03,
+      "backtest_reference_max_dd_pct": 11.47,
+      "backtest_reference_sharpe": 2.01,
+      "backtest_reference_max_open_r": 6.09
+    }
+  ],
+  "anonymized_sleeves": [
+    {
+      "public_id": "Sleeve_01",
+      "asset_class": "Equity Index",
+      "active_in_profiles": [
+        "Profile_A_FundedStyle",
+        "Profile_B_OwnCapital"
+      ],
+      "status": "ACTIVE",
+      "has_scoped_exception": false,
+      "live_sample_gate": "<30_FILLS_ACCUMULATING"
+    },
+    {
+      "public_id": "Sleeve_02",
+      "asset_class": "FX G10",
+      "active_in_profiles": [
+        "Profile_A_FundedStyle",
+        "Profile_B_OwnCapital"
+      ],
+      "status": "ACTIVE",
+      "has_scoped_exception": false,
+      "live_sample_gate": "<30_FILLS_ACCUMULATING"
+    },
+    {
+      "public_id": "Sleeve_03",
+      "asset_class": "FX G10",
+      "active_in_profiles": [
+        "Profile_A_FundedStyle",
+        "Profile_B_OwnCapital"
+      ],
+      "status": "ACTIVE",
+      "has_scoped_exception": true,
+      "live_sample_gate": "<30_FILLS_ACCUMULATING"
+    },
+    {
+      "public_id": "Sleeve_04",
+      "asset_class": "US Single Stocks",
+      "active_in_profiles": [
+        "Profile_A_FundedStyle"
+      ],
+      "status": "ACTIVE",
+      "has_scoped_exception": false,
+      "live_sample_gate": "<30_FILLS_ACCUMULATING"
+    },
+    {
+      "public_id": "Sleeve_05",
+      "asset_class": "Equity Index",
+      "active_in_profiles": [
+        "Profile_B_OwnCapital"
+      ],
+      "status": "ACTIVE",
+      "has_scoped_exception": false,
+      "live_sample_gate": "<30_FILLS_ACCUMULATING"
+    },
+    {
+      "public_id": "Sleeve_06",
+      "asset_class": "Precious Metals",
+      "active_in_profiles": [
+        "Profile_A_FundedStyle",
+        "Profile_B_OwnCapital"
+      ],
+      "status": "ACTIVE",
+      "has_scoped_exception": false,
+      "live_sample_gate": "<30_FILLS_ACCUMULATING"
+    },
+    {
+      "public_id": "Sleeve_07",
+      "asset_class": "Multi-Asset Macro",
+      "active_in_profiles": [
+        "Profile_A_FundedStyle",
+        "Profile_B_OwnCapital"
+      ],
+      "status": "ACTIVE",
+      "has_scoped_exception": false,
+      "live_sample_gate": "<30_FILLS_ACCUMULATING"
+    },
+    {
+      "public_id": "Sleeve_08",
+      "asset_class": "Equity Index",
+      "active_in_profiles": [
+        "Profile_A_FundedStyle",
+        "Profile_B_OwnCapital"
+      ],
+      "status": "ACTIVE",
+      "has_scoped_exception": false,
+      "live_sample_gate": "<30_FILLS_ACCUMULATING"
+    },
+    {
+      "public_id": "Sleeve_09",
+      "asset_class": "Equity Index",
+      "active_in_profiles": [
+        "Profile_A_FundedStyle",
+        "Profile_B_OwnCapital"
+      ],
+      "status": "ACTIVE",
+      "has_scoped_exception": false,
+      "live_sample_gate": "<30_FILLS_ACCUMULATING"
+    },
+    {
+      "public_id": "Sleeve_10",
+      "asset_class": "FX G10",
+      "active_in_profiles": [
+        "Profile_A_FundedStyle",
+        "Profile_B_OwnCapital"
+      ],
+      "status": "ACTIVE",
+      "has_scoped_exception": false,
+      "live_sample_gate": "<30_FILLS_ACCUMULATING"
+    },
+    {
+      "public_id": "Sleeve_11",
+      "asset_class": "Precious Metals",
+      "active_in_profiles": [
+        "Profile_A_FundedStyle"
+      ],
+      "status": "ACTIVE",
+      "has_scoped_exception": false,
+      "live_sample_gate": "<30_FILLS_ACCUMULATING"
+    }
+  ],
+  "post_quarter_score": null,
+  "revision_log": [
+    {
+      "timestamp_utc": "2026-12-28T14:17:13Z",
+      "event": "PRE_QUARTER_LOCK_CREATED",
+      "note": "Immutable pre-quarter commitment sealed before quarter open. Post-quarter realized metrics will be appended without modifying this lock."
+    }
+  ]
+}
