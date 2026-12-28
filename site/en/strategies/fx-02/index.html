@@ -27,8 +27,8 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","name":"FX-02 · QuantStudio Journal","description":"Public results for strategy FX-02 (FX G10): return, drawdown, annual table, method notes and governance status.","url":"https://manuel-amado.github.io/QuantResearchJournal/en/strategies/fx-02/","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"QuantStudio Journal","url":"https://manuel-amado.github.io/QuantResearchJournal/"},"headline":"FX-02 · QuantStudio Journal","mainEntityOfPage":"https://manuel-amado.github.io/QuantResearchJournal/en/strategies/fx-02/"}</script>
   <script src="../../../assets/theme.59dd9d80.js"></script>
   <link rel="stylesheet" href="../../../assets/tokens.c78ad248.css">
-  <link rel="stylesheet" href="../../../assets/site.df408d19.css">
-  <script src="../../../assets/app.109f45c4.js" defer></script>
+  <link rel="stylesheet" href="../../../assets/site.58a184e1.css">
+  <script src="../../../assets/app.17a85460.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -37,7 +37,7 @@
       <a class="brand" href="../../">
         <img class="brand-mark" src="../../../assets/isotipo.2ee15b7a.svg" alt="" width="26" height="26" />
         <span class="brand-name">QuantStudio <span class="brand-sub">Journal</span></span>
-        <span class="masthead-folio">Public edition · 2026-12-27</span>
+        <span class="masthead-folio">Public edition · 2026-12-28</span>
       </a>
       <button class="nav-menu-toggle" id="site-menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false">
         <span class="nav-menu-mark" aria-hidden="true"></span>
@@ -59,7 +59,7 @@
     </div>
     <div class="reading-progress" aria-hidden="true"></div>
   </header>
-  <div class="scope-banner" role="note">
+  <div class="scope-banner" id="scope-banner" role="note">
     <div class="wrap scope-banner-inner">
       <span class="scope-banner-mark" aria-hidden="true"></span>
       <span>Backtest · linear accounting, no compounding · not real returns</span>
@@ -78,14 +78,14 @@
     <p class="lede">Backtest results (simulated history, not third-party audited) for strategy FX-02 (FX G10) inside the equal-risk portfolio. No replicable operational detail.</p>
     <div class="page-meta-row">
       <span class="chapter-tag">Strategy dossier</span>
-      <p class="data-stamp" data-stamp="generated">Data updated: 2026-12-27</p>
+      <p class="data-stamp" data-stamp="generated">Data updated: 2026-12-28</p>
     </div>
   </div>
 </section>
 
 <section aria-labelledby="strategy-kpi-title">
   <div class="section-head">
-    <h2 id="strategy-kpi-title">Backtest results</h2>
+    <h2 id="strategy-kpi-title">Backtest results (simulated history, not third-party audited)</h2>
     <p class="note">Series for FX-02 normalized to 1R per trade.</p>
   </div>
   <dl class="metric-ledger"><div><dt>Total result (R)</dt><dd>22.44 R</dd><small>Historical sum in risk units</small></div><div><dt>Annualized return (R)</dt><dd>3.23 R / yr</dd><small>Yearly average over the published window</small></div><div><dt>Maximum drawdown (DD)</dt><dd>5.74 R</dd><small>Largest fall from a previous peak</small></div><div><dt>Calmar ratio</dt><dd>3.91</dd><small>Annualized return / maximum drawdown</small></div><div><dt>Trades (N)</dt><dd>56</dd><small>Closed trades in the series</small></div><div><dt>Profit factor (PF)</dt><dd>1.89</dd><small>Gross profit / gross loss</small></div><div><dt>Win rate</dt><dd>55.36 %</dd><small>Share of trades with positive net profit</small></div><div><dt>t statistic (t-stat)</dt><dd>2.07</dd><small>Statistical significance of expectancy</small></div></dl>
@@ -120,7 +120,7 @@
   <div class="table-wrap" role="region" aria-labelledby="strategy-gov-title" tabindex="0">
     <table class="data-table strategy-facts">
       <caption class="sr-only">Governance status</caption>
-      <tbody><tr><th scope="row">Governance status</th><td>Compliant (partial coverage)</td></tr><tr><th scope="row">Execution model</th><td>MT5 Model=4 Real Ticks</td></tr><tr><th scope="row">Real-tick coverage (weighted · minimum)</th><td>82.2 % · 63.0 %</td></tr><tr><th scope="row">Audit hash</th><td>a9abbf387fb4</td></tr><tr><th scope="row">Data window</th><td>2020-01-10 → 2026-12-21</td></tr><tr><th scope="row">Ex-ante DSR (real M)</th><td>0.6116</td></tr><tr><th scope="row">Naive Sharpe</th><td>0.88</td></tr><tr><th scope="row">t-stat</th><td>2.07</td></tr><tr><th scope="row">Retention at 1.5× slippage</th><td>99.57 %</td></tr><tr><th scope="row">Retention at 2.0× slippage</th><td>99.43 %</td></tr><tr><th scope="row">Beta drift status</th><td>PASS</td></tr><tr><th scope="row">Portfolio variance share</th><td>7.39 %</td></tr><tr><th scope="row">Net P&amp;L share</th><td>10.22 %</td></tr></tbody>
+      <tbody><tr><th scope="row">Governance status</th><td>Compliant where measured · partial tick coverage</td></tr><tr><th scope="row">Execution model</th><td>MT5 Model=4 Real Ticks</td></tr><tr><th scope="row">Real-tick coverage (weighted · minimum)</th><td>82.2 % · 63.0 %</td></tr><tr><th scope="row">Audit hash</th><td>a9abbf387fb4</td></tr><tr><th scope="row">Data window</th><td>2020-01-10 → 2026-12-21</td></tr><tr><th scope="row">Ex-ante DSR (real M)</th><td>0.6116</td></tr><tr><th scope="row">Naive Sharpe</th><td>0.88</td></tr><tr><th scope="row">t-stat</th><td>2.07</td></tr><tr><th scope="row">Retention at 1.5× slippage</th><td>99.57 %</td></tr><tr><th scope="row">Retention at 2.0× slippage</th><td>99.43 %</td></tr><tr><th scope="row">Beta drift status</th><td>PASS</td></tr><tr><th scope="row">Portfolio variance share</th><td>7.39 %</td></tr><tr><th scope="row">Net P&amp;L share</th><td>10.22 %</td></tr></tbody>
     </table>
   </div>
 </section>
@@ -164,7 +164,7 @@
           <span class="brand-name">QuantStudio <span class="brand-sub">Journal</span></span>
         </a>
         <p>Historical backtest with real-tick data · anonymized public edition.</p>
-        <p class="footer-provenance">Data published: 2026-12-27; registry updated: 2026-12-27.</p>
+        <p class="footer-provenance">Data published: 2026-12-28; registry updated: 2026-12-27.</p>
       </div>
       <nav class="footer-col" aria-label="Chapters">
         <h2 class="footer-heading">Chapters</h2>

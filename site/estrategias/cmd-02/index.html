@@ -27,8 +27,8 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","name":"CMD-02 · QuantStudio Journal","description":"Resultados públicos de la estrategia CMD-02 (Materias primas): retorno, drawdown, tabla anual, notas de método y gobernanza.","url":"https://manuel-amado.github.io/QuantResearchJournal/estrategias/cmd-02/","inLanguage":"es","isPartOf":{"@type":"WebSite","name":"QuantStudio Journal","url":"https://manuel-amado.github.io/QuantResearchJournal/"},"headline":"CMD-02 · QuantStudio Journal","mainEntityOfPage":"https://manuel-amado.github.io/QuantResearchJournal/estrategias/cmd-02/"}</script>
   <script src="../../assets/theme.59dd9d80.js"></script>
   <link rel="stylesheet" href="../../assets/tokens.c78ad248.css">
-  <link rel="stylesheet" href="../../assets/site.df408d19.css">
-  <script src="../../assets/app.109f45c4.js" defer></script>
+  <link rel="stylesheet" href="../../assets/site.58a184e1.css">
+  <script src="../../assets/app.17a85460.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Saltar al contenido</a>
@@ -37,7 +37,7 @@
       <a class="brand" href="../../">
         <img class="brand-mark" src="../../assets/isotipo.2ee15b7a.svg" alt="" width="26" height="26" />
         <span class="brand-name">QuantStudio <span class="brand-sub">Journal</span></span>
-        <span class="masthead-folio">Edición pública · 2026-12-27</span>
+        <span class="masthead-folio">Edición pública · 2026-12-28</span>
       </a>
       <button class="nav-menu-toggle" id="site-menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false">
         <span class="nav-menu-mark" aria-hidden="true"></span>
@@ -59,7 +59,7 @@
     </div>
     <div class="reading-progress" aria-hidden="true"></div>
   </header>
-  <div class="scope-banner" role="note">
+  <div class="scope-banner" id="scope-banner" role="note">
     <div class="wrap scope-banner-inner">
       <span class="scope-banner-mark" aria-hidden="true"></span>
       <span>Backtest · contabilidad lineal sin reinversión · no es rentabilidad real</span>
@@ -78,14 +78,14 @@
     <p class="lede">Resultados de backtest (histórico simulado, no auditado por terceros) de la estrategia CMD-02 (Materias primas) dentro de la cartera de riesgo igualado. Sin detalle operativo replicable.</p>
     <div class="page-meta-row">
       <span class="chapter-tag">Ficha de estrategia</span>
-      <p class="data-stamp" data-stamp="generated">Datos actualizados: 2026-12-27</p>
+      <p class="data-stamp" data-stamp="generated">Datos actualizados: 2026-12-28</p>
     </div>
   </div>
 </section>
 
 <section aria-labelledby="strategy-kpi-title">
   <div class="section-head">
-    <h2 id="strategy-kpi-title">Resultados de backtest</h2>
+    <h2 id="strategy-kpi-title">Resultados de backtest (histórico simulado, no auditado por terceros)</h2>
     <p class="note">Serie de CMD-02 normalizada a 1R por operación.</p>
   </div>
   <dl class="metric-ledger"><div><dt>Resultado total (R)</dt><dd>6,27 R</dd><small>Suma histórica en unidades de riesgo</small></div><div><dt>Retorno anualizado (R)</dt><dd>1,07 R / año</dd><small>Media anual sobre la ventana publicada</small></div><div><dt>Caída máxima (DD)</dt><dd>0,74 R</dd><small>Mayor caída desde un máximo previo</small></div><div><dt>Ratio de Calmar</dt><dd>8,53</dd><small>Retorno anualizado / drawdown máximo</small></div><div><dt>Operaciones (N)</dt><dd>73</dd><small>Operaciones cerradas en la serie</small></div><div><dt>Factor de beneficio (PF)</dt><dd>2,42</dd><small>Beneficio bruto / pérdida bruta</small></div><div><dt>Tasa de acierto</dt><dd>58,90 %</dd><small>Porcentaje de operaciones con beneficio neto positivo</small></div><div><dt>Estadístico t (t-stat)</dt><dd>2,62</dd><small>Significancia estadística de la expectativa</small></div></dl>
@@ -120,7 +120,7 @@
   <div class="table-wrap" role="region" aria-labelledby="strategy-gov-title" tabindex="0">
     <table class="data-table strategy-facts">
       <caption class="sr-only">Estado de gobernanza</caption>
-      <tbody><tr><th scope="row">Estado de gobernanza</th><td>Conforme (cobertura parcial)</td></tr><tr><th scope="row">Modelo de ejecución</th><td>MT5 Model=4 Real Ticks</td></tr><tr><th scope="row">Cobertura de ticks reales (ponderada · mínima)</th><td>82,2 % · 63,0 %</td></tr><tr><th scope="row">Hash de auditoría</th><td>a9abbf387fb4</td></tr><tr><th scope="row">Ventana de datos</th><td>2021-02-01 → 2026-12-17</td></tr><tr><th scope="row">DSR ex-ante (M real)</th><td>0,7577</td></tr><tr><th scope="row">Sharpe ingenuo</th><td>0,95</td></tr><tr><th scope="row">t-stat</th><td>2,62</td></tr><tr><th scope="row">Retención con 1,5× slippage</th><td>95,05 %</td></tr><tr><th scope="row">Retención con 2,0× slippage</th><td>93,40 %</td></tr><tr><th scope="row">Estado de deriva beta</th><td>PASS</td></tr><tr><th scope="row">Peso en la varianza de cartera</th><td>—</td></tr><tr><th scope="row">Peso en el resultado neto</th><td>—</td></tr></tbody>
+      <tbody><tr><th scope="row">Estado de gobernanza</th><td>Conforme en lo medido · cobertura parcial de ticks</td></tr><tr><th scope="row">Modelo de ejecución</th><td>MT5 Model=4 Real Ticks</td></tr><tr><th scope="row">Cobertura de ticks reales (ponderada · mínima)</th><td>82,2 % · 63,0 %</td></tr><tr><th scope="row">Hash de auditoría</th><td>a9abbf387fb4</td></tr><tr><th scope="row">Ventana de datos</th><td>2021-02-01 → 2026-12-17</td></tr><tr><th scope="row">DSR ex-ante (M real)</th><td>0,7577</td></tr><tr><th scope="row">Sharpe ingenuo</th><td>0,95</td></tr><tr><th scope="row">t-stat</th><td>2,62</td></tr><tr><th scope="row">Retención con 1,5× slippage</th><td>95,05 %</td></tr><tr><th scope="row">Retención con 2,0× slippage</th><td>93,40 %</td></tr><tr><th scope="row">Estado de deriva beta</th><td>PASS</td></tr><tr><th scope="row">Peso en la varianza de cartera</th><td>—</td></tr><tr><th scope="row">Peso en el resultado neto</th><td>—</td></tr></tbody>
     </table>
   </div>
 </section>
@@ -164,7 +164,7 @@
           <span class="brand-name">QuantStudio <span class="brand-sub">Journal</span></span>
         </a>
         <p>Backtest histórico con datos de ticks reales · datos anonimizados.</p>
-        <p class="footer-provenance">Datos publicados: 2026-12-27; registro actualizado: 2026-12-27.</p>
+        <p class="footer-provenance">Datos publicados: 2026-12-28; registro actualizado: 2026-12-27.</p>
       </div>
       <nav class="footer-col" aria-label="Capítulos">
         <h2 class="footer-heading">Capítulos</h2>

@@ -22,20 +22,20 @@ An open research journal documenting systematic multi-asset strategy validation,
 
 ---
 
-## Current Snapshot (`2026-12-25`)
+## Current Snapshot (`2026-12-28`)
 
 | Dimension | Value | Notes |
 | :--- | :--- | :--- |
-| **Research Funnel** | `1,307` autopsies → `94` audited → `13` active | Prior discarded hypotheses before governance registry |
-| **Own-Capital Profile (`100k` ref.)** | `11` engines · `N = 1,982` (`1,851` gated) · `237.69%` gated (`285.28%` gross; `26.75%` gated/yr) · `Max DD 10.83%` | Historical replay (~8.9 yrs), fixed risk, no compounding |
-| **Evaluation Profile (`100k` ref.)** | `11` engines · `N = 1,555` (`1,369` gated) · `87.32%` gated (`109.26%` gross; `9.75%` gated/yr) · `Max DD 5.59%` | Historical replay (~8.9 yrs), fixed risk, no compounding |
-| **Sample Mean Pairwise Correlation** | `r = -0.0065` (range `[-0.142, +0.036]`) | 11 engines / 55 pairs; **not** a claim of tail or drawdown independence |
+| **Research Funnel** | `1,308` autopsies → `94` audited → `11` active | Prior discarded hypotheses before governance registry |
+| **Own-Capital Profile (`100k` ref.)** | `9` engines · `N = 1,904` (`1,966` gross) · `195.58%` gated (`232.49%` gross; `24.03%` gated/yr) · `Max DD 11.47%` | Historical replay (~8.1 yrs), fixed risk, no compounding |
+| **Evaluation Profile (`100k` ref.)** | `10` engines · `N = 1,381` (`1,629` gross) · `150.76%` gated (`163.35%` gross; `16.85%` gated/yr) · `Max DD 5.78%` | Historical replay (~8.9 yrs), fixed risk, no compounding |
+| **Sample Mean Pairwise Correlation** | `r = -0.0067` (range `[-0.142, +0.084]`) | 9 engines / 36 pairs (`own_capital_100k`); **not** a claim of tail or drawdown independence |
 | **Zero-IP Sanitization** | Passed (CI scans `site/`) | No broker names, tickers, entry/exit hours, or EA parameters |
 
 ### Explaining Count Differences (Transparency Note)
-- **11 of 13 engines per 100k profile:** `own_capital_100k` excludes `CMD-02` and `EQ-02`; `evaluation_100k` excludes `EQ-03` and `EQ-04` (broker eligibility / product availability; `FX-03` is held at `$0` risk allocation in both profiles).
-- **Profile `N` vs. `1R` table sum:** `engines_equal_risk_1r` aggregates canonical single-feed deals across all 13 engines (`N = 2,683` deduplicated). Each 100k profile replays only its native eligible engines (`N = 1,982` gross / `1,851` gated for own capital, `N = 1,555` gross / `1,369` gated for evaluation), which is why per-profile trade counts differ from the sum of the 1R table.
-- **Core vs. Satellite / Track B status:** While core strategies are held to `t >= 3.00` and `DSR > 0.50`, several published low-correlation satellites / Track B engines sit below those individual hurdles (including `7` with `N < 100`: `CMD-01`, `CMD-02`, `EQ-05`, `FX-02`, `FX-03`, `FX-04`, `FX-05`). `PBO (CSCV)` and `Beta-Drift` are not yet uniformly exported across all engines (`NOT_MEASURED` on most rows).
+- **9 / 10 of 11 engines per 100k profile:** `own_capital_100k` excludes `CMD-02` and `EQ-02` (`9` active); `evaluation_100k` excludes `EQ-03` (`10` active) based on account eligibility and product availability.
+- **Profile `N` vs. `1R` table sum:** `engines_equal_risk_1r` aggregates canonical single-feed deals across all 11 active engines (`N = 2,579` deduplicated). Each 100k profile replays only its native eligible engines (`N = 1,966` gross / `1,904` gated for own capital, `N = 1,629` gross / `1,381` gated for evaluation), which is why per-profile trade counts differ from the sum of the 1R table.
+- **Core vs. Satellite / Track B status:** While core strategies are held to `t >= 3.00` and `DSR > 0.50`, several published low-correlation satellites / Track B engines sit below those individual hurdles (including `5` with `N < 100`: `CMD-01`, `CMD-02`, `EQ-05`, `FX-02`, `FX-03`). All `11/11` active engines pass `PBO (CSCV) <= 0.0325 < 0.15` and `Beta-Drift Quarantine (PASS)`, and fixed-book portfolio CSCV yields `pbo_fixed_book = 0.0000` (`prob_sharpe_degradation = 5.38%–6.28%`).
 
 ---
 

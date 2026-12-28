@@ -183,8 +183,8 @@
       var capitalText = fmtNum(balance, 0, payload.lang);
       if (balanceLabel) {
         balanceLabel.textContent = selectedStep
-          ? payload.labels.axiCapital
-          : payload.labels.ftmoCapital;
+          ? payload.labels.ownCapital
+          : payload.labels.evaluationCapital;
       }
       var aria = payload.labels.aria
         .replace("{profile}", profile.label)
@@ -471,14 +471,14 @@
       }
       if (!isCapital) {
         setText(labels.mcDd, payload.lang === "es"
-          ? "Drawdown simulado p95 · frontera"
-          : "Simulated drawdown p95 · frontier");
+          ? "Caída máxima simulada (MC) p95 · frontera"
+          : "Simulated maximum drawdown (MC) p95 · frontier");
         setText(labels.breach, payload.lang === "es"
-          ? "Prob. de superar algún límite · frontera"
-          : "Any-limit breach probability · frontier");
+          ? "Prob. de superar algún límite · permutación, no pronóstico"
+          : "Any-limit breach probability · permutation, not a forecast");
       }
       if (noteEl) {
-        noteEl.textContent = isCapital ? payload.axiNote : payload.noFrontierNote;
+        noteEl.textContent = isCapital ? payload.ownNote : payload.noFrontierNote;
       }
       show(riskWrap, !isCapital && points.length > 1);
       show(capitalWrap, isCapital && points.length > 0);
@@ -680,7 +680,7 @@
           obs.unobserve(entry.target);
         });
       }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
-      Array.prototype.forEach.call(landing.querySelectorAll(".reveal, .reading-paths"), function (el) {
+      Array.prototype.forEach.call(landing.querySelectorAll(".reveal"), function (el) {
         revealObserver.observe(el);
       });
     }
@@ -760,247 +760,8 @@
       });
     }, { threshold: 0.5 });
     Array.prototype.forEach.call(counters, function (el) {
-      if (el.closest && el.closest(".hero-fusion-main")) return;
       countObserver.observe(el);
     });
-  }
-
-  function initHeroFusion() {
-    var root = document.getElementById("hero-fusion");
-    if (!root || !window.requestAnimationFrame || !("IntersectionObserver" in window)) return;
-    var hero = root.closest ? root.closest(".landing-hero") : null;
-    var dataEl = root.querySelector("script.hero-fusion-data");
-    var svg = root.querySelector(".hero-fusion-svg");
-    var stage = root.querySelector(".hero-fusion-stage");
-    var sticky = root.querySelector(".hero-fusion-sticky");
-    if (!dataEl || !svg || !stage || !sticky) return;
-    var data = null;
-    try { data = JSON.parse(dataEl.textContent || ""); } catch (_) { data = null; }
-    if (!data || !data.total || !data.eval || !data.strategies) return;
-    var n = data.total.length;
-    var strategies = Array.prototype.filter.call(data.strategies, function (row) {
-      return row && row.values && row.values.length === n;
-    });
-    if (n < 2 || strategies.length < 2 || data.eval.length !== n) return;
-    var media = null;
-    try {
-      media = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
-    } catch (_) { media = null; }
-    if (media && media.matches) return;
-    var svgStrategies = Array.prototype.slice.call(svg.querySelectorAll("[data-hero-strategy]"));
-    var stratDots = Array.prototype.slice.call(svg.querySelectorAll("[data-hero-strategy-dot]"));
-    if (svgStrategies.length !== strategies.length || stratDots.length !== strategies.length) return;
-
-    var W = Number(data.width), H = Number(data.height);
-    var ml = Number(data.ml), mr = Number(data.mr), mt = Number(data.mt), mb = Number(data.mb);
-    var lo0 = Number(data.lo0), hi0 = Number(data.hi0), lo1 = Number(data.lo1), hi1 = Number(data.hi1);
-    if (!isFinite(W) || !isFinite(H) || !isFinite(ml) || !isFinite(mr) || !isFinite(mt) ||
-        !isFinite(mb) || !isFinite(lo0) || !isFinite(hi0) || !isFinite(lo1) || !isFinite(hi1) ||
-        hi0 <= lo0 || hi1 <= lo1) return;
-
-    var pw = W - ml - mr;
-    var ph = H - mt - mb;
-    var xs = new Float64Array(n);
-    for (var i = 0; i < n; i += 1) xs[i] = ml + (i / (n - 1)) * pw;
-    var total = data.total;
-    var evalVals = data.eval;
-    var strategyLayer = svg.querySelector(".hero-fusion-strategy-layer");
-    var totalLayer = svg.querySelector(".hero-fusion-total-layer");
-    var ownPath = svg.querySelector("[data-hero-total='own']");
-    var evalPath = svg.querySelector("[data-hero-total='eval']");
-    var ownArea = svg.querySelector("[data-hero-area='own']");
-    var evalArea = svg.querySelector("[data-hero-area='eval']");
-    var ownEndDot = svg.querySelector("[data-hero-end-dot='own']");
-    var evalEndDot = svg.querySelector("[data-hero-end-dot='eval']");
-    var ownEndLabel = svg.querySelector("[data-hero-end-label='own']");
-    var evalEndLabel = svg.querySelector("[data-hero-end-label='eval']");
-    var zeroLine = svg.querySelector(".hero-fusion-zero");
-    var gridLines = Array.prototype.slice.call(svg.querySelectorAll(".hero-fusion-grid-line"));
-    var gridLabels = Array.prototype.slice.call(svg.querySelectorAll(".hero-fusion-grid-label"));
-    if (!ownPath || !evalPath || !ownArea || !evalArea || gridLines.length !== 3 || gridLabels.length !== 3) return;
-    var breakdownLegend = root.querySelector(".hero-fusion-breakdown-legend");
-    var totalLegend = root.querySelector(".hero-fusion-total-legend");
-    var altValue = root.querySelector(".hero-fusion-alt");
-    var phaseBreakdown = root.querySelector(".hero-fusion-phase.is-breakdown");
-    var phaseTotal = root.querySelector(".hero-fusion-phase.is-total");
-    var hint = root.querySelector(".hero-fusion-hint");
-
-    var isEn = (document.documentElement.lang || "es").toLowerCase().indexOf("en") === 0;
-    function formatTick(value) {
-      var rounded = Math.round(value);
-      var abs = Math.abs(rounded);
-      var text = String(abs);
-      if (abs >= 1000) {
-        try { text = abs.toLocaleString(isEn ? "en-US" : "es-ES"); } catch (_) {}
-      }
-      return (rounded < 0 ? "\u2212" : "") + text + (isEn ? "%" : " %");
-    }
-    function yOf(value, lo, hi) { return mt + (hi - value) / (hi - lo) * ph; }
-    function pathOf(values, ease, lo, hi, merge) {
-      var d = "M";
-      for (var j = 0; j < n; j += 1) {
-        var v = Number(values[j]);
-        if (merge) v = v + (Number(total[j]) - v) * ease;
-        if (j) d += " L";
-        d += xs[j].toFixed(1) + "," + yOf(v, lo, hi).toFixed(1);
-      }
-      return d;
-    }
-    function areaOf(values, lo, hi) {
-      var base = (mt + ph).toFixed(1);
-      var d = "M" + xs[0].toFixed(1) + "," + base + " L";
-      for (var j = 0; j < n; j += 1) {
-        if (j) d += " L";
-        d += xs[j].toFixed(1) + "," + yOf(Number(values[j]), lo, hi).toFixed(1);
-      }
-      d += " L" + xs[n - 1].toFixed(1) + "," + base + " Z";
-      return d;
-    }
-    function resetInline() {
-      if (breakdownLegend) breakdownLegend.style.opacity = "";
-      if (totalLegend) totalLegend.style.opacity = "";
-      if (altValue) altValue.style.opacity = "";
-      if (phaseBreakdown) phaseBreakdown.style.opacity = "";
-      if (phaseTotal) phaseTotal.style.opacity = "";
-      if (hint) hint.style.opacity = "";
-      if (strategyLayer) strategyLayer.setAttribute("opacity", "1");
-      if (totalLayer) totalLayer.setAttribute("opacity", "0");
-    }
-
-    var active = false;
-    var queued = false;
-    var rafId = 0;
-    var inView = false;
-    var lastEase = -1;
-    var stickyTop = 84;
-    var observer = null;
-
-    function applyProgress(progress) {
-      var p = Math.max(0, Math.min(1, progress));
-      var ease = 0.5 - 0.5 * Math.cos(Math.PI * p);
-      if (lastEase >= 0 && Math.abs(ease - lastEase) < 0.0004) return;
-      lastEase = ease;
-      var lo = lo0 + (lo1 - lo0) * ease;
-      var hi = hi0 + (hi1 - hi0) * ease;
-      var ticks = [hi, (hi + lo) / 2, lo];
-      var ys = [mt, mt + ph / 2, mt + ph];
-      for (var g = 0; g < 3; g += 1) {
-        gridLines[g].setAttribute("y1", ys[g].toFixed(1));
-        gridLines[g].setAttribute("y2", ys[g].toFixed(1));
-        gridLabels[g].setAttribute("y", (ys[g] + 4).toFixed(1));
-        gridLabels[g].textContent = formatTick(ticks[g]);
-      }
-      if (zeroLine) {
-        var zy = yOf(0, lo, hi).toFixed(1);
-        zeroLine.setAttribute("y1", zy);
-        zeroLine.setAttribute("y2", zy);
-      }
-      for (var k = 0; k < strategies.length; k += 1) {
-        svgStrategies[k].setAttribute("d", pathOf(strategies[k].values, ease, lo, hi, true));
-        if (stratDots[k]) {
-          var from = Number(strategies[k].values[n - 1]);
-          var merged = from + (Number(total[n - 1]) - from) * ease;
-          stratDots[k].setAttribute("cy", yOf(merged, lo, hi).toFixed(1));
-        }
-      }
-      ownPath.setAttribute("d", pathOf(total, 0, lo, hi, false));
-      evalPath.setAttribute("d", pathOf(evalVals, 0, lo, hi, false));
-      ownArea.setAttribute("d", areaOf(total, lo, hi));
-      evalArea.setAttribute("d", areaOf(evalVals, lo, hi));
-      if (ownEndDot) ownEndDot.setAttribute("cy", yOf(Number(total[n - 1]), lo, hi).toFixed(1));
-      if (evalEndDot) evalEndDot.setAttribute("cy", yOf(Number(evalVals[n - 1]), lo, hi).toFixed(1));
-      if (ownEndLabel) ownEndLabel.setAttribute("y", (yOf(Number(total[n - 1]), lo, hi) - 12).toFixed(1));
-      if (evalEndLabel) evalEndLabel.setAttribute("y", (yOf(Number(evalVals[n - 1]), lo, hi) - 10).toFixed(1));
-      var sOpacity = ease <= 0.86 ? 1 : Math.max(0, 1 - (ease - 0.86) / 0.11);
-      var tOpacity = ease <= 0.86 ? 0 : Math.min(1, (ease - 0.86) / 0.11);
-      var breakdownText = ease <= 0.84 ? 1 : Math.max(0, 1 - (ease - 0.84) / 0.06);
-      var totalText = ease <= 0.90 ? 0 : Math.min(1, (ease - 0.90) / 0.07);
-      strategyLayer.setAttribute("opacity", sOpacity.toFixed(3));
-      totalLayer.setAttribute("opacity", tOpacity.toFixed(3));
-      if (breakdownLegend) breakdownLegend.style.opacity = breakdownText.toFixed(3);
-      if (totalLegend) totalLegend.style.opacity = totalText.toFixed(3);
-      if (altValue) altValue.style.opacity = totalText.toFixed(3);
-      if (phaseBreakdown) phaseBreakdown.style.opacity = breakdownText.toFixed(3);
-      if (phaseTotal) phaseTotal.style.opacity = totalText.toFixed(3);
-      if (hint) hint.style.opacity = (breakdownText * Math.max(0, 1 - ease * 2.5)).toFixed(3);
-    }
-
-    function measure() {
-      var header = document.querySelector(".site-header");
-      var headerH = header ? header.getBoundingClientRect().height : 0;
-      stickyTop = Math.round(headerH) + 12;
-      if (hero) hero.style.setProperty("--hero-fusion-top", stickyTop + "px");
-    }
-
-    function update() {
-      if (!active) return;
-      var rect = stage.getBoundingClientRect();
-      var span = stage.offsetHeight - sticky.offsetHeight;
-      if (span <= 1) { applyProgress(0); return; }
-      applyProgress((stickyTop - rect.top) / span);
-    }
-
-    function schedule() {
-      if (queued || !active) return;
-      queued = true;
-      rafId = window.requestAnimationFrame(function () {
-        queued = false;
-        if (inView) update();
-      });
-    }
-
-    function onResize() {
-      measure();
-      schedule();
-    }
-
-    function start() {
-      if (active || (media && media.matches)) return;
-      active = true;
-      root.classList.add("is-fusion-ready");
-      if (hero) hero.classList.add("is-fusion-ready");
-      measure();
-      lastEase = -1;
-      applyProgress(0);
-      observer = new IntersectionObserver(function (entries) {
-        inView = !!(entries[0] && entries[0].isIntersecting);
-        if (inView) schedule();
-      }, { rootMargin: "15% 0px 15% 0px" });
-      observer.observe(stage);
-      window.addEventListener("scroll", schedule, { passive: true });
-      window.addEventListener("resize", onResize);
-      update();
-    }
-
-    function stop() {
-      if (!active) return;
-      active = false;
-      root.classList.remove("is-fusion-ready");
-      if (hero) hero.classList.remove("is-fusion-ready");
-      if (rafId) window.cancelAnimationFrame(rafId);
-      rafId = 0;
-      queued = false;
-      inView = false;
-      lastEase = -1;
-      if (observer) {
-        observer.disconnect();
-        observer = null;
-      }
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", onResize);
-      resetInline();
-    }
-
-    function onMediaChange() {
-      if (media && media.matches) stop();
-      else start();
-    }
-
-    if (media) {
-      if (media.addEventListener) media.addEventListener("change", onMediaChange);
-      else if (media.addListener) media.addListener(onMediaChange);
-    }
-    start();
   }
 
   function initChronologicalTimeline() {
@@ -1113,7 +874,6 @@
     initSeriesChart();
     initSimulator();
     initLanding();
-    initHeroFusion();
     initChronologicalTimeline();
     initChronologicalDumbbell();
   });
