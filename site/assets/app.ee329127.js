@@ -1128,6 +1128,183 @@
     });
   }
 
+  function initRobustnessLab() {
+    if (typeof document.querySelector !== "function") return;
+    var isEn = (document.documentElement.lang || "es").toLowerCase().indexOf("en") === 0;
+    var reduce = false;
+    try { reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (_) {}
+
+    // 1. Rejection funnel
+    var funnel = document.querySelector("[data-rob-funnel]");
+    if (funnel) {
+      var fBtns = Array.prototype.slice.call(funnel.querySelectorAll("[data-funnel-step]"));
+      var dots = Array.prototype.slice.call(funnel.querySelectorAll(".rob-dot"));
+      var fCount = funnel.querySelector("[data-funnel-readout]");
+      var fNote = funnel.querySelector("[data-funnel-note-out]");
+      var totalDots = dots.length;
+      function applyFunnel(step) {
+        fBtns.forEach(function (b) {
+          b.setAttribute("aria-pressed", Number(b.getAttribute("data-funnel-step")) === step ? "true" : "false");
+        });
+        dots.forEach(function (dot) {
+          var tier = Number(dot.getAttribute("data-tier"));
+          if (tier < step) dot.classList.add("is-out");
+          else dot.classList.remove("is-out");
+          if (step === 4 && tier === 4) dot.classList.add("is-lit");
+          else dot.classList.remove("is-lit");
+        });
+        var activeBtn = fBtns[step];
+        if (activeBtn && fCount) {
+          var n = activeBtn.getAttribute("data-funnel-count") || String(totalDots);
+          fCount.textContent = n + " / " + totalDots + (isEn ? " strategies" : " estrategias");
+        }
+        if (activeBtn && fNote) fNote.textContent = activeBtn.getAttribute("data-funnel-note") || "";
+      }
+      fBtns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          applyFunnel(Number(b.getAttribute("data-funnel-step")) || 0);
+        });
+      });
+    }
+
+    // 2. Multiple-testing penalty DSR(M)
+    var dsr = document.querySelector("[data-rob-dsr]");
+    if (dsr) {
+      var slider = dsr.querySelector("#rob-dsr-m");
+      var line = dsr.querySelector("[data-dsr-line]");
+      var lbl = dsr.querySelector("[data-dsr-label]");
+      var tail = dsr.querySelector("[data-dsr-tail]");
+      var readout = dsr.querySelector("[data-dsr-readout]");
+      var chips = Array.prototype.slice.call(dsr.querySelectorAll("[data-dsr-preset]"));
+      // Beasley-Springer / Moro rational approximation for inverse standard normal CDF
+      function invNorm(p) {
+        if (p <= 0) return -3.4;
+        if (p >= 1) return 3.4;
+        var a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.3577518672690, -30.66479806614716, 2.506628277459239];
+        var b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572];
+        var c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+        var d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+        var q, r;
+        if (p < 0.02425) {
+          q = Math.sqrt(-2 * Math.log(p));
+          return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+        }
+        if (p <= 0.97575) {
+          q = p - 0.5; r = q * q;
+          return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q / (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+        }
+        q = Math.sqrt(-2 * Math.log(1 - p));
+        return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+      }
+      function expectedMaxZ(m) {
+        if (m <= 1) return 0;
+        var gamma = 0.5772156649;
+        var z1 = invNorm(1 - 1 / m);
+        var z2 = invNorm(1 - 1 / (m * Math.E));
+        return Math.max(0, (1 - gamma) * z1 + gamma * z2);
+      }
+      function renderDsr(m) {
+        var z = expectedMaxZ(m);
+        var xMin = -3.4, xMax = 3.8;
+        var px = 24 + (Math.min(xMax, z) - xMin) / (xMax - xMin) * 512;
+        if (line) { line.setAttribute("x1", px.toFixed(1)); line.setAttribute("x2", px.toFixed(1)); }
+        if (lbl) lbl.setAttribute("x", Math.min(510, Math.max(54, px)).toFixed(1));
+        if (tail) {
+          tail.setAttribute("x", px.toFixed(1));
+          tail.setAttribute("width", Math.max(0, 536 - px).toFixed(1));
+        }
+        if (readout) {
+          var zText = z.toFixed(2);
+          if (!isEn) zText = zText.replace(".", ",");
+          readout.textContent = "M = " + m + " · " + zText + " σ";
+        }
+        chips.forEach(function (c) {
+          c.classList.toggle("is-active", Number(c.getAttribute("data-dsr-preset")) === m);
+        });
+      }
+      if (slider) {
+        slider.addEventListener("input", function () { renderDsr(Number(slider.value) || 1); });
+        chips.forEach(function (c) {
+          c.addEventListener("click", function () {
+            var val = Number(c.getAttribute("data-dsr-preset")) || 1;
+            slider.value = String(val);
+            renderDsr(val);
+          });
+        });
+        renderDsr(Number(slider.value) || 38);
+      }
+    }
+
+    // 3. Conceptual slippage stress curves
+    var slip = document.querySelector("[data-rob-slippage]");
+    if (slip) {
+      var sBtns = Array.prototype.slice.call(slip.querySelectorAll("[data-slip-mode]"));
+      var rPath = slip.querySelector("[data-slip-robust]");
+      var fPath = slip.querySelector("[data-slip-fragile]");
+      var sNote = slip.querySelector("[data-slip-note-out]");
+      var sets = {
+        "1.0": {
+          r: [100, 110, 107, 121, 130, 126, 141, 152, 149, 165, 176, 188],
+          f: [100, 112, 106, 124, 135, 122, 144, 150, 138, 162, 168, 180]
+        },
+        "1.5": {
+          r: [100, 108, 104, 117, 125, 120, 134, 144, 140, 155, 166, 177],
+          f: [100, 104, 96, 110, 116, 101, 119, 121, 108, 126, 129, 136]
+        },
+        "2.0": {
+          r: [100, 106, 101, 113, 120, 115, 128, 137, 133, 147, 157, 168],
+          f: [100, 96, 86, 95, 98, 82, 96, 95, 80, 93, 92, 94]
+        }
+      };
+      var curR = sets["1.0"].r.slice();
+      var curF = sets["1.0"].f.slice();
+      var sRaf = 0;
+      function buildPath(vals) {
+        var d = "";
+        for (var i = 0; i < vals.length; i += 1) {
+          var x = 34 + i * (502 / (vals.length - 1));
+          var y = 166 - ((vals[i] - 70) / 130) * 140;
+          d += (i ? " L" : "M") + x.toFixed(1) + "," + y.toFixed(1);
+        }
+        return d;
+      }
+      function animateSlip(mode, noteText) {
+        var target = sets[mode] || sets["1.0"];
+        sBtns.forEach(function (b) {
+          b.setAttribute("aria-pressed", b.getAttribute("data-slip-mode") === mode ? "true" : "false");
+        });
+        if (sNote) sNote.textContent = noteText || "";
+        if (sRaf) { window.cancelAnimationFrame(sRaf); sRaf = 0; }
+        if (reduce || !window.requestAnimationFrame) {
+          curR = target.r.slice(); curF = target.f.slice();
+          if (rPath) rPath.setAttribute("d", buildPath(curR));
+          if (fPath) fPath.setAttribute("d", buildPath(curF));
+          return;
+        }
+        var fromR = curR.slice(), fromF = curF.slice(), t0 = null, dur = 360;
+        function step(now) {
+          if (t0 === null) t0 = now;
+          var p = Math.min(1, (now - t0) / dur);
+          var e = 0.5 - 0.5 * Math.cos(Math.PI * p);
+          for (var i = 0; i < fromR.length; i += 1) {
+            curR[i] = fromR[i] + (target.r[i] - fromR[i]) * e;
+            curF[i] = fromF[i] + (target.f[i] - fromF[i]) * e;
+          }
+          if (rPath) rPath.setAttribute("d", buildPath(curR));
+          if (fPath) fPath.setAttribute("d", buildPath(curF));
+          if (p < 1) sRaf = window.requestAnimationFrame(step);
+          else sRaf = 0;
+        }
+        sRaf = window.requestAnimationFrame(step);
+      }
+      sBtns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          animateSlip(b.getAttribute("data-slip-mode") || "1.0", b.getAttribute("data-slip-note") || "");
+        });
+      });
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initMobileMenu();
     initPageIndex();
@@ -1140,5 +1317,6 @@
     initChronologicalTimeline();
     initChronologicalDumbbell();
     initPortfolioViewToggle();
+    initRobustnessLab();
   });
 })();

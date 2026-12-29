@@ -4153,6 +4153,140 @@ input:disabled {
   .is-oos-figure .is-oos-scroll { overflow: visible !important; }
 }
 
+/* Laboratorio visual de filtros de robustez (solo tokens, cero literales) */
+.rob-lab { margin-top: var(--space-5); }
+.rob-grid-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+}
+.rob-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  min-width: 0;
+}
+.rob-card--wide { grid-column: 1 / -1; }
+.rob-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+.rob-card-head h3 {
+  margin: 0;
+  color: var(--color-text-100);
+  font-family: var(--font-display);
+  font-size: var(--size-h3);
+  font-weight: 600;
+}
+.rob-counter {
+  color: var(--color-accent-signal);
+  font-family: var(--font-mono);
+  font-size: var(--size-label);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.rob-badge {
+  padding: 2px var(--space-2);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  color: var(--color-muted);
+  font-family: var(--font-body);
+  font-size: var(--size-label);
+}
+.rob-sub {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--size-floor);
+  line-height: 1.5;
+}
+.rob-toggle { align-self: flex-start; flex-wrap: wrap; }
+.rob-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.rob-slider-row label {
+  color: var(--color-text-100);
+  font-size: var(--size-label);
+  font-weight: 500;
+}
+.rob-slider-row input[type="range"] { width: 100%; }
+.rob-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.rob-chip {
+  min-height: 28px;
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-muted);
+  font-family: var(--font-body);
+  font-size: var(--size-label);
+  cursor: pointer;
+  transition: border-color var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease), background-color var(--motion-fast) var(--motion-ease);
+}
+.rob-chip.is-active {
+  border-color: var(--color-accent-signal);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-signal);
+  font-weight: 600;
+}
+.rob-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  background: var(--color-surface-elevated);
+}
+.rob-svg--wide { max-height: 230px; }
+.rob-dot {
+  fill: var(--color-muted);
+  opacity: 0.72;
+  transition: opacity var(--motion-base) var(--motion-ease), fill var(--motion-base) var(--motion-ease), transform var(--motion-base) var(--motion-ease);
+}
+.rob-dot.is-out { opacity: 0.12; }
+.rob-dot.is-survivor.is-lit { fill: var(--color-accent-signal); opacity: 1; }
+.rob-normal-area { fill: var(--color-accent-soft); }
+.rob-normal-line { fill: none; stroke: var(--color-accent-signal); stroke-width: 2; }
+.rob-tail-mask { fill: var(--color-danger); opacity: 0.14; }
+.rob-axis { stroke: var(--color-border-strong); stroke-width: 1; }
+.rob-grid { stroke: var(--color-border); stroke-width: 1; stroke-dasharray: 3 3; }
+.rob-axis-text { fill: var(--color-muted); font-family: var(--font-mono); font-size: 11px; }
+.rob-hurdle-line { stroke: var(--color-danger); stroke-width: 2; stroke-dasharray: 4 3; }
+.rob-hurdle-text { fill: var(--color-danger-text); font-family: var(--font-body); font-size: 11px; font-weight: 600; }
+.rob-floor-line { stroke: var(--color-warn); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.rob-floor-text { fill: var(--color-warn); font-family: var(--font-body); font-size: 11px; font-weight: 600; }
+.rob-curve-robust { fill: none; stroke: var(--color-accent-signal); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.rob-curve-fragile { fill: none; stroke: var(--color-danger); stroke-width: 2; stroke-dasharray: 5 4; stroke-linecap: round; stroke-linejoin: round; }
+.rob-legend-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  color: var(--color-muted);
+  font-size: var(--size-label);
+}
+.rob-legend-inline > span { display: inline-flex; align-items: center; gap: var(--space-2); }
+.rob-swatch { display: inline-block; width: 16px; height: 2px; border-radius: 1px; }
+.rob-swatch--robust { background: var(--color-accent-signal); }
+.rob-swatch--fragile { background: var(--color-danger); }
+.rob-note { margin: 0; color: var(--color-muted); font-size: var(--size-label); line-height: 1.5; }
+@media (max-width: 900px) {
+  .rob-grid-cards { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rob-dot, .rob-chip { transition: none; }
+}
 /* ==========================================================================
    Cohesión de monografía, navegación de capítulos y superficies modernas
    Solo tokens CSS y color-mix (cero colores literales).
