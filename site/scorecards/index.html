@@ -44,7 +44,7 @@
         <span>Menú</span>
       </button>
       <nav class="site-nav" id="site-nav" aria-label="Navegación principal">
-        <a href="../">Inicio</a><a href="../metodo/">Método</a><a href="../cartera/">Cartera</a><a href="../riesgo/">Riesgo</a><a href="../correlacion/">Correlación</a><a href="../fan-mc/">Estrés y MC</a><a href="./" aria-current="page">Scorecards</a>
+        <a href="../">Inicio</a><a href="../metodo/">Método</a><a href="../cartera/">Cartera</a><a href="../riesgo/">Riesgo y correlación</a><a href="../fan-mc/">Estrés</a>
       </nav>
       <div class="header-actions">
         <button class="theme-toggle" id="theme-toggle" type="button"
@@ -63,8 +63,8 @@
 <main id="main" class="wrap" tabindex="-1">
 <section class="hero sc-hero" aria-labelledby="sc-title">
   <div class="sc-page-intro">
-    <h1 id="sc-title">Registro trimestral pre-apertura</h1>
-    <p class="lede">Antes de la primera sesión de cada trimestre publicamos la firma SHA-256 del registro privado y la composición anonimizada de sleeves. Al cierre se anexa el resultado real sin editar jamás el sello previo.</p>
+    <h1 id="sc-title">Seguimiento trimestral</h1>
+    <p class="lede">Antes de la apertura de cada trimestre publicamos la firma SHA-256 del libro y las estrategias incluidas en cada cuenta. Al cierre se añade el resultado real sin editar el sello previo.</p>
     <div class="page-meta-row">
       <span class="chapter-tag">Registro trimestral sellado</span>
       <p class="data-stamp" data-stamp="generated">Datos actualizados: 2026-12-29</p>
@@ -73,7 +73,7 @@
   <aside class="sc-card" aria-label="Referencia divergente del trimestre">
     <div class="sc-card-head">
       <div>
-        <span class="sc-q-label">2027-Q1 · Sellado</span>
+        <span class="sc-q-label">2027-Q1 · Previo a apertura</span>
         <div class="sc-window">2027-01-01 → 2027-03-31</div>
       </div>
       <div class="sc-switcher">
@@ -82,18 +82,18 @@
       </div>
     </div>
     <div class="sc-bar-legend">
-      <span>Referencia anual previa a la apertura</span>
+      <span>Referencia histórica antes del trimestre</span>
       <span class="sc-legend-items">
         <span class="sc-legend-item"><span class="sc-swatch-neg" aria-hidden="true"></span>Caída máx.</span>
         <span class="sc-legend-item"><span class="sc-swatch-pos" aria-hidden="true"></span>Anualizado</span>
       </span>
     </div>
-    <div class="sc-bars"><div class="sc-div-row"><div><strong>Fondeada (Cap 4,15R)</strong><div class="sc-div-meta">10 sleeves, Sharpe 2,36</div></div><svg class="sc-div-svg" viewBox="0 0 240 24" preserveAspectRatio="none" role="img" aria-label="Fondeada (Cap 4,15R): anualizado +16,85 %, caída máxima -5,78 %"><rect x="0" y="2" width="240" height="20" rx="2" fill="var(--color-surface-elevated)"/><rect x="77.50" y="5" width="18.50" height="14" rx="1" fill="var(--color-danger)"/><rect x="96.00" y="5" width="80.88" height="14" rx="1" fill="var(--color-accent-signal)"/><line x1="96" y1="0" x2="96" y2="24" stroke="var(--color-border-strong)" stroke-width="1"/></svg><div class="sc-div-num"><span class="sc-pos">+16,85 %</span><br><span class="sc-neg">-5,78 %</span></div></div><div class="sc-div-row"><div><strong>Capital propio (Cap 6,15R)</strong><div class="sc-div-meta">9 sleeves, Sharpe 2,01</div></div><svg class="sc-div-svg" viewBox="0 0 240 24" preserveAspectRatio="none" role="img" aria-label="Capital propio (Cap 6,15R): anualizado +24,03 %, caída máxima -11,47 %"><rect x="0" y="2" width="240" height="20" rx="2" fill="var(--color-surface-elevated)"/><rect x="59.30" y="5" width="36.70" height="14" rx="1" fill="var(--color-danger)"/><rect x="96.00" y="5" width="115.34" height="14" rx="1" fill="var(--color-accent-signal)"/><line x1="96" y1="0" x2="96" y2="24" stroke="var(--color-border-strong)" stroke-width="1"/></svg><div class="sc-div-num"><span class="sc-pos">+24,03 %</span><br><span class="sc-neg">-11,47 %</span></div></div></div>
+    <div class="sc-bars"><div class="sc-div-row"><div><strong>Fondeada (Cap 4,15R)</strong><div class="sc-div-meta">10 estrategias, Sharpe 2,36</div></div><svg class="sc-div-svg" viewBox="0 0 240 24" preserveAspectRatio="none" role="img" aria-label="Fondeada (Cap 4,15R): anualizado +16,85 %, caída máxima -5,78 %"><rect x="0" y="2" width="240" height="20" rx="2" fill="var(--color-surface-elevated)"/><rect x="77.50" y="5" width="18.50" height="14" rx="1" fill="var(--color-danger)"/><rect x="96.00" y="5" width="80.88" height="14" rx="1" fill="var(--color-accent-signal)"/><line x1="96" y1="0" x2="96" y2="24" stroke="var(--color-border-strong)" stroke-width="1"/></svg><div class="sc-div-num"><span class="sc-pos">+16,85 %</span><br><span class="sc-neg">-5,78 %</span></div></div><div class="sc-div-row"><div><strong>Capital propio (Cap 6,15R)</strong><div class="sc-div-meta">9 estrategias, Sharpe 2,01</div></div><svg class="sc-div-svg" viewBox="0 0 240 24" preserveAspectRatio="none" role="img" aria-label="Capital propio (Cap 6,15R): anualizado +24,03 %, caída máxima -11,47 %"><rect x="0" y="2" width="240" height="20" rx="2" fill="var(--color-surface-elevated)"/><rect x="59.30" y="5" width="36.70" height="14" rx="1" fill="var(--color-danger)"/><rect x="96.00" y="5" width="115.34" height="14" rx="1" fill="var(--color-accent-signal)"/><line x1="96" y1="0" x2="96" y2="24" stroke="var(--color-border-strong)" stroke-width="1"/></svg><div class="sc-div-num"><span class="sc-pos">+24,03 %</span><br><span class="sc-neg">-11,47 %</span></div></div></div>
     <p class="sc-status-note">En espera de cierre: este trimestre termina el 2027-03-31. Hasta entonces solo se muestra la referencia histórica previa a la apertura.</p>
   </aside>
 </section>
 
-<section class="sc-summary-wrap" aria-label="Registro trimestral pre-apertura">
+<section class="sc-summary-wrap" aria-label="Seguimiento trimestral">
   <p class="sc-summary-line">1 trimestre registrado: 11 estrategias activas de 94 revisadas (74 descartadas).</p>
 </section>
 
@@ -106,8 +106,8 @@
     </article>
     <article class="sc-step">
       <span class="chapter-tag">Paso 2</span>
-      <h2>Sin datos sensibles</h2>
-      <p>Solo se publican métricas agregadas y códigos anónimos (Sleeve_01..11), sin reglas de entrada ni nombres de bróker.</p>
+      <h2>Misma nomenclatura del libro</h2>
+      <p>Las tablas públicas usan siempre los mismos identificadores (EQ, FX y CMD) y clases de activo que el resto del portal, sin reglas privadas ni nombres de bróker.</p>
     </article>
     <article class="sc-step">
       <span class="chapter-tag">Paso 3</span>
@@ -130,26 +130,25 @@
 </section>
 
 <section class="sc-sleeves-section" aria-labelledby="sc-sleeves-title">
-  <h2 id="sc-sleeves-title">Composición anonimizada de sleeves activos</h2>
+  <h2 id="sc-sleeves-title">Estrategias incluidas en el corte</h2>
   <div class="table-wrap" role="region" aria-labelledby="sc-sleeves-title" tabindex="0">
     <table class="data-table">
       <thead>
         <tr>
-          <th scope="col">ID público</th>
+          <th scope="col">Estrategia</th>
           <th scope="col">Clase de activo</th>
           <th scope="col">Cuentas activas</th>
-          <th scope="col">Estado</th>
-          <th scope="col">Excepción CRO</th>
-          <th scope="col">Muestra viva</th>
+          <th scope="col">Seguimiento real</th>
         </tr>
       </thead>
-      <tbody><tr><th scope="row" data-label="ID público"><code>Sleeve_01</code></th><td data-label="Clase de activo">Índices de acciones</td><td data-label="Cuentas activas">Fondeada, Capital propio</td><td data-label="Estado"><span class="sc-pill sc-pill-ok">ACTIVE</span></td><td data-label="Excepción CRO"><span class="sc-pill sc-pill-muted">Ninguna</span></td><td data-label="Muestra viva">Acumulando (&lt;30 fills)</td></tr><tr><th scope="row" data-label="ID público"><code>Sleeve_02</code></th><td data-label="Clase de activo">Divisas G10</td><td data-label="Cuentas activas">Fondeada, Capital propio</td><td data-label="Estado"><span class="sc-pill sc-pill-ok">ACTIVE</span></td><td data-label="Excepción CRO"><span class="sc-pill sc-pill-muted">Ninguna</span></td><td data-label="Muestra viva">Acumulando (&lt;30 fills)</td></tr><tr><th scope="row" data-label="ID público"><code>Sleeve_03</code></th><td data-label="Clase de activo">Divisas G10</td><td data-label="Cuentas activas">Fondeada, Capital propio</td><td data-label="Estado"><span class="sc-pill sc-pill-ok">ACTIVE</span></td><td data-label="Excepción CRO"><span class="sc-pill sc-pill-warn">Acotada</span></td><td data-label="Muestra viva">Acumulando (&lt;30 fills)</td></tr><tr><th scope="row" data-label="ID público"><code>Sleeve_04</code></th><td data-label="Clase de activo">US Single Stocks</td><td data-label="Cuentas activas">Fondeada</td><td data-label="Estado"><span class="sc-pill sc-pill-ok">ACTIVE</span></td><td data-label="Excepción CRO"><span class="sc-pill sc-pill-muted">Ninguna</span></td><td data-label="Muestra viva">Acumulando (&lt;30 fills)</td></tr><tr><th scope="row" data-label="ID público"><code>Sleeve_05</code></th><td data-label="Clase de activo">Índices de acciones</td><td data-label="Cuentas activas">Capital propio</td><td data-label="Estado"><span class="sc-pill sc-pill-ok">ACTIVE</span></td><td data-label="Excepción CRO"><span class="sc-pill sc-pill-muted">Ninguna</span></td><td data-label="Muestra viva">Acumulando (&lt;30 fills)</td></tr><tr><th scope="row" data-label="ID público"><code>Sleeve_06</code></th><td data-label="Clase de activo">Precious Metals</td><td data-label="Cuentas activas">Fondeada, Capital propio</td><td data-label="Estado"><span class="sc-pill sc-pill-ok">ACTIVE</span></td><td data-label="Excepción CRO"><span class="sc-pill sc-pill-muted">Ninguna</span></td><td data-label="Muestra viva">Acumulando (&lt;30 fills)</td></tr><tr><th scope="row" data-label="ID público"><code>Sleeve_07</code></th><td data-label="Clase de activo">Macro multiactivo</td><td data-label="Cuentas activas">Fondeada, Capital propio</td><td data-label="Estado"><span class="sc-pill sc-pill-ok">ACTIVE</span></td><td data-label="Excepción CRO"><span class="sc-pill sc-pill-muted">Ninguna</span></td><td data-label="Muestra viva">Acumulando (&lt;30 fills)</td></tr><tr><th scope="row" data-label="ID público"><code>Sleeve_08</code></th><td data-label="Clase de activo">Índices de acciones</td><td data-label="Cuentas activas">Fondeada, Capital propio</td><td data-label="Estado"><span class="sc-pill sc-pill-ok">ACTIVE</span></td><td data-label="Excepción CRO"><span class="sc-pill sc-pill-muted">Ninguna</span></td><td data-label="Muestra viva">Acumulando (&lt;30 fills)</td></tr><tr><th scope="row" data-label="ID público"><code>Sleeve_09</code></th><td data-label="Clase de activo">Índices de acciones</td><td data-label="Cuentas activas">Fondeada, Capital propio</td><td data-label="Estado"><span class="sc-pill sc-pill-ok">ACTIVE</span></td><td data-label="Excepción CRO"><span class="sc-pill sc-pill-muted">Ninguna</span></td><td data-label="Muestra viva">Acumulando (&lt;30 fills)</td></tr><tr><th scope="row" data-label="ID público"><code>Sleeve_10</code></th><td data-label="Clase de activo">Divisas G10</td><td data-label="Cuentas activas">Fondeada, Capital propio</td><td data-label="Estado"><span class="sc-pill sc-pill-ok">ACTIVE</span></td><td data-label="Excepción CRO"><span class="sc-pill sc-pill-muted">Ninguna</span></td><td data-label="Muestra viva">Acumulando (&lt;30 fills)</td></tr><tr><th scope="row" data-label="ID público"><code>Sleeve_11</code></th><td data-label="Clase de activo">Precious Metals</td><td data-label="Cuentas activas">Fondeada</td><td data-label="Estado"><span class="sc-pill sc-pill-ok">ACTIVE</span></td><td data-label="Excepción CRO"><span class="sc-pill sc-pill-muted">Ninguna</span></td><td data-label="Muestra viva">Acumulando (&lt;30 fills)</td></tr></tbody>
+      <tbody><tr><th scope="row" data-label="Estrategia"><a class="text-link" href="../estrategias/cmd-01/">CMD-01</a></th><td data-label="Clase de activo">Materias primas</td><td data-label="Cuentas activas">Fondeada, Capital propio</td><td data-label="Seguimiento real"><span class="sc-pill sc-pill-ok">Activa · en curso (&lt; 30 op.)</span></td></tr><tr><th scope="row" data-label="Estrategia"><a class="text-link" href="../estrategias/cmd-02/">CMD-02</a></th><td data-label="Clase de activo">Materias primas</td><td data-label="Cuentas activas">Fondeada</td><td data-label="Seguimiento real"><span class="sc-pill sc-pill-ok">Activa · en curso (&lt; 30 op.)</span></td></tr><tr><th scope="row" data-label="Estrategia"><a class="text-link" href="../estrategias/eq-01/">EQ-01</a></th><td data-label="Clase de activo">Índices de acciones</td><td data-label="Cuentas activas">Fondeada, Capital propio</td><td data-label="Seguimiento real"><span class="sc-pill sc-pill-ok">Activa · en curso (&lt; 30 op.)</span></td></tr><tr><th scope="row" data-label="Estrategia"><a class="text-link" href="../estrategias/eq-02/">EQ-02</a></th><td data-label="Clase de activo">Acciones de EE. UU.</td><td data-label="Cuentas activas">Fondeada</td><td data-label="Seguimiento real"><span class="sc-pill sc-pill-ok">Activa · en curso (&lt; 30 op.)</span></td></tr><tr><th scope="row" data-label="Estrategia"><a class="text-link" href="../estrategias/eq-03/">EQ-03</a></th><td data-label="Clase de activo">Índices de acciones</td><td data-label="Cuentas activas">Capital propio</td><td data-label="Seguimiento real"><span class="sc-pill sc-pill-ok">Activa · en curso (&lt; 30 op.)</span></td></tr><tr><th scope="row" data-label="Estrategia"><a class="text-link" href="../estrategias/eq-04/">EQ-04</a></th><td data-label="Clase de activo">Índices de acciones</td><td data-label="Cuentas activas">Fondeada, Capital propio</td><td data-label="Seguimiento real"><span class="sc-pill sc-pill-ok">Activa · en curso (&lt; 30 op.)</span></td></tr><tr><th scope="row" data-label="Estrategia"><a class="text-link" href="../estrategias/eq-05/">EQ-05</a></th><td data-label="Clase de activo">Índices de acciones</td><td data-label="Cuentas activas">Fondeada, Capital propio</td><td data-label="Seguimiento real"><span class="sc-pill sc-pill-ok">Activa · en curso (&lt; 30 op.)</span></td></tr><tr><th scope="row" data-label="Estrategia"><a class="text-link" href="../estrategias/eq-06/">EQ-06</a></th><td data-label="Clase de activo">Índices de acciones</td><td data-label="Cuentas activas">Fondeada, Capital propio</td><td data-label="Seguimiento real"><span class="sc-pill sc-pill-ok">Activa · en curso (&lt; 30 op.)</span></td></tr><tr><th scope="row" data-label="Estrategia"><a class="text-link" href="../estrategias/fx-01/">FX-01</a></th><td data-label="Clase de activo">Divisas G10</td><td data-label="Cuentas activas">Fondeada, Capital propio</td><td data-label="Seguimiento real"><span class="sc-pill sc-pill-ok">Activa · en curso (&lt; 30 op.)</span></td></tr><tr><th scope="row" data-label="Estrategia"><a class="text-link" href="../estrategias/fx-02/">FX-02</a></th><td data-label="Clase de activo">Divisas G10</td><td data-label="Cuentas activas">Fondeada, Capital propio</td><td data-label="Seguimiento real"><span class="sc-pill sc-pill-ok">Activa · en curso (&lt; 30 op.)</span></td></tr><tr><th scope="row" data-label="Estrategia"><a class="text-link" href="../estrategias/fx-03/">FX-03</a></th><td data-label="Clase de activo">Divisas G10</td><td data-label="Cuentas activas">Fondeada, Capital propio</td><td data-label="Seguimiento real"><span class="sc-pill sc-pill-ok">Activa · en curso (&lt; 30 op.)</span></td></tr></tbody>
     </table>
   </div>
-  <p class="sc-status-note"><strong>Nota metodológica:</strong> un único trimestre en progreso no constituye prueba estadística de alpha persistente. Los controles exigen muestra suficiente (N &gt;= 50 en motores Core, &gt;= 30 fills vivos por revisión), DSR &gt; 0,50, t &gt;= 3,00, PBO &lt; 0,15 y retención &gt;= 75 % bajo estrés de deslizamiento.</p>
+  <p class="note">El archivo JSON sellado (2027-Q1_lock.json) conserva intactos sus códigos internos originales para no alterar la firma SHA-256 publicada antes de la apertura.</p>
+  <p class="sc-status-note"><strong>Nota metodológica:</strong> un trimestre en progreso no prueba ventaja estadística persistente. Los controles exigen muestra suficiente (N &gt;= 50 en motores Core, &gt;= 30 operaciones reales por revisión), DSR &gt; 0,50, t &gt;= 3,00, PBO &lt; 0,15 y retención &gt;= 75 % bajo estrés de deslizamiento.</p>
 </section>
 
-<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a class="chapter-nav-card is-prev" href="../fan-mc/"><span class="chapter-nav-dir">Capítulo anterior</span><strong class="chapter-nav-title">Estrés y Monte Carlo</strong></a><a class="chapter-nav-card is-next" href="../metodo/"><span class="chapter-nav-dir">Siguiente capítulo</span><strong class="chapter-nav-title">Método de validación</strong><span class="chapter-nav-bridge">Consulta los controles estadísticos, la estabilidad IS/OOS y el proceso completo de descartes.</span></a></nav>
+<nav class="chapter-nav" aria-label="Navegación entre capítulos"><a class="chapter-nav-card is-prev" href="../fan-mc/"><span class="chapter-nav-dir">Capítulo anterior</span><strong class="chapter-nav-title">Estrés</strong></a><a class="chapter-nav-card is-next" href="../metodo/"><span class="chapter-nav-dir">Siguiente capítulo</span><strong class="chapter-nav-title">Método de validación</strong><span class="chapter-nav-bridge">Consulta los controles estadísticos, la estabilidad IS/OOS y el proceso completo de descartes.</span></a></nav>
 
   </main>
   <footer class="site-footer">
@@ -166,9 +165,9 @@
         <h2 class="footer-heading">Capítulos</h2>
         <ul>
           <li><a href="../cartera/">Cartera</a></li>
-          <li><a href="../riesgo/">Riesgo</a></li>
+          <li><a href="../riesgo/">Riesgo y correlación</a></li>
           <li><a href="../correlacion/">Correlación</a></li>
-          <li><a href="../fan-mc/">Estrés y MC</a></li>
+          <li><a href="../fan-mc/">Estrés</a></li>
           <li><a href="../metodo/">Método</a></li>
           <li><a href="./">Scorecards</a></li>
         </ul>

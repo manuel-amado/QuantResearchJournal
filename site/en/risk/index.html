@@ -44,7 +44,7 @@
         <span>Menu</span>
       </button>
       <nav class="site-nav" id="site-nav" aria-label="Main navigation">
-        <a href="../">Home</a><a href="../method/">Method</a><a href="../portfolio/">Portfolio</a><a href="./" aria-current="page">Risk</a><a href="../correlation/">Correlation</a><a href="../monte-carlo/">Stress &amp; MC</a><a href="../scorecards/">Scorecards</a>
+        <a href="../">Home</a><a href="../method/">Method</a><a href="../portfolio/">Portfolio</a><a href="./" aria-current="page">Risk &amp; correlation</a><a href="../monte-carlo/">Stress</a>
       </nav>
       <div class="header-actions">
         <button class="theme-toggle" id="theme-toggle" type="button"
@@ -63,10 +63,10 @@
 <main id="main" class="wrap" tabindex="-1">
 <section class="hero compact page-hero">
   <div class="hero-copy">
-    <h1>Risk and scaling</h1>
+    <h1>Risk, scaling and correlation</h1>
     <p class="lede">Expected drawdowns for Own capital by starting balance and how return and risk shift as you scale a Funded account.</p>
     <div class="page-meta-row">
-      <span class="chapter-tag">Chapter 07 · Portfolio risk</span>
+      <span class="chapter-tag">Chapter 04 · Risk &amp; correlation</span>
       <p class="data-stamp" data-stamp="generated">Data updated: 2026-12-29</p>
     </div>
   </div>
@@ -128,13 +128,29 @@
   </details>
 </section>
 
+
+<section aria-labelledby="corr-title">
+  <div class="section-head">
+    <h2 id="corr-title">Daily correlation matrix · Own capital</h2>
+    <p class="note">Daily PnL correlation coefficients between −1 and +1. Near zero indicates little linear relationship; it does not measure tail dependence.</p>
+  </div>
+  <section aria-label="Summary statistics for the correlation matrix"><dl class="metric-ledger corr-insights"><div><dt>Mean correlation</dt><dd>-0.0067</dd><small>Matrix 9 × 9 · Own capital</small></div><div><dt>Highest-correlation pair</dt><dd>0.084</dd><small>CMD-01 / FX-03</small></div><div><dt>Lowest-correlation pair</dt><dd>-0.142</dd><small>EQ-01 / EQ-04</small></div><div><dt>Reading limit</dt><dd>Does not cover tail regimes</dd></div></dl></section>
+  <ul class="chart-legend corr-legend"><li><span class="legend-swatch" style="background:rgba(var(--color-danger-rgb),0.35)" aria-hidden="true"></span>−1</li><li><span class="legend-swatch" style="background:var(--color-surface-elevated)" aria-hidden="true"></span>0</li><li><span class="legend-swatch" style="background:rgba(var(--color-positive-rgb),0.35)" aria-hidden="true"></span>+1</li></ul>
+  <div class="table-wrap" role="region" aria-labelledby="corr-title" tabindex="0">
+    <table class="data-table corr-table">
+      <thead><tr><th scope="col"><span class="sr-only">Strategy</span></th><th scope="col">EQ-01</th><th scope="col">FX-01</th><th scope="col">FX-02</th><th scope="col">EQ-03</th><th scope="col">CMD-01</th><th scope="col">EQ-04</th><th scope="col">EQ-05</th><th scope="col">EQ-06</th><th scope="col">FX-03</th></tr></thead>
+      <tbody><tr><th scope="row">EQ-01</th><td class="corr-diag" style="background-color:rgba(var(--color-positive-rgb),0.350)">1.000</td><td style="background-color:rgba(var(--color-positive-rgb),0.001)">0.002</td><td style="background-color:rgba(var(--color-positive-rgb),0.009)">0.025</td><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0.003</td><td style="background-color:rgba(var(--color-positive-rgb),0.007)">0.019</td><td style="background-color:rgba(var(--color-danger-rgb),0.050)">-0.142</td><td style="background-color:rgba(var(--color-danger-rgb),0.021)">-0.060</td><td style="background-color:rgba(var(--color-positive-rgb),0.003)">0.010</td><td style="background-color:rgba(var(--color-positive-rgb),0.000)">0.000</td></tr><tr><th scope="row">FX-01</th><td style="background-color:rgba(var(--color-positive-rgb),0.001)">0.002</td><td class="corr-diag" style="background-color:rgba(var(--color-positive-rgb),0.350)">1.000</td><td style="background-color:rgba(var(--color-danger-rgb),0.008)">-0.022</td><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0.003</td><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0.003</td><td style="background-color:rgba(var(--color-positive-rgb),0.009)">0.026</td><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0.003</td><td style="background-color:rgba(var(--color-danger-rgb),0.005)">-0.015</td><td style="background-color:rgba(var(--color-danger-rgb),0.009)">-0.027</td></tr><tr><th scope="row">FX-02</th><td style="background-color:rgba(var(--color-positive-rgb),0.009)">0.025</td><td style="background-color:rgba(var(--color-danger-rgb),0.008)">-0.022</td><td class="corr-diag" style="background-color:rgba(var(--color-positive-rgb),0.350)">1.000</td><td style="background-color:rgba(var(--color-danger-rgb),0.003)">-0.010</td><td style="background-color:rgba(var(--color-danger-rgb),0.009)">-0.025</td><td style="background-color:rgba(var(--color-danger-rgb),0.010)">-0.029</td><td style="background-color:rgba(var(--color-danger-rgb),0.007)">-0.021</td><td style="background-color:rgba(var(--color-danger-rgb),0.005)">-0.015</td><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0.004</td></tr><tr><th scope="row">EQ-03</th><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0.003</td><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0.003</td><td style="background-color:rgba(var(--color-danger-rgb),0.003)">-0.010</td><td class="corr-diag" style="background-color:rgba(var(--color-positive-rgb),0.350)">1.000</td><td style="background-color:rgba(var(--color-positive-rgb),0.003)">0.008</td><td style="background-color:rgba(var(--color-positive-rgb),0.011)">0.032</td><td style="background-color:rgba(var(--color-positive-rgb),0.002)">0.006</td><td style="background-color:rgba(var(--color-positive-rgb),0.007)">0.021</td><td style="background-color:rgba(var(--color-danger-rgb),0.003)">-0.009</td></tr><tr><th scope="row">CMD-01</th><td style="background-color:rgba(var(--color-positive-rgb),0.007)">0.019</td><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0.003</td><td style="background-color:rgba(var(--color-danger-rgb),0.009)">-0.025</td><td style="background-color:rgba(var(--color-positive-rgb),0.003)">0.008</td><td class="corr-diag" style="background-color:rgba(var(--color-positive-rgb),0.350)">1.000</td><td style="background-color:rgba(var(--color-danger-rgb),0.000)">-0.001</td><td style="background-color:rgba(var(--color-positive-rgb),0.002)">0.007</td><td style="background-color:rgba(var(--color-danger-rgb),0.000)">-0.001</td><td style="background-color:rgba(var(--color-positive-rgb),0.029)">0.084</td></tr><tr><th scope="row">EQ-04</th><td style="background-color:rgba(var(--color-danger-rgb),0.050)">-0.142</td><td style="background-color:rgba(var(--color-positive-rgb),0.009)">0.026</td><td style="background-color:rgba(var(--color-danger-rgb),0.010)">-0.029</td><td style="background-color:rgba(var(--color-positive-rgb),0.011)">0.032</td><td style="background-color:rgba(var(--color-danger-rgb),0.000)">-0.001</td><td class="corr-diag" style="background-color:rgba(var(--color-positive-rgb),0.350)">1.000</td><td style="background-color:rgba(var(--color-danger-rgb),0.003)">-0.008</td><td style="background-color:rgba(var(--color-danger-rgb),0.016)">-0.045</td><td style="background-color:rgba(var(--color-danger-rgb),0.003)">-0.008</td></tr><tr><th scope="row">EQ-05</th><td style="background-color:rgba(var(--color-danger-rgb),0.021)">-0.060</td><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0.003</td><td style="background-color:rgba(var(--color-danger-rgb),0.007)">-0.021</td><td style="background-color:rgba(var(--color-positive-rgb),0.002)">0.006</td><td style="background-color:rgba(var(--color-positive-rgb),0.002)">0.007</td><td style="background-color:rgba(var(--color-danger-rgb),0.003)">-0.008</td><td class="corr-diag" style="background-color:rgba(var(--color-positive-rgb),0.350)">1.000</td><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0.002</td><td style="background-color:rgba(var(--color-danger-rgb),0.011)">-0.031</td></tr><tr><th scope="row">EQ-06</th><td style="background-color:rgba(var(--color-positive-rgb),0.003)">0.010</td><td style="background-color:rgba(var(--color-danger-rgb),0.005)">-0.015</td><td style="background-color:rgba(var(--color-danger-rgb),0.005)">-0.015</td><td style="background-color:rgba(var(--color-positive-rgb),0.007)">0.021</td><td style="background-color:rgba(var(--color-danger-rgb),0.000)">-0.001</td><td style="background-color:rgba(var(--color-danger-rgb),0.016)">-0.045</td><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0.002</td><td class="corr-diag" style="background-color:rgba(var(--color-positive-rgb),0.350)">1.000</td><td style="background-color:rgba(var(--color-positive-rgb),0.002)">0.007</td></tr><tr><th scope="row">FX-03</th><td style="background-color:rgba(var(--color-positive-rgb),0.000)">0.000</td><td style="background-color:rgba(var(--color-danger-rgb),0.009)">-0.027</td><td style="background-color:rgba(var(--color-danger-rgb),0.001)">-0.004</td><td style="background-color:rgba(var(--color-danger-rgb),0.003)">-0.009</td><td style="background-color:rgba(var(--color-positive-rgb),0.029)">0.084</td><td style="background-color:rgba(var(--color-danger-rgb),0.003)">-0.008</td><td style="background-color:rgba(var(--color-danger-rgb),0.011)">-0.031</td><td style="background-color:rgba(var(--color-positive-rgb),0.002)">0.007</td><td class="corr-diag" style="background-color:rgba(var(--color-positive-rgb),0.350)">1.000</td></tr></tbody>
+    </table>
+  </div>
+  <p class="note corr-tail-note">Daily PnL correlation (does not capture tail dependence). Max concurrency in R: 4.11 on Funded account; 6.09 on Own capital.</p>
+</section>
+
 <section class="panel panel-links" aria-labelledby="more-title">
   <div class="panel-links-copy">
     <h2 id="more-title">Related views</h2>
     <p class="note">Correlation across strategies, the time series by profile and the Monte Carlo simulation complete this view.</p>
   </div>
   <div class="link-row">
-    <a class="btn btn-secondary" href="../correlation/">View correlation</a>
     <a class="btn btn-secondary" href="../portfolio/#series-section">View portfolio &amp; curves</a>
     <a class="btn btn-secondary" href="../monte-carlo/">View stress &amp; Monte Carlo</a>
   </div>
@@ -157,9 +173,9 @@
         <h2 class="footer-heading">Chapters</h2>
         <ul>
           <li><a href="../portfolio/">Portfolio</a></li>
-          <li><a href="./">Risk</a></li>
+          <li><a href="./">Risk &amp; correlation</a></li>
           <li><a href="../correlation/">Correlation</a></li>
-          <li><a href="../monte-carlo/">Stress &amp; MC</a></li>
+          <li><a href="../monte-carlo/">Stress</a></li>
           <li><a href="../method/">Method</a></li>
           <li><a href="../scorecards/">Scorecards</a></li>
         </ul>
