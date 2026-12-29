@@ -2511,6 +2511,55 @@ button.btn { cursor: pointer; }
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Tres pilares del proyecto (home ultra-limpia) */
+.landing-pillars {
+  padding-block: var(--space-2) var(--space-1);
+}
+.pillar-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+.pillar-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) 0 var(--space-2);
+  border-top: 2px solid var(--color-border-strong);
+}
+.pillar-num {
+  color: var(--color-accent-signal);
+  font-family: var(--font-mono);
+  font-size: var(--size-label);
+  font-weight: 600;
+}
+.pillar-card h3 {
+  margin: 0;
+  color: var(--color-text-100);
+  font-family: var(--font-display);
+  font-size: var(--size-h3);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.pillar-card p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--size-floor);
+  line-height: 1.55;
+}
+.landing-results .chapter-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  margin-top: var(--space-4);
+}
+@media (max-width: 820px) {
+  .pillar-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+}
 /* ==========================================================================
    Cabecera fija, navegación, botones, pie y tablas del Journal.
    Solo tokens del Journal.
