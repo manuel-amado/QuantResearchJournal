@@ -867,15 +867,15 @@
     }
 
     var active = false;
-    var queued = false;
     var rafId = 0;
-    var inView = false;
+    var currentProgress = 0;
     var lastEase = -1;
-    var stickyTop = 84;
-    var observer = null;
+    var toggleButtons = Array.prototype.slice.call(root.querySelectorAll("[data-fusion-mode]"));
+    var ANIM_MS = 460;
 
     function applyProgress(progress) {
       var p = Math.max(0, Math.min(1, progress));
+      currentProgress = p;
       var ease = 0.5 - 0.5 * Math.cos(Math.PI * p);
       if (lastEase >= 0 && Math.abs(ease - lastEase) < 0.0004) return;
       lastEase = ease;
@@ -924,33 +924,45 @@
       if (hint) hint.style.opacity = (breakdownText * Math.max(0, 1 - ease * 2.5)).toFixed(3);
     }
 
-    function measure() {
-      var header = document.querySelector(".site-header");
-      var headerH = header ? header.getBoundingClientRect().height : 0;
-      stickyTop = Math.round(headerH) + 12;
-      if (hero) hero.style.setProperty("--hero-fusion-top", stickyTop + "px");
-    }
-
-    function update() {
-      if (!active) return;
-      var rect = stage.getBoundingClientRect();
-      var span = stage.offsetHeight - sticky.offsetHeight;
-      if (span <= 1) { applyProgress(0); return; }
-      applyProgress((stickyTop - rect.top) / span);
-    }
-
-    function schedule() {
-      if (queued || !active) return;
-      queued = true;
-      rafId = window.requestAnimationFrame(function () {
-        queued = false;
-        if (inView) update();
+    function setActiveButtons(mode) {
+      toggleButtons.forEach(function (btn) {
+        btn.setAttribute("aria-pressed", btn.getAttribute("data-fusion-mode") === mode ? "true" : "false");
       });
     }
 
-    function onResize() {
-      measure();
-      schedule();
+    function animateTo(target, instant) {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      var from = currentProgress;
+      var dist = Math.abs(target - from);
+      if (instant || dist < 0.001) {
+        lastEase = -1;
+        applyProgress(target);
+        return;
+      }
+      var duration = Math.max(180, ANIM_MS * dist);
+      var startTime = null;
+      function frame(now) {
+        if (!active) return;
+        if (startTime === null) startTime = now;
+        var t = Math.min(1, (now - startTime) / duration);
+        applyProgress(from + (target - from) * t);
+        if (t < 1) {
+          rafId = window.requestAnimationFrame(frame);
+        } else {
+          rafId = 0;
+        }
+      }
+      rafId = window.requestAnimationFrame(frame);
+    }
+
+    function onToggleClick(event) {
+      var btn = event.currentTarget;
+      var mode = btn.getAttribute("data-fusion-mode") === "total" ? "total" : "breakdown";
+      setActiveButtons(mode);
+      animateTo(mode === "total" ? 1 : 0, false);
     }
 
     function start() {
@@ -958,17 +970,12 @@
       active = true;
       root.classList.add("is-fusion-ready");
       if (hero) hero.classList.add("is-fusion-ready");
-      measure();
       lastEase = -1;
+      setActiveButtons("breakdown");
       applyProgress(0);
-      observer = new IntersectionObserver(function (entries) {
-        inView = !!(entries[0] && entries[0].isIntersecting);
-        if (inView) schedule();
-      }, { rootMargin: "15% 0px 15% 0px" });
-      observer.observe(stage);
-      window.addEventListener("scroll", schedule, { passive: true });
-      window.addEventListener("resize", onResize);
-      update();
+      toggleButtons.forEach(function (btn) {
+        btn.addEventListener("click", onToggleClick);
+      });
     }
 
     function stop() {
@@ -978,15 +985,10 @@
       if (hero) hero.classList.remove("is-fusion-ready");
       if (rafId) window.cancelAnimationFrame(rafId);
       rafId = 0;
-      queued = false;
-      inView = false;
       lastEase = -1;
-      if (observer) {
-        observer.disconnect();
-        observer = null;
-      }
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", onResize);
+      toggleButtons.forEach(function (btn) {
+        btn.removeEventListener("click", onToggleClick);
+      });
       resetInline();
     }
 
