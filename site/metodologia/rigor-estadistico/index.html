@@ -75,8 +75,8 @@
 </section>
 
 <article class="prose essay-body"><h2>1. La maldición de las pruebas múltiples y el sesgo de selección</h2>
-<p>En investigación cuantitativa sistemática, evaluar <code>K</code> variantes candidatas sin ajustar los umbrales de significación garantiza falsos positivos. Con un nivel nominal <code>α = 0,05</code>:</p>
-<p class="formula">Tasa de falsos positivos = 1 − (1 − α)^K → 1,0 cuando K ≫ 100</p>
+<p>En investigación cuantitativa sistemática, evaluar <code>M</code> variantes candidatas sin ajustar los umbrales de significación garantiza falsos positivos. Con un nivel nominal <code>α = 0,05</code>:</p>
+<p class="formula">Tasa de falsos positivos = 1 − (1 − α)^M → 1,0 cuando M ≫ 100</p>
 <p>Las métricas tradicionales de backtest (Sharpe bruto, factor de beneficio (PF) bruto) se convierten en artefactos estadísticos cuando se prueban cientos o miles de combinaciones de parámetros sobre muestras históricas finitas.</p>
 <hr>
 <h2>2. La barrera del estadístico t de Harvey, Liu y Zhu (<code>t ≥ 3,00</code>)</h2>
@@ -85,13 +85,13 @@
 <p>Esta barrera controla el uso oportunista de los datos (<strong>data snooping</strong>) a lo largo de los ensayos acumulados. Las decisiones del registro pueden documentar excepciones o certificación conjunta de cesta, que la tabla pública no reconstruye.</p>
 <hr>
 <h2>3. El ratio de Sharpe deflactado (DSR; Bailey y López de Prado)</h2>
-<p>El DSR corrige el Sharpe observado por el número de pruebas (<code>K</code>), la longitud de la muestra (<code>T</code>), la asimetría (<code>γ3</code>) y la curtosis (<code>γ4</code>) de los retornos:</p>
+<p>El DSR corrige el Sharpe observado por el número de pruebas (<code>M</code>), la longitud de la muestra (<code>T</code>), la asimetría (<code>γ3</code>) y la curtosis (<code>γ4</code>) de los retornos:</p>
 <p class="formula">DSR = Φ[ (SR − SR*) · √(T − 1) / √(1 − γ3·SR + ((γ4 − 1) / 4)·SR²) ]</p>
-<p><code>SR</code> es el Sharpe observado y <code>SR*</code> es el máximo Sharpe que se espera obtener solo por azar después de <code>K</code> ensayos independientes. El umbral público de referencia es <code>DSR &gt; 0,50</code>. Las decisiones del registro pueden documentar excepciones o certificación conjunta de cesta; la matriz pública compara cada estrategia con el umbral sin reproducir esas decisiones.</p>
+<p><code>SR</code> es el Sharpe observado y <code>SR*</code> es el máximo Sharpe que se espera obtener solo por azar después de <code>M</code> ensayos independientes. El umbral público de referencia es <code>DSR &gt; 0,50</code>. Las decisiones del registro pueden documentar excepciones o certificación conjunta de cesta; la matriz pública compara cada estrategia con el umbral sin reproducir esas decisiones.</p>
 <hr>
 <h2>4. Probabilidad de sobreajuste del backtest (PBO &lt; 0,15)</h2>
 <p>Con <strong>validación cruzada combinatoria simétrica (CSCV)</strong>, las trayectorias de retorno se dividen en <code>S</code> subperiodos disjuntos y se recombinan en <code>binom(S, S/2)</code> particiones de muestra y fuera de muestra. Medimos la fracción de combinaciones en las que la mejor configuración dentro de la muestra rinde menos que la mediana fuera de muestra:</p>
-<ul><li><strong>Umbral de aceptación:</strong> <code>PBO &lt; 0,15</code>.</li><li><strong>Separación tripartita estricta:</strong> las estrategias se evalúan con una partición cronológica <code>65 % en muestra / 23 % fuera de muestra / 12 % reserva ciega</code>, sin poda posterior de parámetros por día u hora de calendario sin una razón económica fijada de antemano.</li></ul></article>
+<ul><li><strong>Umbral de aceptación:</strong> <code>PBO &lt; 0,15</code>.</li><li><strong>Estabilidad temporal y OOS ciego en producción:</strong> al emplear reglas fijas (sin optimización genética ni reajuste periódico de parámetros), la publicación separa explícitamente la estabilidad cronológica histórica (<code>2018–2022</code> frente a <code>2023–2026</code>, que no constituye un futuro ciego) del OOS ciego real que arranca en producción (<code>2026-12</code>), sin poda posterior por día u hora de calendario sin una razón económica fijada de antemano.</li></ul></article>
 
 <section class="essay-related" aria-labelledby="essays-more-title">
   <h2 id="essays-more-title">Más ensayos</h2>
