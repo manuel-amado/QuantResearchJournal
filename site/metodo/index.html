@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Método de validación — QuantStudio Journal</title>
+  <title>Método de validación | QuantStudio Journal</title>
   <meta name="description" content="Cómo se evalúa una estrategia en QuantStudio: pre-registro, controles estadísticos, ejecución con ticks reales y estrés.">
   <link rel="canonical" href="https://manuel-amado.github.io/QuantResearchJournal/metodo/">
   <link rel="alternate" hreflang="es" href="https://manuel-amado.github.io/QuantResearchJournal/metodo/">
   <link rel="alternate" hreflang="en" href="https://manuel-amado.github.io/QuantResearchJournal/en/method/">
   <link rel="alternate" hreflang="x-default" href="https://manuel-amado.github.io/QuantResearchJournal/metodo/">
-  <meta property="og:title" content="Método de validación — QuantStudio Journal">
+  <meta property="og:title" content="Método de validación | QuantStudio Journal">
   <meta property="og:description" content="Cómo se evalúa una estrategia en QuantStudio: pre-registro, controles estadísticos, ejecución con ticks reales y estrés.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://manuel-amado.github.io/QuantResearchJournal/metodo/">
@@ -19,16 +19,16 @@
   <meta property="og:locale" content="es_ES">
   <meta property="og:locale:alternate" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Método de validación — QuantStudio Journal">
+  <meta name="twitter:title" content="Método de validación | QuantStudio Journal">
   <meta name="twitter:description" content="Cómo se evalúa una estrategia en QuantStudio: pre-registro, controles estadísticos, ejecución con ticks reales y estrés.">
   <meta name="twitter:image" content="https://manuel-amado.github.io/QuantResearchJournal/assets/social-card.be45de70.png">
   <meta name="color-scheme" content="light dark">
   
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Método de validación — QuantStudio Journal","description":"Cómo se evalúa una estrategia en QuantStudio: pre-registro, controles estadísticos, ejecución con ticks reales y estrés.","url":"https://manuel-amado.github.io/QuantResearchJournal/metodo/","inLanguage":"es","isPartOf":{"@type":"WebSite","name":"QuantStudio Journal","url":"https://manuel-amado.github.io/QuantResearchJournal/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Método de validación | QuantStudio Journal","description":"Cómo se evalúa una estrategia en QuantStudio: pre-registro, controles estadísticos, ejecución con ticks reales y estrés.","url":"https://manuel-amado.github.io/QuantResearchJournal/metodo/","inLanguage":"es","isPartOf":{"@type":"WebSite","name":"QuantStudio Journal","url":"https://manuel-amado.github.io/QuantResearchJournal/"}}</script>
   <script src="../assets/theme.59dd9d80.js"></script>
-  <link rel="stylesheet" href="../assets/tokens.c78ad248.css">
-  <link rel="stylesheet" href="../assets/site.3681763b.css">
-  <script src="../assets/app.a8d1fcbf.js" defer></script>
+  <link rel="stylesheet" href="../assets/tokens.021e787a.css">
+  <link rel="stylesheet" href="../assets/site.45502394.css">
+  <script src="../assets/app.f2383ade.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Saltar al contenido</a>
@@ -37,7 +37,7 @@
       <a class="brand" href="../">
         <img class="brand-mark" src="../assets/isotipo.2ee15b7a.svg" alt="" width="26" height="26" />
         <span class="brand-name">QuantStudio <span class="brand-sub">Journal</span></span>
-        <span class="masthead-folio">Edición pública · 2026-12-29</span>
+        <span class="masthead-folio">Edición pública 2026-12-29</span>
       </a>
       <button class="nav-menu-toggle" id="site-menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false">
         <span class="nav-menu-mark" aria-hidden="true"></span>
@@ -74,7 +74,7 @@
 
 <section aria-labelledby="conf-title">
   <h2 id="conf-title">Estado de la publicación</h2>
-  <dl class="conf-grid"><div><dt>Conformidad</dt><dd>Cobertura real de ticks (parcial)</dd></div><div><dt>Modelo de ejecución</dt><dd>MT5 Model=4 Real Ticks</dd></div><div><dt>Cobertura de ticks reales</dt><dd>82,2 % ponderada · 81,0 % mediana · 63,0 % mínima</dd></div><div><dt>Umbral del ratio de Sharpe deflactado (DSR)</dt><dd>DSR &gt; 0,50</dd></div><div><dt>Umbral de retención</dt><dd>75,0 %</dd></div></dl>
+  <dl class="conf-grid"><div><dt>Conformidad</dt><dd>Cobertura real de ticks (parcial)</dd></div><div><dt>Modelo de ejecución</dt><dd>MT5 Model=4 Real Ticks</dd></div><div><dt>Cobertura de ticks reales</dt><dd>82,2 % ponderada, 81,0 % mediana, 63,0 % mínima</dd></div><div><dt>Umbral del ratio de Sharpe deflactado (DSR)</dt><dd>DSR &gt; 0,50</dd></div><div><dt>Umbral de retención</dt><dd>75,0 %</dd></div></dl>
 </section>
 
 <details class="metric-guide"><summary>Definiciones de los controles estadísticos</summary><dl class="metric-guide-list"><div><dt>Estadístico t (t-stat)</dt><dd>La media de R por operación dividida por su error estándar estimado; no es una probabilidad ni corrige por sí solo la selección entre múltiples pruebas.</dd></div><div><dt>Ratio de Sharpe deflactado (DSR)</dt><dd>Ratio de Sharpe ajustado por el número de variantes probadas (M); M es el número de ensayos indicado junto al valor.</dd></div><div><dt>Probabilidad de sobreajuste del backtest (PBO)</dt><dd>Estimación de si la configuración elegida por su resultado dentro de muestra pierde posición al evaluarla fuera de muestra; CSCV es el método usado.</dd></div><div><dt>Cambio de exposición a mercado (deriva de beta)</dt><dd>Cambio de la sensibilidad de una estrategia a los movimientos del mercado; ayuda a detectar dependencia de un régimen.</dd></div><div><dt>Retención 1,5×</dt><dd>Porcentaje del beneficio neto de partida que se conserva bajo el estrés de deslizamiento indicado.</dd></div><div><dt>Factor de beneficio sin la mejor operación (PF ex-Top1)</dt><dd>Factor de beneficio recalculado al excluir la operación con mayor ganancia.</dd></div></dl></details>
@@ -92,7 +92,7 @@
 <article class="prose"><h2>De hipótesis a estrategia</h2>
 <p>Una estrategia no entra en la cartera porque tenga una curva atractiva. El proceso documentado combina controles pensados para separar la evidencia real del ajuste al pasado.</p>
 <ol><li><strong>Pre-registro.</strong> La hipótesis, los datos y las reglas de entrada y salida se fijan antes de mirar resultados. Si una estrategia cambia después, se documenta como una decisión nueva.</li><li><strong>Gate 0, sin ejecución.</strong> Se prueba la señal con el mayor histórico disponible y costes explícitos. Se miden el número de operaciones, el resultado medio por operación en múltiplos de R, el <strong>estadístico t (t-stat)</strong> y el <strong>ratio de Sharpe deflactado (DSR)</strong>. El DSR ajusta el Sharpe por el número de variantes probadas (M); el umbral público de referencia es <code>DSR &gt; 0.50</code>.</li><li><strong>Robustez estadística.</strong> La <strong>probabilidad de sobreajuste del backtest (PBO)</strong>, estimada con CSCV, indica si la configuración elegida por su resultado dentro de muestra pierde posición al evaluarla fuera de muestra. La deriva de beta comprueba que la ventaja no depende de un régimen de mercado concreto.</li><li><strong>Validación con ejecución real.</strong> Cuando el entorno dispone de ticks reales, la estrategia se valida en el laboratorio MT5 con <code>Model=4</code>. La política exige una cobertura suficiente y una retención bajo deslizamiento igual o superior al 75 % en el escenario de estrés base. Cada publicación deja un sello de auditoría.</li><li><strong>Decisión y seguimiento.</strong> El registro distingue estrategias activas, en cuarentena, suspendidas y retiradas. Los cambios de estado quedan documentados en la gobernanza; la matriz pública compara cada métrica con el umbral de referencia y no reproduce las excepciones documentadas ni la certificación conjunta de cesta que pueden sostener una decisión del registro. La publicación muestra los totales y la evidencia resumida disponible.</li></ol>
-<h2>Cómo leer las cifras</h2>
+<h2>Definiciones y criterios</h2>
 <ul><li><strong>R</strong> es el resultado normalizado por el riesgo asumido en cada operación. 1R es una unidad de riesgo, no un importe fijo en dólares.</li><li><strong>Riesgo normalizado a 1R</strong> significa que cada operación se mide en unidades del riesgo asumido en esa estrategia. 1R no es un importe fijo en dólares: el presupuesto por estrategia se fija en gobernanza y puede variar entre perfiles.</li><li><strong>Rentabilidad anualizada lineal (CAGR lineal)</strong>: las cifras muestran la suma de resultados sobre capital fijo, sin reinvertir ganancias.</li><li><strong>Caída máxima (DD o drawdown)</strong>: mayor descenso de la curva desde un máximo previo.</li><li><strong>Ratio de Calmar</strong>: relaciona rentabilidad anualizada y caída máxima.</li><li><strong>Rentabilidad neta</strong> descuenta comisiones y deslizamiento estimado.</li><li><strong>Probabilidad de superar un límite (P(breach))</strong> es una estimación Monte Carlo del riesgo de romper el límite diario o de pérdida máxima del perfil. Un perfil puede tener buena rentabilidad y un P(breach) alto; se muestran ambos.</li><li><strong>Perfiles de riesgo</strong> aplican reglas y multiplicadores distintos, con estrategias habilitadas según el perfil: cuenta de fondeo y capital propio incluyen subconjuntos distintos. Sus importes absolutos no son comparables. La matriz de correlación, la contribución al riesgo y la escalera de capital usan el perfil Capital propio.</li></ul>
 <h2>Alcance y límites</h2>
 <p>Los resultados mostrados son <strong>resultados históricos de backtest con datos de ticks reales</strong>, no resultados de cuentas auditadas en vivo. No constituyen oferta, solicitud ni asesoramiento financiero, y las rentabilidades pasadas no garantizan resultados futuros.</p>
@@ -127,6 +127,7 @@
           <li><a href="../correlacion/">Correlación</a></li>
           <li><a href="../fan-mc/">Estrés y MC</a></li>
           <li><a href="./">Método</a></li>
+          <li><a href="../scorecards/">Scorecards</a></li>
         </ul>
       </nav>
       <nav class="footer-col" aria-label="Referencia">

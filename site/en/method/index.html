@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Validation method — QuantStudio Journal</title>
+  <title>Validation method | QuantStudio Journal</title>
   <meta name="description" content="How a strategy is evaluated at QuantStudio: pre-registration, statistical controls, real-tick execution and stress testing.">
   <link rel="canonical" href="https://manuel-amado.github.io/QuantResearchJournal/en/method/">
   <link rel="alternate" hreflang="en" href="https://manuel-amado.github.io/QuantResearchJournal/en/method/">
   <link rel="alternate" hreflang="es" href="https://manuel-amado.github.io/QuantResearchJournal/metodo/">
   <link rel="alternate" hreflang="x-default" href="https://manuel-amado.github.io/QuantResearchJournal/metodo/">
-  <meta property="og:title" content="Validation method — QuantStudio Journal">
+  <meta property="og:title" content="Validation method | QuantStudio Journal">
   <meta property="og:description" content="How a strategy is evaluated at QuantStudio: pre-registration, statistical controls, real-tick execution and stress testing.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://manuel-amado.github.io/QuantResearchJournal/en/method/">
@@ -19,16 +19,16 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="es_ES">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Validation method — QuantStudio Journal">
+  <meta name="twitter:title" content="Validation method | QuantStudio Journal">
   <meta name="twitter:description" content="How a strategy is evaluated at QuantStudio: pre-registration, statistical controls, real-tick execution and stress testing.">
   <meta name="twitter:image" content="https://manuel-amado.github.io/QuantResearchJournal/assets/social-card.be45de70.png">
   <meta name="color-scheme" content="light dark">
   
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Validation method — QuantStudio Journal","description":"How a strategy is evaluated at QuantStudio: pre-registration, statistical controls, real-tick execution and stress testing.","url":"https://manuel-amado.github.io/QuantResearchJournal/en/method/","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"QuantStudio Journal","url":"https://manuel-amado.github.io/QuantResearchJournal/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Validation method | QuantStudio Journal","description":"How a strategy is evaluated at QuantStudio: pre-registration, statistical controls, real-tick execution and stress testing.","url":"https://manuel-amado.github.io/QuantResearchJournal/en/method/","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"QuantStudio Journal","url":"https://manuel-amado.github.io/QuantResearchJournal/"}}</script>
   <script src="../../assets/theme.59dd9d80.js"></script>
-  <link rel="stylesheet" href="../../assets/tokens.c78ad248.css">
-  <link rel="stylesheet" href="../../assets/site.3681763b.css">
-  <script src="../../assets/app.a8d1fcbf.js" defer></script>
+  <link rel="stylesheet" href="../../assets/tokens.021e787a.css">
+  <link rel="stylesheet" href="../../assets/site.45502394.css">
+  <script src="../../assets/app.f2383ade.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -37,14 +37,14 @@
       <a class="brand" href="../">
         <img class="brand-mark" src="../../assets/isotipo.2ee15b7a.svg" alt="" width="26" height="26" />
         <span class="brand-name">QuantStudio <span class="brand-sub">Journal</span></span>
-        <span class="masthead-folio">Public edition · 2026-12-29</span>
+        <span class="masthead-folio">Public edition 2026-12-29</span>
       </a>
       <button class="nav-menu-toggle" id="site-menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false">
         <span class="nav-menu-mark" aria-hidden="true"></span>
         <span>Menu</span>
       </button>
       <nav class="site-nav" id="site-nav" aria-label="Main navigation">
-        <a href="../">Home</a><a href="./" aria-current="page">Method</a><a href="../portfolio/">Portfolio</a><a href="../risk/">Risk</a><a href="../correlation/">Correlation</a><a href="../monte-carlo/">Stress &amp; MC</a>
+        <a href="../">Home</a><a href="./" aria-current="page">Method</a><a href="../portfolio/">Portfolio</a><a href="../risk/">Risk</a><a href="../correlation/">Correlation</a><a href="../monte-carlo/">Stress &amp; MC</a><a href="../scorecards/">Scorecards</a>
       </nav>
       <div class="header-actions">
         <button class="theme-toggle" id="theme-toggle" type="button"
@@ -74,7 +74,7 @@
 
 <section aria-labelledby="conf-title">
   <h2 id="conf-title">Publication status</h2>
-  <dl class="conf-grid"><div><dt>Conformance</dt><dd>Real-tick coverage (partial)</dd></div><div><dt>Execution model</dt><dd>MT5 Model=4 Real Ticks</dd></div><div><dt>Real-tick coverage</dt><dd>82.2 % weighted · 81.0 % median · 63.0 % minimum</dd></div><div><dt>Deflated Sharpe ratio (DSR) hurdle</dt><dd>DSR &gt; 0.50</dd></div><div><dt>Retention hurdle</dt><dd>75.0 %</dd></div></dl>
+  <dl class="conf-grid"><div><dt>Conformance</dt><dd>Real-tick coverage (partial)</dd></div><div><dt>Execution model</dt><dd>MT5 Model=4 Real Ticks</dd></div><div><dt>Real-tick coverage</dt><dd>82.2 % weighted, 81.0 % median, 63.0 % min</dd></div><div><dt>Deflated Sharpe ratio (DSR) hurdle</dt><dd>DSR &gt; 0.50</dd></div><div><dt>Retention hurdle</dt><dd>75.0 %</dd></div></dl>
 </section>
 
 <details class="metric-guide"><summary>Definitions of statistical controls</summary><dl class="metric-guide-list"><div><dt>t statistic (t-stat)</dt><dd>Mean R per trade divided by its estimated standard error; it is not a probability and does not by itself correct for selection across multiple tests.</dd></div><div><dt>Deflated Sharpe ratio (DSR)</dt><dd>Sharpe ratio adjusted for the number of variants tested (M); M is the trial count shown next to the value.</dd></div><div><dt>Backtest overfitting probability (PBO)</dt><dd>Estimate of whether a configuration selected for its in-sample result loses rank out of sample; CSCV is the method used.</dd></div><div><dt>Change in market exposure (beta drift)</dt><dd>Change in a strategy&#x27;s sensitivity to market movements; it helps identify dependence on a particular regime.</dd></div><div><dt>Retention 1.5×</dt><dd>Percentage of baseline net profit retained under the stated slippage stress.</dd></div><div><dt>Profit factor without the best trade (PF ex-Top1)</dt><dd>Profit factor recalculated after excluding the trade with the largest gain.</dd></div></dl></details>
@@ -92,7 +92,7 @@
 <article class="prose"><h2>From hypothesis to strategy</h2>
 <p>A strategy does not enter the portfolio because it has an attractive curve. The documented process combines controls designed to separate real evidence from curve fitting.</p>
 <ol><li><strong>Pre-registration.</strong> The hypothesis, data and entry/exit rules are fixed before looking at results. If a strategy changes later, it is recorded as a new decision.</li><li><strong>Gate 0, without execution.</strong> The signal is tested on the longest available history with explicit costs. Trade count, mean result per trade in R, <strong>t statistic (t-stat)</strong> and <strong>Deflated Sharpe ratio (DSR)</strong> are measured. DSR adjusts the Sharpe ratio for the number of variants tried (M); the public reference hurdle is <code>DSR &gt; 0.50</code>.</li><li><strong>Statistical robustness.</strong> <strong>Probability of backtest overfitting (PBO)</strong>, estimated with CSCV, indicates whether a configuration selected for its in-sample result loses rank out of sample. Beta drift checks that the edge does not depend on one market regime.</li><li><strong>Validation with real execution.</strong> When the cut has real-tick data, the strategy is tested in the MT5 lab with <code>Model=4</code>. Policy requires sufficient coverage and result retention under slippage at or above the 75% hurdle in the base stress scenario. Every cut leaves an audit seal.</li><li><strong>Decision and monitoring.</strong> The registry distinguishes active, quarantined, suspended and retired strategies. Changes in status remain documented in governance; the public matrix compares each metric with the reference hurdle and does not reproduce the documented exceptions or joint sleeve certification that can support a registry decision. The public cut shows totals and the available summary evidence.</li></ol>
-<h2>How to read the figures</h2>
+<h2>Definitions and criteria</h2>
 <ul><li><strong>R</strong> is the result normalized by the risk taken per trade. 1R is one unit of risk, not a fixed dollar amount.</li><li><strong>Risk normalised at 1R</strong> means each trade is measured in units of the risk taken by that strategy. 1R is not a fixed dollar amount: the per-strategy budget is set in governance and can differ across profiles.</li><li><strong>Linear annualized return (linear CAGR)</strong>: figures show the sum of results on fixed capital without reinvesting profits.</li><li><strong>Maximum drawdown (DD)</strong> is the largest decline in the curve from a previous peak.</li><li><strong>Calmar ratio</strong> relates annualized return to maximum drawdown.</li><li><strong>Net return</strong> deducts fees and estimated slippage.</li><li><strong>Probability of breaching a limit (P(breach))</strong> is the Monte Carlo estimate of breaking the profile&#x27;s daily or maximum loss limit. A profile can show good returns and a high P(breach); both are shown.</li><li><strong>Risk profiles</strong> apply different rules and multipliers, with different strategies included per profile: funded account and own capital use different subsets. Their absolute amounts are not comparable. The correlation matrix, risk contribution and capital ladder use the own-capital profile.</li></ul>
 <h2>Scope and limits</h2>
 <p>The figures shown are <strong>historical backtest results on real-tick data</strong>, not results from audited live accounts. They are not an offer, solicitation or financial advice, and past performance does not guarantee future results.</p>
@@ -127,6 +127,7 @@
           <li><a href="../correlation/">Correlation</a></li>
           <li><a href="../monte-carlo/">Stress &amp; MC</a></li>
           <li><a href="./">Method</a></li>
+          <li><a href="../scorecards/">Scorecards</a></li>
         </ul>
       </nav>
       <nav class="footer-col" aria-label="Reference">

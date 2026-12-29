@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Geometría arquitectónica minimalista">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B0F16" />
+      <stop offset="55%" stop-color="#0F1520" />
+      <stop offset="100%" stop-color="#070A0F" />
+    </linearGradient>
+    <linearGradient id="slab-a" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E2838" />
+      <stop offset="50%" stop-color="#121926" />
+      <stop offset="100%" stop-color="#0B1018" />
+    </linearGradient>
+    <linearGradient id="slab-b" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#223044" stop-opacity="0.92" />
+      <stop offset="48%" stop-color="#141C29" stop-opacity="0.96" />
+      <stop offset="100%" stop-color="#0A0E16" />
+    </linearGradient>
+    <linearGradient id="slab-c" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#172233" />
+      <stop offset="100%" stop-color="#090D14" />
+    </linearGradient>
+    <linearGradient id="glass-sheen" x1="0" y1="0" x2="0.9" y2="0.6">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.16" />
+      <stop offset="35%" stop-color="#38BDF8" stop-opacity="0.04" />
+      <stop offset="100%" stop-color="#090C10" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="edge-beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#BAE6FD" stop-opacity="0" />
+      <stop offset="28%" stop-color="#7DD3FC" stop-opacity="0.82" />
+      <stop offset="58%" stop-color="#38BDF8" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0" />
+    </linearGradient>
+    <radialGradient id="ambient-glow" cx="62%" cy="32%" r="48%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.14" />
+      <stop offset="55%" stop-color="#1E3A5F" stop-opacity="0.05" />
+      <stop offset="100%" stop-color="#090C10" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="floor-fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#090C10" stop-opacity="0" />
+      <stop offset="100%" stop-color="#05070B" stop-opacity="0.72" />
+    </linearGradient>
+  </defs>
+
+  <!-- Deep obsidian architectural canvas -->
+  <rect width="800" height="500" fill="url(#bg)" />
+  <rect width="800" height="500" fill="url(#ambient-glow)" />
+
+  <!-- Subtle distant concrete wall plane -->
+  <polygon points="0,0 520,0 410,500 0,500" fill="#0C1119" opacity="0.72" />
+  <line x1="520" y1="0" x2="410" y2="500" stroke="#223044" stroke-width="1" opacity="0.55" />
+
+  <!-- Rear monolithic slab -->
+  <polygon points="210,0 495,0 385,500 100,500" fill="url(#slab-c)" />
+  <line x1="210" y1="0" x2="100" y2="500" stroke="#29384D" stroke-width="1" opacity="0.35" />
+
+  <!-- Diagonal smoked-glass cantilevered plane -->
+  <polygon points="480,0 800,0 800,500 286,500" fill="url(#slab-a)" />
+  <polygon points="480,0 800,0 640,340 286,500" fill="url(#glass-sheen)" />
+
+  <!-- Deep vertical monolith slicing forward -->
+  <polygon points="508,0 622,0 554,500 440,500" fill="url(#slab-b)" />
+  <polygon points="622,0 698,0 630,500 554,500" fill="#0B0F17" opacity="0.9" />
+
+  <!-- Fine architectural expansion seams -->
+  <line x1="0" y1="336" x2="800" y2="210" stroke="#1E293B" stroke-width="1" opacity="0.4" />
+  <line x1="286" y1="500" x2="480" y2="0" stroke="#334155" stroke-width="1" opacity="0.45" />
+  <line x1="554" y1="500" x2="622" y2="0" stroke="#1E293B" stroke-width="1" opacity="0.4" />
+
+  <!-- Single razor-thin cold cyan glancing light beam on primary beveled edge -->
+  <line x1="508" y1="0" x2="440" y2="500" stroke="url(#edge-beam)" stroke-width="2" />
+  <line x1="509.5" y1="0" x2="441.5" y2="500" stroke="#38BDF8" stroke-width="0.6" opacity="0.35" />
+
+  <!-- Quiet dark horizon depth -->
+  <rect y="360" width="800" height="140" fill="url(#floor-fade)" />
+</svg>

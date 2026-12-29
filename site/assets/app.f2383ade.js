@@ -1104,6 +1104,28 @@
     }
   }
 
+  function initPortfolioViewToggle() {
+    if (typeof document.querySelector !== "function") return;
+    var group = document.querySelector(".view-toggle");
+    var body = document.getElementById("engine-table-body");
+    if (!group || !body) return;
+    var buttons = Array.prototype.slice.call(group.querySelectorAll("[data-engine-density]"));
+    function applyDensity(mode) {
+      var expand = mode === "full";
+      buttons.forEach(function (btn) {
+        btn.setAttribute("aria-pressed", btn.getAttribute("data-engine-density") === mode ? "true" : "false");
+      });
+      Array.prototype.forEach.call(body.querySelectorAll("details.metric-disclosure"), function (det) {
+        det.open = expand;
+      });
+    }
+    buttons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        applyDensity(btn.getAttribute("data-engine-density") || "compact");
+      });
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initMobileMenu();
     initPageIndex();
@@ -1115,5 +1137,6 @@
     initHeroFusion();
     initChronologicalTimeline();
     initChronologicalDumbbell();
+    initPortfolioViewToggle();
   });
 })();
