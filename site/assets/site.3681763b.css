@@ -2560,6 +2560,51 @@ button.btn { cursor: pointer; }
     gap: var(--space-4);
   }
 }
+
+/* Banda de escala estilo Maverick: cifras grandes y limpias, sin cajas */
+.landing-scale {
+  padding-block: var(--space-5);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+.scale-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-5) var(--space-6);
+  margin: 0;
+}
+.scale-item {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.scale-item dt {
+  color: var(--color-muted);
+  font-family: var(--font-body);
+  font-size: var(--size-label);
+  font-weight: 500;
+}
+.scale-item dd {
+  margin: 0;
+  color: var(--color-text-100);
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 3.2vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.pillar-link {
+  margin-top: auto;
+  padding-top: var(--space-2);
+  align-self: flex-start;
+}
+@media (max-width: 820px) {
+  .scale-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+}
 /* ==========================================================================
    Cabecera fija, navegación, botones, pie y tablas del Journal.
    Solo tokens del Journal.
