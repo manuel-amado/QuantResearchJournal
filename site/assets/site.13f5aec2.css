@@ -1605,8 +1605,8 @@ button.btn { cursor: pointer; }
 .landing {
   display: flex;
   flex-direction: column;
-  gap: var(--space-7);
-  padding-block: var(--space-5) var(--space-7);
+  gap: var(--space-6);
+  padding-block: var(--space-2) var(--space-7);
 }
 
 .landing > section,
@@ -1620,7 +1620,7 @@ button.btn { cursor: pointer; }
   grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
   gap: clamp(2rem, 4vw, 4rem);
   align-items: center;
-  padding-block: var(--space-5) var(--space-6);
+  padding-block: var(--space-3) var(--space-5);
   border-bottom: var(--border-width) solid var(--color-border);
 }
 
@@ -4160,8 +4160,11 @@ main:not(:has(.landing)) > section.panel::before {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 0;
-  flex-wrap: wrap;
+  padding: 4px 0;
+  flex-wrap: nowrap;
+}
+.scope-banner-inner > span:last-child {
+  min-width: 0;
 }
 .scope-banner-mark {
   flex: none;
