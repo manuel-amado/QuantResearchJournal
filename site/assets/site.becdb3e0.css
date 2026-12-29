@@ -3093,6 +3093,92 @@ button.btn { cursor: pointer; }
 .btn-small .ui-icon {
   margin-right: var(--space-1);
 }
+
+/* Emblema de marca en Banda 3: campana de Gauss + umbral DSR (eco de isotipo.svg) */
+.brand-emblem {
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.brand-emblem-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+.brand-emblem-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.brand-emblem-mark {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  flex: none;
+}
+.brand-emblem-title {
+  color: var(--color-text-100);
+  font-family: var(--font-display);
+  font-size: var(--size-floor);
+  font-weight: 600;
+}
+.brand-emblem-readout {
+  color: var(--color-accent-signal);
+  font-family: var(--font-mono);
+  font-size: var(--size-label);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.brand-emblem-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  background: var(--color-surface-elevated);
+}
+.emblem-grid { stroke: var(--color-border); stroke-width: 1; opacity: 0.5; }
+.emblem-base { stroke: var(--color-border-strong); stroke-width: 1; }
+.emblem-noise-mass { fill: var(--color-muted); opacity: 0.24; }
+.emblem-signal-mass { fill: var(--color-accent-signal); opacity: 0.34; }
+.emblem-curve { fill: none; stroke: var(--color-text-100); stroke-width: 1.8; opacity: 0.9; }
+.emblem-hurdle { stroke: var(--color-accent-signal); stroke-width: 2; stroke-dasharray: 4 3; }
+.emblem-node { fill: var(--color-accent-signal); stroke: var(--color-surface); stroke-width: 2; }
+.emblem-hurdle-lbl { fill: var(--color-accent-signal); font-family: var(--font-body); font-size: 11px; font-weight: 600; }
+.emblem-zone-lbl { fill: var(--color-muted); font-family: var(--font-body); font-size: 11px; }
+.emblem-zone-lbl.is-signal { fill: var(--color-accent-signal); font-weight: 600; }
+.brand-emblem-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+.brand-emblem-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--size-label);
+  white-space: nowrap;
+}
+.brand-emblem .editorial-caption {
+  margin-top: 0;
+  font-size: var(--size-label);
+}
+@media (max-width: 520px) {
+  .brand-emblem { padding: var(--space-4); }
+  .brand-emblem-toggle { width: 100%; }
+  .brand-emblem-toggle button { flex: 1 1 0; }
+}
 /* ==========================================================================
    Cabecera fija, navegación, botones, pie y tablas del Journal.
    Solo tokens del Journal.

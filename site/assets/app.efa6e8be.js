@@ -1305,6 +1305,97 @@
     }
   }
 
+  function initBrandEmblem() {
+    if (typeof document.querySelector !== "function") return;
+    var root = document.querySelector("[data-brand-emblem]");
+    if (!root) return;
+    var isEn = (document.documentElement.lang || "es").toLowerCase().indexOf("en") === 0;
+    var reduce = false;
+    try { reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (_) {}
+    var btns = Array.prototype.slice.call(root.querySelectorAll("[data-emblem-m]"));
+    var noiseClip = root.querySelector("[data-emblem-noise-clip]");
+    var sigClip = root.querySelector("[data-emblem-signal-clip]");
+    var line = root.querySelector("[data-emblem-line]");
+    var node = root.querySelector("[data-emblem-node]");
+    var lbl = root.querySelector("[data-emblem-lbl]");
+    var readout = root.querySelector("[data-emblem-readout]");
+
+    function invNorm(p) {
+      if (p <= 0) return -3.4;
+      if (p >= 1) return 3.4;
+      var a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.3577518672690, -30.66479806614716, 2.506628277459239];
+      var b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572];
+      var c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+      var d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+      var q, r;
+      if (p < 0.02425) {
+        q = Math.sqrt(-2 * Math.log(p));
+        return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+      }
+      if (p <= 0.97575) {
+        q = p - 0.5; r = q * q;
+        return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q / (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+      }
+      q = Math.sqrt(-2 * Math.log(1 - p));
+      return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+    }
+    function expectedMaxZ(m) {
+      if (m <= 1) return 0;
+      var gamma = 0.5772156649;
+      return Math.max(0, (1 - gamma) * invNorm(1 - 1 / m) + gamma * invNorm(1 - 1 / (m * Math.E)));
+    }
+    function applyZ(z, m) {
+      var nw = 520, xMin = -3.4, xMax = 3.8, yBase = 170;
+      var px = 22 + (Math.min(xMax, z) - xMin) / (xMax - xMin) * (nw - 44);
+      var pdf = Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI);
+      var py = yBase - (pdf / 0.42) * 126;
+      if (noiseClip) noiseClip.setAttribute("width", Math.max(0, px).toFixed(1));
+      if (sigClip) {
+        sigClip.setAttribute("x", px.toFixed(1));
+        sigClip.setAttribute("width", Math.max(0, nw - px).toFixed(1));
+      }
+      if (line) { line.setAttribute("x1", px.toFixed(1)); line.setAttribute("x2", px.toFixed(1)); }
+      if (node) { node.setAttribute("cx", px.toFixed(1)); node.setAttribute("cy", py.toFixed(1)); }
+      if (lbl) lbl.setAttribute("x", Math.min(472, Math.max(48, px)).toFixed(1));
+      if (readout && m !== undefined) {
+        var txt = z.toFixed(2);
+        if (!isEn) txt = txt.replace(".", ",");
+        readout.textContent = "M = " + m + " · " + txt + " σ";
+      }
+    }
+    var curZ = expectedMaxZ(38);
+    var raf = 0;
+    function setMode(m) {
+      btns.forEach(function (b) {
+        b.setAttribute("aria-pressed", Number(b.getAttribute("data-emblem-m")) === m ? "true" : "false");
+      });
+      var targetZ = expectedMaxZ(m);
+      if (raf) { window.cancelAnimationFrame(raf); raf = 0; }
+      if (reduce || !window.requestAnimationFrame) {
+        curZ = targetZ;
+        applyZ(targetZ, m);
+        return;
+      }
+      var fromZ = curZ, t0 = null, dur = 340;
+      function frame(now) {
+        if (t0 === null) t0 = now;
+        var p = Math.min(1, (now - t0) / dur);
+        var e = 0.5 - 0.5 * Math.cos(Math.PI * p);
+        curZ = fromZ + (targetZ - fromZ) * e;
+        applyZ(curZ, p >= 1 ? m : undefined);
+        if (p < 1) raf = window.requestAnimationFrame(frame);
+        else { curZ = targetZ; raf = 0; }
+      }
+      raf = window.requestAnimationFrame(frame);
+    }
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        setMode(Number(b.getAttribute("data-emblem-m")) || 38);
+      });
+    });
+    applyZ(curZ, 38);
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initMobileMenu();
     initPageIndex();
@@ -1318,5 +1409,6 @@
     initChronologicalDumbbell();
     initPortfolioViewToggle();
     initRobustnessLab();
+    initBrandEmblem();
   });
 })();
