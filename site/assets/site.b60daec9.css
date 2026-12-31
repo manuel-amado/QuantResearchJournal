@@ -5017,3 +5017,118 @@ main:not(:has(.landing)) > section.panel::before {
 .nav-menu-toggle {
   min-height: 28px;
 }
+
+/* ==========================================================================
+   Comparativa S&P 500 (benchmark_sp500) en /cartera/
+   Solo tokens CSS; sin colores literales.
+   ========================================================================== */
+.benchmark-section {
+  margin-top: var(--space-7);
+}
+.bench-chart-figure {
+  margin-top: var(--space-5);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-4);
+}
+.bench-chart-figure figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-3);
+}
+.bench-chart-figure figcaption h3 {
+  margin: 0;
+  font: 600 var(--size-body)/1.35 var(--font-body);
+  color: var(--color-text);
+}
+.bench-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font: 500 var(--size-label)/1.3 var(--font-mono);
+  color: var(--color-muted);
+}
+.bench-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.bench-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+}
+.bench-swatch-own { background: var(--color-accent-signal); }
+.bench-swatch-eval { background: var(--color-positive); }
+.bench-swatch-sp500 {
+  background: var(--color-muted);
+  border-top: 2px dashed var(--color-muted);
+  height: 0;
+}
+.bench-chart {
+  display: block;
+  width: 100%;
+  min-width: 560px;
+  height: auto;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+}
+.bench-grid-line {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+.bench-base-line {
+  stroke: var(--color-border-strong);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+.bench-axis-label {
+  fill: var(--color-muted);
+  font-size: 11px;
+}
+.bench-line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.bench-line-own { stroke: var(--color-accent-signal); }
+.bench-line-eval { stroke: var(--color-positive); }
+.bench-line-sp500 {
+  stroke: var(--color-muted);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 4;
+}
+.bench-end-label {
+  font-size: 11px;
+  font-weight: 600;
+}
+.bench-end-own { fill: var(--color-accent-signal); }
+.bench-end-eval { fill: var(--color-positive); }
+.bench-end-sp500 { fill: var(--color-muted); }
+.benchmark-table td {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bench-caveats {
+  margin: var(--space-3) 0 0;
+  padding-left: var(--space-4);
+  color: var(--color-muted);
+  font-size: var(--size-label);
+  line-height: 1.5;
+}
+.bench-caveats li + li {
+  margin-top: 4px;
+}
+.bench-row-highlight th,
+.bench-row-highlight td {
+  color: var(--color-text);
+  font-weight: 600;
+}
