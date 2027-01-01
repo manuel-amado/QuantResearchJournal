@@ -624,7 +624,11 @@
 
   function bindDownloads() {
     document.querySelectorAll("[data-download-chart]").forEach(function (btn) {
-      btn.addEventListener("click", function () { downloadChart(btn); });
+      btn.addEventListener("click", function () {
+        downloadChart(btn);
+        btn.classList.add("is-done");
+        window.setTimeout(function () { btn.classList.remove("is-done"); }, 900);
+      });
     });
   }
 

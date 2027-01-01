@@ -5132,3 +5132,59 @@ main:not(:has(.landing)) > section.panel::before {
   color: var(--color-text);
   font-weight: 600;
 }
+
+/* ==========================================================================
+   AwesomeOS + BoardUI + Bencho craft layer (token-only, zero literals)
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 160ms;
+    animation-timing-function: var(--motion-ease);
+  }
+  .btn:active,
+  .hero-fusion-toggle button:active,
+  .view-toggle button:active {
+    transform: scale(0.975);
+  }
+}
+
+/* BoardUI segmented control polish */
+.hero-fusion-toggle,
+.view-toggle {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+}
+.hero-fusion-toggle button[aria-pressed="true"],
+.view-toggle button[aria-pressed="true"] {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-1);
+}
+
+/* Bencho tactile range sliders & download confirmation */
+input[type="range"] {
+  accent-color: var(--color-accent-signal);
+}
+input[type="range"]::-webkit-slider-thumb {
+  background: var(--color-accent-signal);
+  border: 2px solid var(--color-surface);
+  box-shadow: var(--shadow-1);
+  border-radius: 50%;
+  cursor: pointer;
+}
+input[type="range"]::-moz-range-thumb {
+  background: var(--color-accent-signal);
+  border: 2px solid var(--color-surface);
+  box-shadow: var(--shadow-1);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.btn.is-done {
+  border-color: var(--color-positive);
+  color: var(--color-positive);
+}
