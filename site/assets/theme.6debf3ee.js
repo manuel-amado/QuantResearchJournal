@@ -35,7 +35,7 @@
     root.style.colorScheme = theme;
   }
 
-  apply(savedTheme() || systemTheme());
+  apply(savedTheme() || "dark");
 
   document.addEventListener("DOMContentLoaded", function () {
     var langSwitch = document.querySelector(".lang-switch");
