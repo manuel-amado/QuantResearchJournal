@@ -11,10 +11,13 @@
     var template = input.dataset.template || "{shown} / {total}";
     function update() {
       var q = (input.value || "").toLowerCase().trim();
+      var asset = (input.dataset.assetClass || "").trim();
       var shown = 0;
       items.forEach(function (el) {
         var haystack = (el.dataset.search || el.textContent || "").toLowerCase();
-        var hit = !q || haystack.indexOf(q) !== -1;
+        var rowAsset = (el.getAttribute("data-asset-class") || "").trim();
+        var assetHit = !asset || rowAsset === asset;
+        var hit = assetHit && (!q || haystack.indexOf(q) !== -1);
         el.hidden = !hit;
         if (hit) shown += 1;
       });
@@ -236,7 +239,28 @@
       }
     }
 
-    profileSel.addEventListener("change", render);
+    var profileBtns = document.querySelectorAll
+      ? Array.prototype.slice.call(document.querySelectorAll("[data-series-profile-btn]"))
+      : [];
+    function syncProfileBtns() {
+      profileBtns.forEach(function (btn) {
+        btn.setAttribute("aria-pressed", btn.getAttribute("data-series-profile-btn") === profileSel.value ? "true" : "false");
+      });
+    }
+    profileBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var key = btn.getAttribute("data-series-profile-btn");
+        if (!key || profileSel.value === key) return;
+        profileSel.value = key;
+        try { profileSel.dispatchEvent(new Event("change", { bubbles: true })); } catch (_) { render(); }
+      });
+    });
+
+    profileSel.addEventListener("change", function () {
+      syncProfileBtns();
+      render();
+    });
+    syncProfileBtns();
     balanceInput.addEventListener("input", render);
     var resizeTimer = null;
     window.addEventListener("resize", function () {
@@ -771,7 +795,7 @@
   function initHeroFusion() {
     var root = document.getElementById("hero-fusion");
     if (!root || !window.requestAnimationFrame || !("IntersectionObserver" in window)) return;
-    var hero = root.closest ? root.closest(".landing-hero, .landing-editorial") : null;
+    var hero = root.closest ? root.closest(".landing-hero, .landing-editorial, .portfolio-anatomy-grid") : null;
     var dataEl = root.querySelector("script.hero-fusion-data");
     var svg = root.querySelector(".hero-fusion-svg");
     var stage = root.querySelector(".hero-fusion-stage");
@@ -1887,11 +1911,36 @@
     setMarker(0);
   }
 
+  function initAssetFilterChips() {
+    if (typeof document.querySelector !== "function" || typeof document.querySelectorAll !== "function") return;
+    var input = document.getElementById("engine-filter");
+    var buttons = Array.prototype.slice.call(document.querySelectorAll("[data-asset-filter]"));
+    if (!input || !buttons.length) return;
+    var active = "";
+    function applyAsset(next) {
+      active = next === active && next !== "" ? "" : next;
+      input.dataset.assetClass = active;
+      buttons.forEach(function (btn) {
+        var val = btn.getAttribute("data-asset-filter") || "";
+        btn.setAttribute("aria-pressed", val === active ? "true" : "false");
+      });
+      try {
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      } catch (_) {}
+    }
+    buttons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        applyAsset(btn.getAttribute("data-asset-filter") || "");
+      });
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initScrollbarWidthVar();
     initMobileMenu();
     initPageIndex();
     document.querySelectorAll("[data-filter-target]").forEach(bindFilter);
+    initAssetFilterChips();
     bindDownloads();
     initSeriesChart();
     initSimulator();
