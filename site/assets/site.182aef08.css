@@ -3570,25 +3570,69 @@ html[data-theme="light"] .hero-scroll-cue {
   gap: var(--space-3);
 }
 
-.gallery-controls {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
+.gallery-pause {
+  min-height: 28px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  border: var(--border-width) solid var(--color-border-strong);
+  background: transparent;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: var(--size-label);
+  cursor: pointer;
+  transition: color var(--motion-fast) var(--ease-out),
+              border-color var(--motion-fast) var(--ease-out),
+              background-color var(--motion-fast) var(--ease-out),
+              transform var(--motion-fast) var(--ease-out);
+}
+
+.gallery-pause:active {
+  transform: scale(0.96);
+}
+
+.gallery-pause:focus-visible {
+  outline: 2px solid var(--color-accent-signal);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .gallery-pause:hover {
+    color: var(--color-text-100);
+    border-color: var(--color-accent-signal);
+    background: var(--color-surface);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery-pause {
+    display: none;
+  }
+}
+
+.gallery-stage {
+  position: relative;
 }
 
 .gallery-nav {
-  width: 36px;
-  height: 36px;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 6;
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius-pill);
   border: var(--border-width) solid var(--color-border-strong);
-  background: var(--color-surface-elevated);
+  background: color-mix(in srgb, var(--color-surface-elevated) 86%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.25);
+  backdrop-filter: blur(12px) saturate(1.25);
   color: var(--color-text-100);
+  box-shadow: var(--shadow-2);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   padding: 0;
-  font-size: var(--size-body);
+  font-size: 1.05rem;
   line-height: 1;
   touch-action: manipulation;
   transition: transform var(--motion-fast) var(--ease-out),
@@ -3597,12 +3641,20 @@ html[data-theme="light"] .hero-scroll-cue {
               opacity var(--motion-fast) var(--ease-out);
 }
 
+.gallery-nav--prev {
+  left: clamp(10px, 2vw, 28px);
+}
+
+.gallery-nav--next {
+  right: clamp(10px, 2vw, 28px);
+}
+
 .gallery-nav:active:not(:disabled) {
-  transform: scale(0.95);
+  transform: translateY(-50%) scale(0.94);
 }
 
 .gallery-nav:disabled {
-  opacity: 0.38;
+  opacity: 0.3;
   cursor: not-allowed;
 }
 
@@ -3614,7 +3666,22 @@ html[data-theme="light"] .hero-scroll-cue {
 @media (hover: hover) and (pointer: fine) {
   .gallery-nav:hover:not(:disabled) {
     border-color: var(--color-accent-signal);
-    background: var(--color-surface);
+    background: var(--color-surface-elevated);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .gallery-nav {
+    background: var(--color-surface-elevated);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .gallery-nav {
+    width: 38px;
+    height: 38px;
   }
 }
 

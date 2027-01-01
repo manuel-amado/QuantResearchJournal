@@ -1424,15 +1424,58 @@
     var band = document.querySelector(".landing-gallery");
     if (!band) return;
     var scroller = band.querySelector("[data-gallery-scroller]") || band.querySelector(".gallery-scroller");
-    if (!scroller) return;
+    var track = scroller ? scroller.querySelector("[data-gallery-track]") : null;
+    if (!scroller || !track) return;
     var prevBtn = band.querySelector("[data-gallery-dir='prev']");
     var nextBtn = band.querySelector("[data-gallery-dir='next']");
+    var toggleBtn = band.querySelector("[data-gallery-toggle]");
     var reduce = false;
     try {
       reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     } catch (_) {}
 
+    // Seamless infinite loop: clone original cards once when motion is allowed.
+    // Clones are hidden from assistive tech, Tab order and [data-engine-id] selectors.
+    var isLooping = false;
+    var loopSpan = 0;
+    if (!reduce && track.children && track.children.length > 1) {
+      var origChildren = Array.prototype.slice.call(track.children);
+      origChildren.forEach(function (node) {
+        var clone = node.cloneNode(true);
+        clone.setAttribute("aria-hidden", "true");
+        clone.removeAttribute("data-engine-id");
+        if (clone.querySelectorAll) {
+          Array.prototype.forEach.call(clone.querySelectorAll("a, button"), function (el) {
+            el.setAttribute("tabindex", "-1");
+          });
+        }
+        track.appendChild(clone);
+      });
+      isLooping = true;
+    }
+
+    function measureLoop() {
+      if (!isLooping) { loopSpan = 0; return; }
+      loopSpan = track.scrollWidth / 2;
+    }
+
+    function wrapScroll() {
+      if (!isLooping || loopSpan <= 0) return;
+      if (scroller.scrollLeft >= loopSpan) {
+        scroller.scrollLeft -= loopSpan;
+      } else if (scroller.scrollLeft < 0) {
+        scroller.scrollLeft += loopSpan;
+      }
+    }
+
     function updateEdges() {
+      measureLoop();
+      if (isLooping) {
+        scroller.classList.add("is-more-start", "is-more-end");
+        if (prevBtn) prevBtn.disabled = false;
+        if (nextBtn) nextBtn.disabled = false;
+        return;
+      }
       var maxScroll = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
       var sl = scroller.scrollLeft;
       var moreStart = sl > 4;
@@ -1451,27 +1494,84 @@
       momentumRaf = 0;
     }
 
+    var pausedByUser = false;
+    var isHovered = false;
+    var isFocused = false;
+    var isDragging = false;
+    var cooldownUntil = 0;
+    var driftPos = 0;
+    var driftRaf = 0;
+    var driftLastTs = 0;
+    var DRIFT_PX_PER_SEC = 26;
+
+    function syncDriftPos() {
+      driftPos = scroller.scrollLeft;
+    }
+
+    function stepDrift(ts) {
+      if (!isLooping) { driftRaf = 0; return; }
+      if (!driftLastTs) driftLastTs = ts;
+      var dt = Math.min(50, Math.max(0, ts - driftLastTs));
+      driftLastTs = ts;
+
+      var now = Date.now();
+      var canDrift = !pausedByUser && !isHovered && !isFocused && !isDragging && !momentumRaf && now >= cooldownUntil;
+      if (canDrift && loopSpan > 0 && !document.hidden) {
+        driftPos += (DRIFT_PX_PER_SEC * dt) / 1000;
+        if (driftPos >= loopSpan) driftPos -= loopSpan;
+        scroller.scrollLeft = driftPos;
+      } else {
+        driftPos = scroller.scrollLeft;
+      }
+      driftRaf = window.requestAnimationFrame(stepDrift);
+    }
+
     function scrollByStep(dir) {
       stopMomentum();
-      var step = Math.max(240, Math.round(scroller.clientWidth * 0.72));
+      measureLoop();
+      cooldownUntil = Date.now() + 2600;
+      var step = Math.max(240, Math.round(scroller.clientWidth * 0.68));
+      if (isLooping && loopSpan > 0 && dir < 0 && scroller.scrollLeft < step) {
+        scroller.scrollLeft += loopSpan;
+      } else if (isLooping && loopSpan > 0 && dir > 0 && scroller.scrollLeft + step > loopSpan * 1.65) {
+        scroller.scrollLeft -= loopSpan;
+      }
       scroller.scrollBy({ left: dir * step, behavior: reduce ? "auto" : "smooth" });
+      syncDriftPos();
     }
 
     if (prevBtn) prevBtn.addEventListener("click", function () { scrollByStep(-1); });
     if (nextBtn) nextBtn.addEventListener("click", function () { scrollByStep(1); });
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener("click", function () {
+        pausedByUser = !pausedByUser;
+        toggleBtn.setAttribute("aria-pressed", pausedByUser ? "true" : "false");
+        toggleBtn.textContent = pausedByUser
+          ? (toggleBtn.getAttribute("data-play-label") || "Resume")
+          : (toggleBtn.getAttribute("data-pause-label") || "Pause");
+        if (!pausedByUser) syncDriftPos();
+      });
+    }
+
+    // Pause drift gracefully when hovering or focusing inside the gallery.
+    band.addEventListener("mouseenter", function () { isHovered = true; });
+    band.addEventListener("mouseleave", function () { isHovered = false; syncDriftPos(); });
+    band.addEventListener("focusin", function () { isFocused = true; });
+    band.addEventListener("focusout", function () { isFocused = false; syncDriftPos(); });
 
     // 1:1 Pointer Events mouse drag-to-scroll with exponential momentum projection.
     // Touch pointers stay on native OS inertial scrolling.
     var activePointerId = null;
     var startX = 0;
     var startScroll = 0;
-    var isDragging = false;
     var wasDragged = false;
     var samples = [];
 
     scroller.addEventListener("pointerdown", function (e) {
       if (e.pointerType !== "mouse" || e.button !== 0) return;
       stopMomentum();
+      cooldownUntil = Date.now() + 2600;
       activePointerId = e.pointerId;
       startX = e.clientX;
       startScroll = scroller.scrollLeft;
@@ -1493,6 +1593,8 @@
       }
       if (!isDragging) return;
       scroller.scrollLeft = startScroll - dx;
+      wrapScroll();
+      syncDriftPos();
       var now = e.timeStamp || Date.now();
       samples.push({ x: e.clientX, t: now });
       if (samples.length > 5) samples.shift();
@@ -1505,14 +1607,19 @@
       var dragged = isDragging;
       isDragging = false;
       scroller.classList.remove("is-dragging");
-      if (!dragged || reduce || samples.length < 2 || !window.requestAnimationFrame) return;
+      if (!dragged || reduce || samples.length < 2 || !window.requestAnimationFrame) {
+        syncDriftPos();
+        return;
+      }
 
       var first = samples[0];
       var last = samples[samples.length - 1];
       var dtTotal = Math.max(1, last.t - first.t);
-      // px/ms inverted because moving pointer right scrolls left
       var velocity = -((last.x - first.x) / dtTotal) * 1000;
-      if (Math.abs(velocity) < 60) return;
+      if (Math.abs(velocity) < 60) {
+        syncDriftPos();
+        return;
+      }
 
       var lastFrame = 0;
       function step(ts) {
@@ -1521,8 +1628,10 @@
         lastFrame = ts;
         var prevLeft = scroller.scrollLeft;
         scroller.scrollLeft = prevLeft + (velocity * dt) / 1000;
+        wrapScroll();
+        syncDriftPos();
         velocity *= Math.pow(0.996, dt);
-        var stuck = Math.abs(scroller.scrollLeft - prevLeft) < 0.2;
+        var stuck = !isLooping && Math.abs(scroller.scrollLeft - prevLeft) < 0.2;
         if (stuck || Math.abs(velocity) < 18) {
           momentumRaf = 0;
           updateEdges();
@@ -1535,7 +1644,10 @@
 
     scroller.addEventListener("pointerup", endDrag);
     scroller.addEventListener("pointercancel", endDrag);
-    scroller.addEventListener("wheel", stopMomentum, { passive: true });
+    scroller.addEventListener("wheel", function () {
+      stopMomentum();
+      cooldownUntil = Date.now() + 2600;
+    }, { passive: true });
     scroller.addEventListener("click", function (e) {
       if (wasDragged) {
         e.preventDefault();
@@ -1547,17 +1659,23 @@
       e.preventDefault();
     });
 
-    scroller.addEventListener("scroll", updateEdges, { passive: true });
+    scroller.addEventListener("scroll", function () {
+      wrapScroll();
+      updateEdges();
+    }, { passive: true });
     if (typeof window.addEventListener === "function") {
       window.addEventListener("resize", updateEdges, { passive: true });
     }
     if (typeof ResizeObserver === "function") {
       var ro = new ResizeObserver(updateEdges);
       ro.observe(scroller);
-      var trackEl = scroller.querySelector("[data-gallery-track]");
-      if (trackEl) ro.observe(trackEl);
+      ro.observe(track);
     }
     updateEdges();
+    syncDriftPos();
+    if (isLooping && window.requestAnimationFrame) {
+      driftRaf = window.requestAnimationFrame(stepDrift);
+    }
   }
 
   function initScrollAffordances() {
