@@ -615,7 +615,7 @@
       if (!svg && svgs.length) svg = svgs[0];
     }
     if (!svg) return;
-    var base = btn.dataset.fileBase || "quantstudio-chart";
+    var base = btn.dataset.fileBase || "criba-chart";
     var out = serializeSvg(svg);
     if (btn.dataset.downloadChart === "svg") {
       downloadBlob(new Blob([out.text], { type: "image/svg+xml;charset=utf-8" }), base + ".svg");

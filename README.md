@@ -1,10 +1,10 @@
-# Quant Research Journal — Systematic Trading Research & Validation
+# Criba Journal — Systematic Trading Research & Validation
 
 [![Live Site](https://img.shields.io/badge/Live%20Site-GitHub%20Pages-0369A1)](https://manuel-amado.github.io/QuantResearchJournal/)
 [![Validation](https://img.shields.io/badge/Backtest-Real%20Ticks-047857)](https://manuel-amado.github.io/QuantResearchJournal/metodo/)
 [![License](https://img.shields.io/badge/License-CC%20BY--NC--ND%204.0-475569)](LICENSE)
 
-An open research journal documenting systematic multi-asset strategy validation, friction and slippage stress tests, portfolio risk simulation, and methodological essays.
+**Criba Journal** is an open research journal documenting systematic multi-asset strategy validation, friction and slippage stress tests, portfolio risk simulation, and pre-registered quarterly verification commitments.
 
 > **Scope & Limitations (Read First)**
 > All figures published here come from **historical backtesting with broker real-tick data** across multi-year windows. **This site does not publish an audited live trading track record**, does not guarantee future performance, and does not constitute financial advice or an investment offer.
